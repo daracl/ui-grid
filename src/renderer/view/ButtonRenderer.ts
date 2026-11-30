@@ -1,9 +1,10 @@
+import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import { TEXT_ALIGN_STYLE } from '@/constantStyles';
 import { viewRendererClickEvent } from '@/event/renderEvents';
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
 import { RefOptionValue } from '@/types/RefValue';
 import { GridMain } from '@/view/GridMain';
-import { CellInfo } from '@t/GridConfig';
+import { CellInfo, Config } from '@t/GridConfig';
 import { FieldItem } from '@t/GridField';
 
 /**
@@ -17,7 +18,26 @@ export class ButtonRenderer extends ViewCellRenderer {
     super(field, gridMain);
   }
 
+  public measureContentWidth(cfg: Config, item: any, rowIndex: number, measurement?: ColumnWidthMeasurement): number {
+    return this.measureDomContent(
+      item,
+      rowIndex,
+      (element) => {
+        this.renderContent(
+          { item, rowIndex, viewItem: cfg.dataManager.getViewItems()[rowIndex] } as CellInfo,
+          element,
+          true,
+        );
+      },
+      measurement,
+    );
+  }
+
   public render(cellInfo: CellInfo, element: HTMLElement): void {
+    this.renderContent(cellInfo, element, false);
+  }
+
+  private renderContent(cellInfo: CellInfo, element: HTMLElement, measuring: boolean): void {
     let btnElement = element.firstElementChild as HTMLElement | null;
 
     // 최초 렌더링 시만 생성
@@ -25,7 +45,7 @@ export class ButtonRenderer extends ViewCellRenderer {
       btnElement = document.createElement('span');
       btnElement.className = 'dg-cell-content';
       element.appendChild(btnElement);
-      this.initEvent(btnElement);
+      if (!measuring) this.initEvent(btnElement);
     }
 
     const item = cellInfo.item;

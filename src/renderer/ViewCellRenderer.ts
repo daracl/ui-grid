@@ -1,3 +1,5 @@
+import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
+import { getRendererVariantClass, getWhiteSpaceInfo, resolveClassName } from '@/util/styleUtils';
 import { FieldItem } from '@t/GridField';
 
 import { RefValue } from '@/types/RefValue';
@@ -31,6 +33,68 @@ export abstract class ViewCellRenderer extends CellRenderer {
     }
 
     this.isClick = isFunction(this.field.renderer.click);
+  }
+
+  /** 실제 그리드의 스타일 문맥에서 이벤트 없는 콘텐츠의 자연 너비를 측정한다. */
+  protected measureDomContent(
+    item: any,
+    rowIndex: number,
+    render: (element: HTMLElement) => void,
+    measurement?: ColumnWidthMeasurement,
+  ): number {
+    const root = this.gridMain.element().getElement();
+    const col = this.cfg.currentFields.indexOf(this.field);
+    const regionName =
+      col < this.cfg.fixedLeftIndex
+        ? 'left'
+        : this.cfg.fixedRightIndex > 0 && col >= this.cfg.fixedRightIndex
+        ? 'right'
+        : 'center';
+    const region = root.querySelector('.dg-body > .dg-region[data-region="' + regionName + '"]');
+    if (!region) return super.measureContentWidth(this.cfg, item, rowIndex, measurement);
+
+    const table = document.createElement('table');
+    table.className = 'dg-body-table';
+    table.setAttribute('aria-hidden', 'true');
+    table.style.cssText =
+      'position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:max-content!important;max-width:none;table-layout:auto;';
+    const row = table.createTBody().insertRow();
+    row.className = 'dg-row';
+    row.dataset.row = String(rowIndex);
+    const cell = row.insertCell();
+    cell.className = 'dg-cell';
+    cell.classList.add(
+      ...resolveClassName(this.field.cellClassName, { rowIdx: rowIndex, col, field: this.field, item }),
+    );
+    cell.style.cssText = 'width:max-content;max-width:none;';
+    const element = document.createElement('div');
+    const whiteSpace = getWhiteSpaceInfo(this.field);
+    element.className = [
+      'dg-cell-renderer',
+      'dg-ellipsis',
+      'dg-' + this.field.renderer.type,
+      this.field.$alignStyle,
+      whiteSpace.className,
+      getRendererVariantClass(this.field.renderer),
+    ]
+      .filter(Boolean)
+      .join(' ');
+    element.style.cssText = whiteSpace.style || '';
+    element.style.width = 'max-content';
+    element.style.maxWidth = 'none';
+    element.style.overflow = 'visible';
+    cell.appendChild(element);
+    try {
+      render(element);
+      if (measurement) {
+        measurement.add(region, table, cell);
+        return 0;
+      }
+      region.appendChild(table);
+      return Math.ceil(cell.getBoundingClientRect().width);
+    } finally {
+      if (!measurement) table.remove();
+    }
   }
 
   public getRefValue(value: any, rowItem?: any): RefValue {

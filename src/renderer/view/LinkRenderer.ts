@@ -1,9 +1,10 @@
+import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import { viewRendererClickEvent } from '@/event/renderEvents';
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
 import { isSafeUrl } from '@/util/utils';
 import { RefOptionValue } from '@/types/RefValue';
 import { GridMain } from '@/view/GridMain';
-import { CellInfo } from '@t/GridConfig';
+import { CellInfo, Config } from '@t/GridConfig';
 import { FieldItem } from '@t/GridField';
 
 /**
@@ -18,7 +19,26 @@ export class LinkRenderer extends ViewCellRenderer {
     super(field, gridMain);
   }
 
+  public measureContentWidth(cfg: Config, item: any, rowIndex: number, measurement?: ColumnWidthMeasurement): number {
+    return this.measureDomContent(
+      item,
+      rowIndex,
+      (element) => {
+        this.renderContent(
+          { item, rowIndex, viewItem: cfg.dataManager.getViewItems()[rowIndex] } as CellInfo,
+          element,
+          true,
+        );
+      },
+      measurement,
+    );
+  }
+
   public render(cellInfo: CellInfo, element: HTMLElement): void {
+    this.renderContent(cellInfo, element, false);
+  }
+
+  private renderContent(cellInfo: CellInfo, element: HTMLElement, measuring: boolean): void {
     const item = cellInfo.item;
     const value = this.getValue(item);
     const refValue = this.getRefValue(value, item) as RefOptionValue;
@@ -30,7 +50,7 @@ export class LinkRenderer extends ViewCellRenderer {
       aElement = document.createElement('a');
       aElement.className = 'dg-cell-content';
       element.appendChild(aElement);
-      this.initEvent(aElement);
+      if (!measuring) this.initEvent(aElement);
     }
 
     aElement.href = 'javascript:void(0);';

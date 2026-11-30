@@ -1,3 +1,4 @@
+import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import { ROW_FIELD } from '@/constants';
 import { TEXT_ALIGN_STYLE } from '@/constantStyles';
 import { TreeDataManager } from '@/service/TreeDataManager';
@@ -33,7 +34,26 @@ export class TreeRenderer extends ViewCellRenderer {
    * @param cellInfo 셀 정보
    * @param element 셀 엘리먼트
    */
+  public measureContentWidth(cfg: Config, item: any, rowIndex: number, measurement?: ColumnWidthMeasurement): number {
+    return this.measureDomContent(
+      item,
+      rowIndex,
+      (element) => {
+        this.renderContent(
+          { item, rowIndex, viewItem: cfg.dataManager.getViewItems()[rowIndex] } as CellInfo,
+          element,
+          true,
+        );
+      },
+      measurement,
+    );
+  }
+
   public render(cellInfo: CellInfo, element: HTMLElement): void {
+    this.renderContent(cellInfo, element, false);
+  }
+
+  private renderContent(cellInfo: CellInfo, element: HTMLElement, measuring: boolean): void {
     const viewItem = cellInfo.viewItem as TreeViewItem;
     const item = cellInfo.item;
     const renderValue = this.getValue(item);
@@ -64,7 +84,7 @@ export class TreeRenderer extends ViewCellRenderer {
 
       element.appendChild(contentElement);
 
-      this.initExpanderEvent(expander);
+      if (!measuring) this.initExpanderEvent(expander);
     }
 
     const expanderClassList = expander.classList;

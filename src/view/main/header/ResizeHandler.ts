@@ -3,7 +3,7 @@ import { PointerContext } from '@/event/PointerContext';
 import { BasePointerHandler } from '@/event/PointerHandler';
 import { PointerSession } from '@/event/PointerSession';
 import { HeaderResize } from '@/types/GridOptions';
-import { isFixedLeftPostion, isFixedRightPostion } from '@/util/gridUtils';
+import { getMaxColumnSize, isFixedLeftPostion, isFixedRightPostion } from '@/util/gridUtils';
 import { isFunction } from '@/util/utils';
 import { HeaderEvent } from './HeaderEvent';
 
@@ -117,8 +117,10 @@ export class ResizeHandler extends BasePointerHandler {
 
     const field = this.cfg.currentFields[resizeIdx];
 
-    const resizeW = field.$renderer.getMinWidth(this.cfg, this.opts);
+    const minW = field.$renderer.getMinWidth(this.cfg, this.opts);
 
-    this.context.gridMain.getStructureBuilder().setColumnWidth(resizeIdx, resizeW);
+    const maxW = getMaxColumnSize(this.cfg, this.opts, field);
+
+    this.context.gridMain.getStructureBuilder().setColumnWidth(resizeIdx, Math.max(maxW, minW));
   }
 }

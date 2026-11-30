@@ -1,3 +1,4 @@
+import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import { isMouseMoved, parseClipboard } from '@daracl/core/utils';
 export { isMouseMoved, parseClipboard };
 
@@ -7,7 +8,7 @@ import { FieldItem } from '@t/GridField';
 import { GridOptions } from '@t/GridOptions';
 import { EditRendererInfo } from '@t/RendererInfo';
 import { ScrollDirectionYMap } from '../constants';
-import { intValue, isArray, isEmpty, isNumber, isString, stringSplit } from './utils';
+import { intValue, isArray, isNumber, isString, stringSplit } from './utils';
 
 /**
  * 왼쪽 고정 컬럼 여부 체크.
@@ -184,28 +185,20 @@ export const getMaxColumnSize = (cfg: Config, opts: GridOptions, field: FieldIte
   const maxWidth = opts.header.resize.maxWidth;
   let returnMaxWidth = 0;
 
-  const context = cfg.canvasContext as CanvasRenderingContext2D;
-
   const startIdx = cfg.scroll.startIdx;
-
-  let checkWidth = 0;
-
-  for (let i = startIdx, len = Math.min(cfg.dataInfo.rowLength, startIdx + 100); i < len; i++) {
-    const tmpVal = field.$renderer.getValue(dataManager.getRowItem(items[i].id));
-
-    if (isEmpty(tmpVal)) continue;
-
-    const metrics = context.measureText(tmpVal);
-    checkWidth = Math.max(metrics.width, checkWidth);
-
-    if (maxWidth > 0 && checkWidth >= maxWidth) {
-      return maxWidth;
+  const measurement = new ColumnWidthMeasurement();
+  const context = cfg.canvasContext;
+  const originalFont = context?.font;
+  try {
+    for (let i = startIdx, len = Math.min(items.length, cfg.dataInfo.rowLength, startIdx + 100); i < len; i++) {
+      const width = field.$renderer.measureContentWidth(cfg, dataManager.getRowItem(items[i].id), i, measurement);
+      returnMaxWidth = Math.max(returnMaxWidth, width);
+      if (maxWidth > 0 && returnMaxWidth >= maxWidth) return maxWidth;
     }
-
-    returnMaxWidth = Math.max(returnMaxWidth, checkWidth);
+    return Math.ceil(Math.max(returnMaxWidth, measurement.measure(maxWidth)));
+  } finally {
+    if (context && originalFont !== undefined && context.font !== originalFont) context.font = originalFont;
   }
-
-  return returnMaxWidth + 16;
 };
 
 /**

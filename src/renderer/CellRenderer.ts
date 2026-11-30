@@ -1,7 +1,8 @@
+import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import { TEXT_ALIGN_STYLE } from '@/constantStyles';
 import { CellInfo, Config } from '@/types/GridConfig';
 import { GridOptions } from '@/types/GridOptions';
-import { getMaxColumnSize } from '@/util/gridUtils';
+import { isEmpty } from '@/util/utils';
 import { GridMain } from '@/view/GridMain';
 import { FieldItem } from '@t/GridField';
 
@@ -73,7 +74,52 @@ export abstract class CellRenderer {
    * @returns
    */
   public getMinWidth(cfg: Config, opts: GridOptions) {
-    return getMaxColumnSize(cfg, opts, this.field);
+    return opts.header.resize.minWidth;
+  }
+
+  /** 자동 너비 계산에 필요한 셀 전체 너비를 반환한다. */
+  public measureContentWidth(cfg: Config, item: any, rowIndex: number, measurement?: ColumnWidthMeasurement): number {
+    const value = this.getValue(item);
+    if (isEmpty(value)) return 16;
+    const context = cfg.canvasContext;
+    if (!context) return 16;
+    const text = String(value);
+    if (!measurement) return context.measureText(text).width + 16;
+    if (!measurement.textStyleReady) {
+      const col = cfg.currentFields.indexOf(this.field);
+      const element = this.gridMain
+        .element()
+        .getElement()
+        .querySelector('.dg-body .dg-cell[data-cell-position$=",' + col + '"] > .dg-cell-renderer');
+      if (element) {
+        const style = getComputedStyle(element);
+        const font = [
+          style.fontStyle === 'normal' ? '' : style.fontStyle,
+          style.fontVariant === 'normal' ? '' : style.fontVariant,
+          style.fontWeight === 'normal' || style.fontWeight === '400' ? '' : style.fontWeight,
+          style.fontSize,
+          style.fontFamily,
+        ]
+          .filter(Boolean)
+          .join(' ');
+        if (context.font !== font) context.font = font;
+      }
+      measurement.textStyleReady = true;
+    }
+    if (!measurement.textCacheEnabled) return context.measureText(text).width + 16;
+    let width = measurement.textWidths.get(text);
+    if (width === undefined) {
+      width = context.measureText(text).width + 16;
+      measurement.textWidths.set(text, width);
+      // 중복이 없는 컬럼은 캐시 조회·저장 비용을 더 이상 지불하지 않는다.
+      if (measurement.textWidths.size === 16 && measurement.textCacheHits === 0) {
+        measurement.textCacheEnabled = false;
+        measurement.textWidths.clear();
+      }
+    } else {
+      measurement.textCacheHits++;
+    }
+    return width;
   }
 
   public applyRendererRefState(contentElement: HTMLElement, refValue: any) {
