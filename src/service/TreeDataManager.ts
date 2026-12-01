@@ -1,4 +1,4 @@
-import { ItemStatusMap, ROW_FIELD, SearchDirectionMap } from '@/constants';
+import { ItemStatus, ItemStatusMap, ROW_FIELD, SearchDirectionMap } from '@/constants';
 import {
   AddRowOptions,
   CURRENT_MATCH_INFO,
@@ -7,6 +7,7 @@ import {
   SearchMatchInfo,
   SearchMode,
   SearchResult,
+  TreeLoadState,
   TreeViewItem,
   ViewItem,
 } from '@/types/Common';
@@ -46,6 +47,8 @@ export class TreeDataManager extends DataManager {
   private readonly idKey: string;
   private readonly pidKey: string;
   private readonly childrenKey: string;
+  // 지연 로딩 사용 시 하위 노드 존재 여부 필드명 (lazyLoad가 없으면 undefined)
+  private readonly hasChildrenKey?: string;
 
   // 원본 트리 구조 데이터
   private originalTreeItems: TreeViewItem[] = [];
@@ -67,6 +70,70 @@ export class TreeDataManager extends DataManager {
     this.idKey = tree?.idField ?? 'id';
     this.pidKey = tree?.parentIdField ?? 'pid';
     this.childrenKey = tree?.childrenField ?? 'children';
+    this.hasChildrenKey = tree?.lazyLoad ? tree.hasChildrenField ?? 'hasChildren' : undefined;
+  }
+
+  /**
+   * children이 없는 노드가 지연 로딩 대상인지 확인한다.
+   * @param item 원본 행
+   */
+  private isLazyNode(item: any): boolean {
+    return this.hasChildrenKey !== undefined && !!item?.[this.hasChildrenKey];
+  }
+
+  /**
+   * 지연 로딩이 필요한 노드인지 확인한다. (아직 로드하지 않았거나 이전 로드가 실패한 경우)
+   * @param rowId 행 ID
+   */
+  public needsLoad(rowId: RowId): boolean {
+    const state = this.idViewItemMap.get(rowId)?.loadState;
+    return state === 'none' || state === 'error';
+  }
+
+  public getLoadState(rowId: RowId): TreeLoadState | undefined {
+    return this.idViewItemMap.get(rowId)?.loadState;
+  }
+
+  public setLoadState(rowId: RowId, state: TreeLoadState) {
+    // 검색(hideNonMatched) 중에는 화면 노드가 원본의 복사본이므로 둘 다 갱신한다.
+    const nodes = [
+      this.idViewItemMap.get(rowId),
+      (this.getOriginalViewItems() as TreeViewItem[]).find((node) => node.id === rowId),
+    ];
+    for (const node of nodes) {
+      if (!node) continue;
+      node.loadState = state;
+      // 로드 실패 시 빈 폴더가 펼쳐진 상태로 남지 않도록 접는다.
+      if (state === 'error') node.expanded = 0;
+    }
+  }
+
+  /**
+   * 지연 로딩한 하위 행들을 부모 노드의 자식으로 추가하고 노드를 펼친다.
+   * 조회(READ) 상태로 추가하며 History에는 기록하지 않는다.
+   *
+   * @param parentId 부모 행 ID
+   * @param items 불러온 하위 행 배열
+   * @returns 부모 노드를 찾았으면 true
+   */
+  public appendChildren(parentId: RowId, items: any[]): boolean {
+    const parent = this.getOriginalTreeViewItems().find((node) => node.id === parentId);
+    if (!parent) return false;
+
+    items = this.filterInputItems(Array.isArray(items) ? items : [], true, this.childrenKey, this.idKey);
+
+    const children = this.createTreeViewNodes(items, parent.depth + 1, parent.id, ItemStatusMap.READ);
+    parent.children = [...(parent.children ?? []), ...children];
+    parent.children.forEach((node, idx) => {
+      node.sortOrder = idx;
+    });
+    parent.isLeaf = parent.children.length === 0;
+    parent.loadState = 'loaded';
+    parent.expanded = parent.isLeaf ? 0 : EXPAND_TYPE.USER;
+
+    this.setOriginalViewItems(this.getOriginalTreeViewItems());
+    this.refreshViewAfterMutation();
+    return true;
   }
 
   /**
@@ -144,7 +211,8 @@ export class TreeDataManager extends DataManager {
     const normalize = (nodes: TreeViewItem[]) =>
       nodes.forEach((node, index) => {
         node.sortOrder = index;
-        node.isLeaf = !node.children?.length;
+        // 아직 로드하지 않은 지연 로딩 노드는 폴더 상태를 유지한다.
+        node.isLeaf = !node.children?.length && node.loadState !== 'none' && node.loadState !== 'error';
         normalize(node.children ?? []);
       });
     normalize(this.originalTreeItems);
@@ -191,6 +259,12 @@ export class TreeDataManager extends DataManager {
           dfs(children, depth + 1, rowId, treeViewItem.children);
 
           item[childrenKey] = null;
+        } else if (this.isLazyNode(item)) {
+          // 하위 노드를 아직 불러오지 않은 폴더
+          treeViewItem.children = [];
+          treeViewItem.isLeaf = false;
+          treeViewItem.expanded = 0;
+          treeViewItem.loadState = 'none';
         }
       }
     };
@@ -633,46 +707,11 @@ export class TreeDataManager extends DataManager {
       insertIndex = 0;
     }
 
-    // 2. 신규 아이템을 재귀적으로 TreeViewItem으로 변환하는 내부 헬퍼 함수
-    const createTreeViewNodes = (list: any[], currentDepth: number, currentPid: RowId): TreeViewItem[] => {
-      let orderIdx = 0;
-      const nodes: TreeViewItem[] = [];
-
-      for (const item of list) {
-        this.initializeRowItem(item, currentDepth, status);
-        const newRowId = item[ROW_FIELD.ID];
-        item[this.pidKey] = currentPid;
-        this.setRowItem(newRowId, item);
-
-        const children = item[this.childrenKey];
-        const hasChildren = Array.isArray(children) && children.length > 0;
-
-        const treeNode: TreeViewItem = {
-          id: newRowId,
-          pid: currentPid,
-          sortOrder: orderIdx++,
-          depth: currentDepth,
-          isLeaf: !hasChildren,
-          expanded: 0,
-          children: [],
-        };
-
-        if (hasChildren) {
-          treeNode.children = createTreeViewNodes(children, currentDepth + 1, newRowId);
-          item[this.childrenKey] = null;
-        }
-
-        nodes.push(treeNode);
-      }
-
-      return nodes;
-    };
-
-    // 3. 신규 트리 노드 생성 및 대상 위치에 삽입
-    const newTreeNodes = createTreeViewNodes(items, depth, parentId);
+    // 2. 신규 트리 노드 생성 및 대상 위치에 삽입
+    const newTreeNodes = this.createTreeViewNodes(items, depth, parentId, status);
     targetSiblings.splice(insertIndex, 0, ...newTreeNodes);
 
-    // 4. 형제 노드 간 sortOrder 재정렬
+    // 3. 형제 노드 간 sortOrder 재정렬
     targetSiblings.forEach((node, idx) => {
       node.sortOrder = idx;
     });
@@ -689,11 +728,62 @@ export class TreeDataManager extends DataManager {
     recordAdded(newTreeNodes);
     if (ownsHistory) this.commitHistory();
 
-    // 5. 트리 뷰 갱신
+    // 4. 트리 뷰 갱신
     this.setOriginalViewItems(this.getOriginalTreeViewItems());
     this.refreshViewAfterMutation();
 
     return insertIndex;
+  }
+
+  /**
+   * 신규 아이템을 재귀적으로 TreeViewItem으로 변환하고 rowMap에 등록한다.
+   *
+   * @param list 원본 행 배열
+   * @param currentDepth 깊이
+   * @param currentPid 부모 행 ID
+   * @param status 행 상태
+   * @returns 변환된 트리 노드 배열
+   */
+  private createTreeViewNodes(
+    list: any[],
+    currentDepth: number,
+    currentPid: RowId,
+    status: ItemStatus,
+  ): TreeViewItem[] {
+    let orderIdx = 0;
+    const nodes: TreeViewItem[] = [];
+
+    for (const item of list) {
+      this.initializeRowItem(item, currentDepth, status);
+      const newRowId = item[ROW_FIELD.ID];
+      item[this.pidKey] = currentPid;
+      this.setRowItem(newRowId, item);
+
+      const children = item[this.childrenKey];
+      const hasChildren = Array.isArray(children) && children.length > 0;
+      const isLazy = !hasChildren && this.isLazyNode(item);
+
+      const treeNode: TreeViewItem = {
+        id: newRowId,
+        pid: currentPid,
+        sortOrder: orderIdx++,
+        depth: currentDepth,
+        isLeaf: !hasChildren && !isLazy,
+        expanded: 0,
+        children: [],
+      };
+
+      if (isLazy) treeNode.loadState = 'none';
+
+      if (hasChildren) {
+        treeNode.children = this.createTreeViewNodes(children, currentDepth + 1, newRowId, status);
+        item[this.childrenKey] = null;
+      }
+
+      nodes.push(treeNode);
+    }
+
+    return nodes;
   }
 
   /**

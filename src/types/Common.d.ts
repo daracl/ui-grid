@@ -110,7 +110,12 @@ export interface TreeViewItem extends ViewItem {
   isLeaf: boolean;
   expanded: number;
   depth: number;
+  /** 지연 로딩 상태. 지연 로딩 대상이 아닌 노드는 undefined */
+  loadState?: TreeLoadState;
 }
+
+/** 트리 노드 지연 로딩 상태 */
+export type TreeLoadState = 'none' | 'loading' | 'loaded' | 'error';
 
 export type CURRENT_MATCH_INFO = {
   id: RowId;

@@ -121,6 +121,11 @@ export class GridMain {
   private resizeFrame: number | null = null;
   private destroyed = false;
 
+  /** 트리 지연 로딩 요청 취소용 컨트롤러 (setItems·destroy 시 abort) */
+  private treeLoadController: AbortController | null = null;
+  /** setItems·destroy 이후 도착한 지연 로딩 응답을 버리기 위한 세대 번호 */
+  private treeLoadGeneration = 0;
+
   private windowResizeHandler?: () => void;
   private cancelWindowResize?: () => void;
 
@@ -849,6 +854,7 @@ export class GridMain {
    * @param {any[]} items
    */
   public setItems(items: any[]) {
+    this.cancelTreeLoad();
     this.cfg.dataManager.setItems(items);
     this.header?.setCheckboxStyle('none');
 
@@ -1053,6 +1059,77 @@ export class GridMain {
   public expandRow(id: RowId) {
     const cfg = this.cfg;
     cfg.dataManager.expandRow(id);
+
+    const dataManager = cfg.dataManager;
+    if (dataManager instanceof TreeDataManager && dataManager.needsLoad(id)) {
+      void this.loadTreeChildren(id);
+    }
+  }
+
+  /**
+   * 트리 노드 펼침/접힘. 아직 로드하지 않은 지연 로딩 노드는 하위 노드를 불러온 뒤 펼친다.
+   * @param id 행 ID
+   */
+  public toggleTreeRow(id: RowId): void {
+    const dataManager = this.cfg.dataManager;
+    if (!(dataManager instanceof TreeDataManager)) return;
+
+    if (dataManager.needsLoad(id)) {
+      void this.loadTreeChildren(id);
+      return;
+    }
+
+    // 로딩 중에는 펼침 상태를 바꾸지 않는다.
+    if (dataManager.getLoadState(id) === 'loading') return;
+
+    dataManager.toggleRow(id);
+    this.refreshBody(true, 'treeExpander');
+  }
+
+  /**
+   * tree.lazyLoad로 하위 노드를 불러와 부모 노드에 추가한다.
+   * @param id 부모 행 ID
+   * @returns 로드·추가에 성공하면 true
+   */
+  public async loadTreeChildren(id: RowId): Promise<boolean> {
+    const dataManager = this.cfg.dataManager;
+    const lazyLoad = this.opts.tree?.lazyLoad;
+    if (!(dataManager instanceof TreeDataManager) || !lazyLoad) return false;
+    if (dataManager.getLoadState(id) === 'loading') return false;
+
+    const item = dataManager.getRowItem(id);
+    if (!item) return false;
+
+    if (!this.treeLoadController) this.treeLoadController = new AbortController();
+    const signal = this.treeLoadController.signal;
+    const generation = this.treeLoadGeneration;
+
+    dataManager.setLoadState(id, 'loading');
+    this.refreshBody(true, 'treeLoading');
+
+    try {
+      const children = await Promise.resolve().then(() => lazyLoad(item, signal));
+      // setItems·destroy 이후 도착한 응답은 버린다.
+      if (this.destroyed || generation !== this.treeLoadGeneration) return false;
+
+      const appended = dataManager.appendChildren(id, children);
+      this.refreshBody(true, 'treeLoaded');
+      return appended;
+    } catch (e) {
+      if (this.destroyed || generation !== this.treeLoadGeneration) return false;
+
+      console.error('[DaraGrid] tree lazyLoad failed', e);
+      dataManager.setLoadState(id, 'error');
+      this.refreshBody(true, 'treeLoadError');
+      return false;
+    }
+  }
+
+  /** 진행 중인 트리 지연 로딩 요청을 취소하고 이후 도착하는 응답을 무시한다. */
+  private cancelTreeLoad() {
+    this.treeLoadGeneration++;
+    this.treeLoadController?.abort();
+    this.treeLoadController = null;
   }
 
   public expandAll() {
@@ -1124,6 +1201,7 @@ export class GridMain {
   public destroy() {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.cancelTreeLoad();
     if (this.resizeFrame !== null) {
       cancelAnimationFrame(this.resizeFrame);
       this.resizeFrame = null;

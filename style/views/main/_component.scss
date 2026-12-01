@@ -250,6 +250,32 @@
       &.expanded {
         transform: rotate(90deg);
       }
+
+      // 지연 로딩 중: 화살표 대신 회전하는 원호 표시
+      &.loading {
+        $loading-icon: url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'>\
+<path d='M6 1.5a4.5 4.5 0 1 1-4.5 4.5' fill='none' stroke='black' stroke-width='1.5'/>\
+</svg>");
+        -webkit-mask-image: $loading-icon;
+        mask-image: $loading-icon;
+        cursor: progress;
+        animation: dg-tree-loading-spin 0.8s linear infinite;
+      }
+
+      // 지연 로딩 실패: 흐리게 표시하고 다시 누르면 재시도
+      &.load-error {
+        opacity: 0.4;
+      }
+    }
+
+    @keyframes dg-tree-loading-spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     .dg-icon {

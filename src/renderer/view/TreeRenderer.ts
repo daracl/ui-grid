@@ -101,6 +101,10 @@ export class TreeRenderer extends ViewCellRenderer {
       expanderClassList.add('dg-invisible');
     }
 
+    // 지연 로딩 상태 표시
+    expanderClassList.toggle('loading', viewItem.loadState === 'loading');
+    expanderClassList.toggle('load-error', viewItem.loadState === 'error');
+
     if (this.treeNodeIconClass) {
       const next = this.treeNodeIconClass(item, renderValue) ?? '';
 
@@ -136,8 +140,8 @@ export class TreeRenderer extends ViewCellRenderer {
   }
 
   private toggle(cellInfo: CellInfo) {
-    this.treeDataManager.toggleRow(cellInfo.item[ROW_FIELD.ID]);
-    this.gridMain.refreshBody(true, 'treeExpander');
+    // 지연 로딩 여부 판단과 화면 갱신은 GridMain에서 처리한다.
+    this.gridMain.toggleTreeRow(cellInfo.item[ROW_FIELD.ID]);
   }
 
   public bindEvents(eventType: string, cellInfo: CellInfo, element: HTMLElement): boolean {

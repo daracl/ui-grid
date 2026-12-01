@@ -140,7 +140,7 @@ UMD 형태로 스크립트 태그에서 바로 사용할 수도 있습니다.
 | footer | 하단 페이징/선택정보 표시 옵션 | 비활성 |
 | paging | 페이징 정보 (`totalCount`, `page`, `pageSize`, `unitPage`) | - |
 | contextMenu | 우클릭 컨텍스트 메뉴 옵션 | - |
-| tree | 트리 모드 옵션 (`idField`, `parentIdField`, `childrenField`, `isFlatData` 등). 설정하지 않으면 목록형으로 동작 | `undefined` |
+| tree | 트리 모드 옵션 (`idField`, `parentIdField`, `childrenField`, `isFlatData`, `lazyLoad`, `hasChildrenField` 등). 설정하지 않으면 목록형으로 동작 | `undefined` |
 | groupingFields | 상세 행을 계층 그룹으로 정렬하고 같은 그룹 값은 첫 행에만 표시할 필드 목록(바깥 그룹부터 지정) | `[]` |
 | rowSpanFields | 연속된 같은 값을 세로 병합할 필드 목록(바깥 그룹부터 지정). `groupingFields`와 별도로 사용할 수 있습니다. | `[]` |
 | groupSummaryFields | 그룹 집계 설정 목록: { field, expression } | `[]` |
@@ -231,6 +231,30 @@ header: {
 ```
 
 목록·그룹에서는 현재 검색 결과 전체를 페이징 전에 정렬하고 그룹 가상 행은 콜백에 전달하지 않습니다. 트리는 부모·자식 관계를 유지하도록 각 형제 행 배열에 콜백을 적용합니다. 콜백 타입은 `CustomSortingCallback`으로 export합니다.
+
+### 트리 지연 로딩
+
+`tree.lazyLoad`를 지정하면 폴더를 처음 펼칠 때 하위 노드를 불러와 추가합니다. `hasChildrenField`(기본값 `'hasChildren'`) 값이 true인 행은 `children`이 없어도 폴더로 표시됩니다.
+
+```ts
+DaraGrid.create('#grid', {
+  tree: {
+    idField: 'id',
+    hasChildrenField: 'hasChildren',
+    lazyLoad: (item, signal) => fetch(`/api/nodes?pid=${item.id}`, { signal }).then((res) => res.json()),
+  },
+  fields: [{ name: 'name', renderer: { type: 'tree' } }],
+  items: [{ id: 'dept-1', name: '영업본부', hasChildren: true }],
+});
+```
+
+- 한 번 불러온 노드는 다시 요청하지 않습니다. 빈 배열을 받으면 파일 노드로 바뀝니다.
+- 불러온 행은 조회(R) 상태로 추가되며 변경 행·Undo/Redo 이력에 포함되지 않습니다.
+- 실패(reject)하면 폴더가 접힌 상태로 남고, 다시 펼치면 재요청합니다.
+- `setItems()`·`destroy()` 시 `signal`이 abort 되고 이후 도착한 응답은 무시합니다.
+- 검색·정렬·`expandAll()`·내보내기는 이미 불러온 노드에만 적용됩니다.
+
+예제: `uitest/treeLazyLoad.html`
 
 ### 파일 내보내기
 

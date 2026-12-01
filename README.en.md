@@ -138,7 +138,7 @@ You can also use it directly via a `<script>` tag with the UMD build.
 | footer | Footer paging/selection-info display options | disabled |
 | paging | Paging info (`totalCount`, `page`, `pageSize`, `unitPage`) | - |
 | contextMenu | Right-click context menu options | - |
-| tree | Tree mode options (`idField`, `parentIdField`, `childrenField`, `isFlatData`, etc.). Omit it to use list mode | `undefined` |
+| tree | Tree mode options (`idField`, `parentIdField`, `childrenField`, `isFlatData`, `lazyLoad`, `hasChildrenField`, etc.). Omit it to use list mode | `undefined` |
 | groupingFields | Fields used to order nested detail groups; repeated values display only on the first row | `[]` |
 | rowSpanFields | Fields whose consecutive equal values are vertically merged, from outermost to innermost; independent of `groupingFields` | `[]` |
 | groupSummaryFields | Group aggregate definitions: { field, expression } | `[]` |
@@ -209,6 +209,20 @@ Soft deletion preserves rows and marks them as deleted, including descendants of
 Without `footer.paging.callback`, filtering and sorting run before local pagination, and the total count follows the filtered rows. With a callback, external pagination preserves the supplied total count and loaded current-page rows.
 
 `header.sort.customSorting` receives shallow copies of data rows, sort descriptors, and sort options. Return each input row exactly once without changing its ID; sorting and returning the input array is supported. Legacy `ViewItem[]` results also remain supported. Invalid, duplicate, or missing IDs cause an error. List/group rows are sorted before pagination, excluding virtual rows. Trees invoke the callback separately for each sibling array to preserve hierarchy. The callback type is exported as `CustomSortingCallback`.
+
+`tree.lazyLoad` loads child nodes the first time a folder is expanded. Rows whose `hasChildrenField` (default `'hasChildren'`) is true are shown as folders even without `children`. Loaded rows are added in read (R) state and are not recorded as changes or in Undo/Redo history. A rejected load leaves the folder collapsed and retries on the next expand; `setItems()` and `destroy()` abort the `signal` and ignore late responses. Search, sorting, `expandAll()`, and exports only cover nodes that are already loaded. See `uitest/treeLazyLoad.html`.
+
+```ts
+DaraGrid.create('#grid', {
+  tree: {
+    idField: 'id',
+    hasChildrenField: 'hasChildren',
+    lazyLoad: (item, signal) => fetch(`/api/nodes?pid=${item.id}`, { signal }).then((res) => res.json()),
+  },
+  fields: [{ name: 'name', renderer: { type: 'tree' } }],
+  items: [{ id: 'dept-1', name: 'Sales', hasChildren: true }],
+});
+```
 
 `exportPdf()` accepts `fileName`, `title`, `author`, `pageSize`, `orientation`, `margin`, `fontName`, and `fontSize`. Grouped grids suppress repeated group values like the grid view and preserve cell background colors and borders. Bar and sparkline renderers are exported as vector charts. The bundled Noto Sans KR font supports Korean text by default; custom TTF/OTF font data can still be provided when needed.
 
