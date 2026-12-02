@@ -834,11 +834,11 @@ export class GridMain {
     mainPanelStyle.removeProperty('width');
 
     if (cfg.scroll.enabledHorizontal) {
-      mainPanelStyle.height = `calc(100% - ${scrollbarSize})`;
+      mainPanelStyle.height = `calc(100% - ${scrollbarSize}px)`;
     }
 
     if (cfg.scroll.enabledVertical) {
-      mainPanelStyle.width = `calc(100% - ${scrollbarSize})`;
+      mainPanelStyle.width = `calc(100% - ${scrollbarSize}px)`;
     }
 
     if (scrollMode == 0) {

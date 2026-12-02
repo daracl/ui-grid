@@ -36,6 +36,41 @@ describe('Browser audit regressions', () => {
     const main = grid.gridMain;
     return { grid, main, manager: main.config().dataManager, element };
   };
+  it.each([12, 16])('스크롤 모드에 따라 패널에서 스크롤바 영역을 제외한다 (%spx)', (scrollbarSize) => {
+    const fields = [
+      { name: 'authId', width: 80 },
+      { name: 'authName', width: 90 },
+      { name: 'authDesc', width: 100 },
+      { name: 'addAction', width: 50 },
+    ];
+    const items = Array.from({ length: 40 }, (_, i) => ({ id: i, authId: `u${i}`, authName: `user${i}` }));
+    const { grid, main, element } = create({
+      width: 434,
+      height: 240,
+      fixedRightIndex: 3,
+      fields,
+      items: [],
+      scroll: { width: scrollbarSize },
+    });
+    const panels = element.querySelector('.dg-panels') as HTMLElement;
+
+    expect(main.config().scroll.enabledVertical).toBe(false);
+    expect(panels.style.width).toBe('');
+
+    grid.setItems(items);
+    expect(main.config().scroll.enabledVertical).toBe(true);
+    expect(panels.style.width).toBe(`calc(100% - ${scrollbarSize}px)`);
+
+    main.setSize(220, 240, true);
+    expect(main.config().scroll.enabledHorizontal).toBe(true);
+    expect(main.config().scroll.enabledVertical).toBe(true);
+    expect(panels.style.height).toBe(`calc(100% - ${scrollbarSize}px)`);
+    expect(panels.style.width).toBe(`calc(100% - ${scrollbarSize}px)`);
+
+    grid.setItems([]);
+    expect(main.config().scroll.enabledVertical).toBe(false);
+    expect(panels.style.width).toBe('');
+  });
   it.each(['text', 'date', 'time', 'number', 'textarea'])(
     '브라우저 확대 후 열린 %s 편집 레이어의 좌표를 갱신하고 입력값을 보존한다',
     (type) => {
