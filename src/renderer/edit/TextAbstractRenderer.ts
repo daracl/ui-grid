@@ -49,6 +49,12 @@ export abstract class TextAbstractRenderer extends EditCellRenderer {
     return this.editElement.value;
   }
 
+  public setValue(e: Event, item: any, value: any, refresh = true) {
+    // 붙여넣기는 render() 없이 호출되므로 검증할 행을 먼저 갱신한다.
+    this.item = item;
+    return super.setValue(e, item, value, refresh);
+  }
+
   setChangeValue(e: Event, cancelFlag = false) {
     this.isShow = false;
 
@@ -105,5 +111,12 @@ export abstract class TextAbstractRenderer extends EditCellRenderer {
     editElement.value = value;
     editElement.focus();
     //setTimeout(() => {}, 100);
+  }
+
+  public destroy(): void {
+    this.isShow = false;
+    this.editElement?.remove();
+    this.item = undefined;
+    super.destroy();
   }
 }

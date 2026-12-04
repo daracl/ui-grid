@@ -56,6 +56,13 @@ export interface ViewRendererInfo extends RendererInfo {
 }
 
 export interface EditRendererInfo extends RendererInfo {
+  /** dependent: 첫 번째로 일치하는 조건의 편집기를 사용한다. */
+  cases?: Array<{
+    condition: (info: { item: any; field: import('./GridField').FieldItem }) => boolean;
+    renderer: EditRendererInfo;
+  }>;
+  /** dependent: 일치하는 조건이 없으면 사용한다. 기본값은 text이다. */
+  fallback?: EditRendererInfo;
   /** exportFile 버튼 문구. 생략하면 다국어 메시지 'export.download'를 사용한다. */
   downloadLabel?: string;
   /** exportFile: listItem 값으로 excel(xlsx), csv, json, pdf를 사용한다. */

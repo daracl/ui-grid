@@ -221,4 +221,10 @@ export class DropdownEditRenderer extends EditCellRenderer {
 
     return html.join('');
   }
+
+  public destroy(): void {
+    this.dropdownElement?.remove();
+    this.listItems = [];
+    super.destroy();
+  }
 }

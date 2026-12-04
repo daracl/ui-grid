@@ -48,6 +48,108 @@ describe('데이터 변경과 공개 조회·정렬 계약', () => {
   };
 
   const grouping = { groupingFields: ['category'], groupSummaryFields: [{ field: 'amount', expression: 'sum' }] };
+  it('extractRowId는 내부 ID만 반환하며 조회 복사본과 ID 없는 입력을 구별한다', () => {
+    const { grid } = create({ items: [{ id: 0 }, { id: 'a' }] });
+    expect(DaraGrid.extractRowId(grid.getItemById(0))).toBe(0);
+    expect(grid.extractRowId(grid.getItemById(0))).toBe(0);
+    expect(DaraGrid.extractRowId(grid.getItemById('a'))).toBe('a');
+    expect(DaraGrid.extractRowId(grid.getItems()[0])).toBeUndefined();
+    expect(DaraGrid.extractRowId(grid.getAllItems()[0])).toBeUndefined();
+    expect(DaraGrid.extractRowId({ id: 'user-id' })).toBeUndefined();
+    expect(DaraGrid.extractRowId({ [ROW_FIELD.ID]: false })).toBeUndefined();
+    expect(DaraGrid.extractRowId(null)).toBeUndefined();
+    expect(grid.extractRowId(null)).toBeUndefined();
+    expect(DaraGrid.extractRowId(undefined)).toBeUndefined();
+  });
+
+  it('dependent는 최신 행 조건으로 편집기를 선택하고 붙여넣기 검증과 취소를 유지한다', () => {
+    const change = jest.fn(({ value }) => value !== 'cancel');
+    const { grid, main, manager } = create({
+      editable: true,
+      fields: [
+        { name: 'category', width: 160 },
+        {
+          name: 'amount', width: 100, editable: true,
+          editRenderer: {
+            type: 'dependent', change,
+            cases: [{ condition: ({ item }: any) => item.category === 'A', renderer: { type: 'number', required: true } }],
+            fallback: { type: 'text' },
+          },
+        },
+      ],
+    });
+    const field = main.config().currentFields.find((field) => field.name === 'amount')!;
+    const category = main.config().currentFields.find((field) => field.name === 'category')!;
+    const editor = field.$editRenderer;
+    const a = manager.getRowItem('a');
+    const c = manager.getRowItem('c');
+    const event = new Event('paste');
+    expect(editor.setValue(event, a, '', false)).toBe(false);
+    expect(a.amount).toBe(5);
+    editor.setValue(event, c, 'text', false);
+    expect(c.amount).toBe('text');
+    editor.setValue(event, c, 'cancel', false);
+    expect(c.amount).toBe('text');
+    manager.setChangeValue(a, category, 'B');
+    editor.setValue(event, a, '', false);
+    expect(a.amount).toBe('');
+    manager.undo();
+    manager.undo();
+    expect(a.category).toBe('A');
+    expect(editor.setValue(event, a, '', false)).toBe(false);
+    expect(field.editRenderer.type).toBe('dependent');
+    expect(grid.getItemById('c').amount).toBe('text');
+  });
+
+  it('dependent는 행별 편집 UI를 선택하고 조건이 겹치면 첫 번째를 사용한다', () => {
+    const { main, manager, element } = create({
+      editable: true,
+      fields: [{ name: 'amount', width: 100, editable: true, editRenderer: {
+        type: 'dependent',
+        cases: [
+          { condition: ({ item }: any) => item.category === 'A', renderer: { type: 'number' } },
+          { condition: () => true, renderer: { type: 'date' } },
+        ],
+      } }],
+    });
+    const field = main.config().currentFields.find((field) => field.name === 'amount')!;
+    const cell = element.querySelector('.dg-body .dg-cell') as HTMLElement;
+    const info = { item: manager.getRowItem('a'), field, c: 0, rowIndex: 0 } as any;
+    field.$editRenderer.render(info, cell);
+    expect(document.activeElement?.getAttribute('type')).toBe('number');
+    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    field.$editRenderer.render({ ...info, item: manager.getRowItem('c'), rowIndex: 2 }, cell);
+    expect(document.activeElement?.getAttribute('type')).toBe('date');
+    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(manager.getRowItem('a').amount).toBe(5);
+  });
+
+  it('dependent는 반복 편집에서 내부 편집기를 재사용하고 destroy 시 레이어를 정리한다', () => {
+    const { grid, main, manager, element } = create({
+      editable: true,
+      fields: [{ name: 'amount', width: 100, editable: true, editRenderer: {
+        type: 'dependent',
+        cases: [{ condition: ({ item }: any) => item.category === 'A', renderer: { type: 'number' } }],
+        fallback: { type: 'text' },
+      } }],
+    });
+    const field = main.config().currentFields.find((field) => field.name === 'amount')!;
+    const cell = element.querySelector('.dg-body .dg-cell') as HTMLElement;
+    const info = { item: manager.getRowItem('a'), field, c: 0, rowIndex: 0 } as any;
+    const layer = main.getRendererLayerElement();
+    field.$editRenderer.render(info, cell);
+    const numberInput = layer.querySelector('input[type="number"]');
+    expect(numberInput).not.toBeNull();
+    for (let i = 0; i < 10; i++) field.$editRenderer.render(info, cell);
+    expect(layer.querySelectorAll('input[type="number"]')).toHaveLength(1);
+    numberInput?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    field.$editRenderer.render({ ...info, item: manager.getRowItem('c'), rowIndex: 2 }, cell);
+    expect(layer.querySelectorAll('input')).toHaveLength(2);
+    grid.destroy();
+    expect(layer.querySelectorAll('input')).toHaveLength(0);
+    expect(layer.childElementCount).toBe(0);
+  });
+
   const tree = {
     tree: { idField: 'id', childrenField: 'children' },
     items: [

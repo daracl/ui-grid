@@ -58,4 +58,9 @@ export class TextAreaRenderer extends TextAbstractRenderer {
   public getElementValue(): string {
     return this.textareaElement.value;
   }
+
+  public destroy(): void {
+    this.textareaElement?.remove();
+    super.destroy();
+  }
 }

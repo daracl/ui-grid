@@ -69,7 +69,7 @@ export class RendererFactory {
     return field;
   }
 
-  private getEditRenderer(
+  public getEditRenderer(
     field: FieldItem,
     editRendererInfo: EditRendererInfo,
     rendererType: string,

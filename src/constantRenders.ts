@@ -33,6 +33,7 @@ export type RENDERER_TYPE = keyof typeof VIEW_RENDERER;
 
 // edit renderer type
 export const EDIT_RENDERER: any = {
+  dependent: EditCellRenderer.DependentRenderer,
   date: EditCellRenderer.DateRenderer,
   custom: EditCellRenderer.CustomEditRenderer,
   text: EditCellRenderer.TextEditRenderer,

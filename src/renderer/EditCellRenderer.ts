@@ -170,4 +170,8 @@ export abstract class EditCellRenderer extends CellRenderer {
   public supportsEdit() {
     return true;
   }
+
+  public destroy(): void {
+    this.validatorElement?.remove();
+  }
 }
