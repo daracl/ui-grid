@@ -48,6 +48,31 @@ describe('데이터 변경과 공개 조회·정렬 계약', () => {
   };
 
   const grouping = { groupingFields: ['category'], groupSummaryFields: [{ field: 'amount', expression: 'sum' }] };
+  it('updateItems는 ID로 부분 행만 갱신하고 편집 이력과 상태를 유지한다', () => {
+    const { grid, manager } = create();
+    const row = grid.getItemById('a');
+    const status = row[ROW_FIELD.CUD];
+    expect(grid.updateItems([{ id: 'a', amount: 8 }, { id: 'b', category: 'B' }])).toBe(2);
+    expect(grid.getItemById('a')).toBe(row);
+    expect(row.amount).toBe(8);
+    expect(row.category).toBe('A');
+    expect(row[ROW_FIELD.CUD]).toBe(status);
+    expect(manager.getUndoHistoryCount()).toBe(0);
+    expect(grid.updateItems([{ id: 'a', amount: 8 }])).toBe(0);
+    expect(() => grid.updateItems([{ id: 'a', amount: 9 }, { id: 'missing', amount: 1 }])).toThrow('Row not found');
+    expect(row.amount).toBe(8);
+    expect(() => grid.updateItems([{ id: 'a', [ROW_FIELD.ID]: 'other' }])).toThrow('internal fields');
+    expect(() => grid.updateItems([{ id: 'a' }, { id: 'a' }])).toThrow('unique row IDs');
+  });
+
+  it('updateItems는 그룹 합계를 갱신하고 ID 설정이 없으면 거부한다', () => {
+    const { grid, manager } = create(grouping);
+    expect(grid.updateItems([{ id: 'a', amount: 8 }])).toBe(1);
+    expect(manager.getViewItems().find((item) => item.groupRowType === 'grandSummary')?.groupSums?.amount).toBe(13);
+    const other = create({ rowIdField: '' });
+    expect(() => other.grid.updateItems([{ id: 'a', amount: 8 }])).toThrow('requires rowIdField');
+  });
+
   it('extractRowId는 내부 ID만 반환하며 조회 복사본과 ID 없는 입력을 구별한다', () => {
     const { grid } = create({ items: [{ id: 0 }, { id: 'a' }] });
     expect(DaraGrid.extractRowId(grid.getItemById(0))).toBe(0);

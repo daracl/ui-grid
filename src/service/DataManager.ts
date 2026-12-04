@@ -163,6 +163,47 @@ export abstract class DataManager {
     return true;
   }
 
+  /** 외부 데이터의 부분 행을 반영한다. 편집 상태와 History는 변경하지 않는다. */
+  public updateItems(items: Record<string, any>[]): number {
+    const idField = this.rowIdField;
+    if (idField === ROW_FIELD.ID) throw new Error('updateItems requires rowIdField');
+
+    const seen = new Set<RowId>();
+    const updates = items.map((changes) => {
+      if (!changes || typeof changes !== 'object' || Array.isArray(changes)) {
+        throw new Error('updateItems requires row objects');
+      }
+      const id = changes[idField] as RowId;
+      if ((typeof id !== 'string' && typeof id !== 'number') || seen.has(id)) {
+        throw new Error('updateItems requires unique row IDs');
+      }
+      seen.add(id);
+      const row = this.getRowItem(id);
+      if (!row) throw new Error(`Row not found: ${id}`);
+      const keys = Object.keys(changes).filter((key) => key !== idField);
+      if (keys.some((key) => key.startsWith(ROW_KEY_PREFIX))) {
+        throw new Error('updateItems cannot change internal fields');
+      }
+      return { row, changes, keys };
+    });
+
+    let changedRows = 0;
+    for (const { row, changes, keys } of updates) {
+      let changed = false;
+      for (const key of keys) {
+        if (isSameValue(row[key], changes[key])) continue;
+        row[key] = changes[key];
+        changed = true;
+      }
+      if (changed) changedRows++;
+    }
+    if (changedRows > 0) {
+      this.refreshViewAfterMutation();
+      this.gridMain.refreshBody(true, 'updateItems');
+    }
+    return changedRows;
+  }
+
   /**
    * item 상태값 변경.
    *

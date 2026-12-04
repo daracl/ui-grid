@@ -723,6 +723,11 @@ export class DaraGrid {
     this.gridMain.setItems(items);
   }
 
+  /** rowIdField로 기존 행을 찾아 전달된 필드만 갱신한다. */
+  public updateItems(items: Record<string, any>[]): number {
+    return this.gridMain.config().dataManager.updateItems(items);
+  }
+
   public clearItems() {
     this.gridMain.clearItems();
   }
