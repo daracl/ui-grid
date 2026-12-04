@@ -180,10 +180,22 @@ describe('데이터 변경과 공개 조회·정렬 계약', () => {
     const { grid, main } = create({ footer: { enabled: true, paging: { enabled: true } }, paging: { pageSize: 10 } });
     grid.removeItems(['a', 'b', 'c']);
     expect(main.config().paging.totalCount).toBe(0);
+    expect(document.querySelector('.dg-paging')?.textContent).toBe('');
     grid.addItems([{ id: 'new', amount: 1 }]);
     expect(main.config().paging.pageSize).toBe(10);
     expect(main.config().paging.totalCount).toBe(1);
     expect(grid.getItems()).toHaveLength(1);
+    expect(document.querySelector('.dg-paging .active')?.textContent).toBe('1');
+  });
+
+  it('데이터가 없으면 페이지 번호를 표시하지 않는다', () => {
+    const { main } = create({
+      items: [],
+      footer: { enabled: true, paging: { enabled: true } },
+      paging: { page: 1, pageSize: 20, totalCount: 0 },
+    });
+    expect(main.config().paging.totalPages).toBe(0);
+    expect(document.querySelector('.dg-paging')?.textContent).toBe('');
   });
 
   it.each([false, true])('외부 이력 묶음 안의 여러 삭제도 원래 순서로 복원한다 (트리: %s)', (isTree) => {

@@ -226,6 +226,11 @@ export class Footer {
 
     this.setPagingInfo(pagingInfo);
 
+    if (pagingInfo.totalPages < 1) {
+      this.paingElement.empty();
+      return;
+    }
+
     let currentPage = pagingInfo.page;
     if (currentPage == 0) currentPage = 1;
     const preP_is = pagingInfo.prePage_is;
