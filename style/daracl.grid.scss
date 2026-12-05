@@ -99,13 +99,30 @@ $default-theme: theme.$default-theme;
     }
   }
 
-  .dg-text-editor {
+  .dg-text-editor,
+  .dg-focus-target,
+  .dg-paste-container {
     z-index: -1;
-    position: fixed;
+    // transform 조상 안에서도 입력 커서가 그리드 밖으로 벗어나지 않게 한다.
+    position: absolute;
     width: 1px;
     height: 1px;
-    left: -9999px;
-    top: 0px;
+    left: 0;
+    top: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dg-paste-container {
+    overflow: hidden;
+    .dg-paste-area {
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      border: 0;
+    }
   }
 
   @include toolbar.all;

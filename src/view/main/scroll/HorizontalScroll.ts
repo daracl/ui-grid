@@ -112,12 +112,12 @@ export class HorizontalScroll {
     scroll.hTrackWidth = hTrackWidth;
     scroll.hThumbWidth = thumbWidth;
 
-    if (scroll.left + thumbWidth > hTrackWidth) {
-      scroll.left = hTrackWidth - thumbWidth;
-      this.setHorizontalPosition(cfg);
-    } else {
-      this.calcViewCol(cfg, scroll.centerLeftPosition);
-    }
+    // 창이 넓어지면 이전 콘텐츠 좌표가 새 최대 스크롤 범위를 넘을 수 있다.
+    const centerLeft = scroll.centerLeftPosition >= dimensions.mainCenterOverWidth - 2
+      ? dimensions.mainCenterOverWidth
+      : scroll.centerLeftPosition;
+    scroll.left = getHorizontalScrollPosition(cfg, centerLeft);
+    this.setHorizontalPosition(cfg);
   }
 
   /**

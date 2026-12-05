@@ -102,10 +102,11 @@ export class KeydownEvent implements EventHandler {
 
     cfg.eventManager.on(
       {
-        el: gridKeyInputElement,
+        el: this.gridMain.element().getElement(),
         type: 'keydown',
       },
       (e: KeyboardEvent) => {
+        if (!(e.target as HTMLElement).matches('.dg-text-editor, .dg-focus-target')) return;
         this.gridMain.hideLayer();
 
         if (isEsc(e)) {
@@ -133,12 +134,7 @@ export class KeydownEvent implements EventHandler {
           }
 
           if (code === 'KeyV') {
-            pasteElement.focus();
-
-            requestAnimationFrame(() => {
-              this.gridMain.setGridFocusIn();
-            });
-
+            // paste 이벤트를 현재 포커스에서 처리한다.
             return true;
           }
 
@@ -222,6 +218,11 @@ export class KeydownEvent implements EventHandler {
           field.$editRenderer.render(cellInfo, startElement);
 
           return;
+        }
+
+        // 읽기 전용 셀에서 숨은 입력에 문자가 쌓이지 않도록 한다.
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
         }
       },
     );

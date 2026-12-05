@@ -42,10 +42,12 @@ export class PasteEvent implements EventHandler {
 
     cfg.eventManager.on(
       {
-        el: pasteElement,
+        el: this.gridMain.element().getElement(),
         type: 'paste',
       },
       (event: ClipboardEvent) => {
+        if (!(event.target as HTMLElement).matches('.dg-text-editor, .dg-focus-target, .dg-paste-area')) return;
+        event.preventDefault();
         this.gridMain.setGridFocusIn();
 
         const clipboardData = event.clipboardData;

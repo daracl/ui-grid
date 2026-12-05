@@ -25,7 +25,7 @@ import { AddRowOptions, RowId } from '@/types/Common';
 import { GridOptions } from '@/types/GridOptions';
 import { Message } from '@/types/Message';
 import { PagingInfo } from '@/types/PagingInfo';
-import { getCheckboxMode } from '@/util/gridUtils';
+import { getCheckboxMode, isFieldEditable } from '@/util/gridUtils';
 import { html } from '@/util/htmlTemplate';
 import { Language } from '@/util/Language';
 import { isString, isVisible } from '@/util/utils';
@@ -98,6 +98,7 @@ export class GridMain {
   private rendererLayerElement: HTMLElement;
 
   private gridKeyInput: HTMLInputElement;
+  private gridFocusTarget: HTMLElement;
 
   public selectionInfo: SelectionInfo;
 
@@ -297,6 +298,7 @@ export class GridMain {
 
     this.gridKeyInput = gridElement.querySelector('.dg-text-editor') as HTMLInputElement;
     this.gridKeyInput.id = 'dg_text_' + this.$instanceId;
+    this.gridFocusTarget = gridElement.querySelector('.dg-focus-target') as HTMLElement;
 
     if (this.cfg.disableVerticalScroll) {
       gridElement.classList.add('dg-auto-height');
@@ -453,8 +455,25 @@ export class GridMain {
       }
     }
 
-    if (document.activeElement != this.gridKeyInput) {
-      this.gridKeyInput.focus();
+    const clicked = (e?.target as HTMLElement | undefined)?.closest('.dg-cell') as HTMLElement | null;
+    const cell = clicked ?? this.body?.getStartCellElement();
+    const col = cell?.dataset.cellPosition?.split(',')[1];
+    const field = this.cfg.currentFields[col === undefined ? this.cfg.selection.startCell.startCol : Number(col)];
+    const target = field && !field.$isAside && isFieldEditable(this.cfg, field) ? this.gridKeyInput : this.gridFocusTarget;
+    if (target === this.gridKeyInput && cell) {
+      // 입력 커서를 선택 셀과 같은 위치에 둔다. transform 배율도 좌표에 반영한다.
+      const root = this.gridKeyInput.offsetParent as HTMLElement;
+      if (root) {
+        const rect = root.getBoundingClientRect();
+        const cellRect = cell.getBoundingClientRect();
+        const scaleX = rect.width / root.offsetWidth || 1;
+        const scaleY = rect.height / root.offsetHeight || 1;
+        this.gridKeyInput.style.left = `${Math.max(0, (cellRect.left - rect.left) / scaleX)}px`;
+        this.gridKeyInput.style.top = `${Math.max(0, (cellRect.top - rect.top) / scaleY)}px`;
+      }
+    }
+    if (document.activeElement != target) {
+      target.focus({ preventScroll: true });
     }
 
     this.cfg.focus = true;
@@ -490,7 +509,7 @@ export class GridMain {
 
         if (outerLayerElement?.dataset.gridLayerId == this.$instanceId) {
           requestAnimationFrame(() => {
-            gridKeyInputElement.focus();
+            if (!this.destroyed) this.setGridFocusIn();
           });
           return;
         }
@@ -1264,6 +1283,7 @@ function getGridTemplate() {
       <div class="dg-layers"></div>
       <div class="dg-viewport">
         <input type="text" class="dg-text-editor" inputmode="none" />
+        <div class="dg-focus-target" tabindex="-1"></div>
         <div class="dg-layout" style="user-select:none;touch-action:manipulation;">
           <div class="dg-toolbar dg-select" role="presentation">
             <div class="dg-toolbar-scroll"></div>
@@ -1321,7 +1341,7 @@ function getGridTemplate() {
               </div>
               <div class="dg-scroll-corner"></div>
 
-              <div style="top:-9999px;left:-9999px;position:fixed;z-index:9999;">
+              <div class="dg-paste-container">
                 <textarea class="dg-paste-area"></textarea>
               </div>
             </div>

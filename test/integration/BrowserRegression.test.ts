@@ -36,6 +36,17 @@ describe('Browser audit regressions', () => {
     const main = grid.gridMain;
     return { grid, main, manager: main.config().dataManager, element };
   };
+  it('가로 스크롤 끝에서 너비가 커지면 콘텐츠와 thumb을 새 끝 위치로 맞춘다', () => {
+    const fields = Array.from({ length: 30 }, (_, i) => ({ name: `field${i}`, width: 140 }));
+    const { main } = create({ width: 640, fields });
+    const scroll = main.config().scroll;
+    main.getScroll().moveHorizontalScroll({ position: scroll.hTrackWidth });
+    expect(scroll.centerLeftPosition).toBeGreaterThan(0);
+
+    main.setSize(1100, 240, true);
+    expect(scroll.centerLeftPosition).toBeCloseTo(main.config().dimensions.mainCenterOverWidth - 2, 0);
+    expect(Math.abs(scroll.left - (scroll.hTrackWidth - scroll.hThumbWidth))).toBeLessThan(1);
+  });
   it.each([12, 16])('스크롤 모드에 따라 패널에서 스크롤바 영역을 제외한다 (%spx)', (scrollbarSize) => {
     const fields = [
       { name: 'authId', width: 80 },

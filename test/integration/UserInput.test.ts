@@ -89,6 +89,47 @@ describe('사용자 입력', () => {
     expect(t.dm.getRowItem(1).name).toBe('한글');
   });
 
+  it('포커스는 스크롤을 막고 Ctrl+V는 별도 입력으로 포커스를 옮기지 않는다', () => {
+    const t = create();
+    const input = t.element.querySelector('.dg-text-editor') as HTMLElement;
+    const paste = t.element.querySelector('.dg-paste-area') as HTMLElement;
+    const inputFocus = jest.spyOn(input, 'focus');
+    const pasteFocus = jest.spyOn(paste, 'focus');
+    t.click(0, 'name');
+    expect(inputFocus).toHaveBeenCalledWith({ preventScroll: true });
+    t.press('KeyV', { key: 'v', ctrlKey: true });
+    expect(pasteFocus).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(input);
+    inputFocus.mockRestore();
+    pasteFocus.mockRestore();
+  });
+
+  it('읽기 전용 문자는 차단하고 편집 가능한 문자는 편집기를 연다', () => {
+    const t = create();
+    t.click(0, 'id');
+    expect(document.activeElement).toBe(t.element.querySelector('.dg-focus-target'));
+    expect(t.press('KeyA', { key: 'a' })).toBe(false);
+    expect(t.element.querySelector('.dg-edit-input')).toBeNull();
+    const editable = create();
+    editable.click(0, 'name');
+    editable.press('KeyA', { key: 'a' });
+    expect(editable.element.querySelector('.dg-edit-input')).not.toBeNull();
+  });
+
+  it('현재 포커스에서 붙여넣고 실제 편집기의 붙여넣기는 가로채지 않는다', () => {
+    const t = create();
+    t.click(0, 'name');
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'clipboardData', { value: { getData: () => '새 값' } });
+    t.element.querySelector('.dg-text-editor')!.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(t.dm.getRowItem(1).name).toBe('새 값');
+    t.press('KeyA', { key: 'a' });
+    const nativePaste = new Event('paste', { bubbles: true, cancelable: true });
+    t.element.querySelector('.dg-edit-input')!.dispatchEvent(nativePaste);
+    expect(nativePaste.defaultPrevented).toBe(false);
+  });
+
   it.each(['', 'a'])('textarea는 필수 및 최소 길이 검증을 적용한다 (%s)', (value) => {
     const t = create({
       fields: [{ name: 'name', width: 120, editRenderer: { type: 'textarea', required: true, rule: { minLength: 2 } } }],
