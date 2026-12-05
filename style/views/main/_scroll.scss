@@ -83,10 +83,24 @@
       width: 100%;
       height: 12px;
 
+      // thumb 주변을 조작할 때 track의 페이지 이동 클릭이 실행되지 않게 한다.
+      &:hover .dg-scroll-track {
+        pointer-events: none;
+      }
+
       .dg-scroll-thumb {
         left: 0;
         top: 50%;
         transform: translateY(-50%);
+
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: -4px;
+          height: 4px;
+        }
       }
 
       .dg-scroll-button {
