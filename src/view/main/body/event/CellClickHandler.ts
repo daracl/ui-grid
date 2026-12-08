@@ -1,3 +1,4 @@
+import { selectCellOnInteraction } from '@/selection/selectCellOnInteraction';
 import {
   LINE_NUMBER_NAME,
   ScrollDirectionX,
@@ -12,15 +13,11 @@ import { PointerSession } from '@/event/PointerSession';
 import { SelectionInfo } from '@/selection/selection';
 import { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
 import { getElementRect } from '@/util/domUtils';
-import { isCtrlKey, isShiftKey } from '@/util/eventUtils';
 import {
   dragHorizontalMovePosition,
   dragVerticalMovePosition,
   isFieldEditable,
-  isFixedLeftPostion,
-  isFixedRightPostion,
   isMultipleSelectionMode,
-  isRowSelectionMode,
 } from '@/util/gridUtils';
 import * as utils from '@/util/utils';
 import { BodyEvent } from './BodyEvent';
@@ -345,98 +342,6 @@ export class CellClickHandler extends BasePointerHandler {
     selectionMode: string,
     cellElement: HTMLElement,
   ) {
-    const context = this.context;
-    const cfg = context.gridMain.config();
-    const gridMain = context.gridMain;
-
-    if (!(cellInfo.field.renderer.type == 'dropdown' && cellInfo.c == +cfg.activeComponent)) {
-      gridMain.hideLayer();
-    }
-
-    const rowIndex = cellInfo.rowIndex,
-      cellIdx = cellInfo.c;
-
-    if (!isFixedLeftPostion(cfg, cellIdx) && !isFixedRightPostion(cfg, cellIdx)) {
-      if (cellIdx < cfg.scroll.insideStartCol) {
-        gridMain.getScroll().moveHorizontalScroll({ direction: ScrollDirectionXMap.LEFT, colIdx: cellIdx });
-      } else if (cellIdx > cfg.scroll.insideEndCol) {
-        gridMain.getScroll().moveHorizontalScroll({ direction: ScrollDirectionXMap.RIGHT, colIdx: cellIdx });
-      }
-    }
-
-    const keyMode = (isShiftKey(e) ? 2 : 0) + (isCtrlKey(e) ? 1 : 0);
-
-    const selectRangeInfo = this.selectionInfo.getSelectionModeColInfo(
-      selectionMode,
-      cellIdx,
-      cfg,
-      cellElement,
-      multipleFlag && keyMode == 2,
-    );
-
-    if ((multipleFlag && keyMode != 2) || !multipleFlag) {
-      gridMain.selectionInfo.removeStartAnchorCell();
-    }
-
-    const rangeType = isRowSelectionMode(selectionMode) ? 'row' : 'cell';
-
-    if (multipleFlag && keyMode >= 2) {
-      // shift key
-      const rangeInfo = { endIdx: rowIndex, endCol: selectRangeInfo.endCol, modifierKey: 2 } as SelectionRange;
-
-      if (selectRangeInfo.startCol > -1) {
-        rangeInfo.startCol = selectRangeInfo.startCol;
-      }
-
-      rangeInfo.type = rangeType;
-
-      this.selectionInfo.setSelectionRangeInfo(
-        {
-          range: rangeInfo,
-          isMouseDown: true,
-        } as Selection,
-        false,
-        true,
-      );
-    } else if (multipleFlag && keyMode == 1) {
-      // ctrl key
-
-      this.selectionInfo.setSelectionRangeInfo(
-        {
-          range: {
-            type: rangeType,
-            startIdx: rowIndex,
-            endIdx: rowIndex,
-            startCol: selectRangeInfo.startCol,
-            endCol: selectRangeInfo.endCol,
-            modifierKey: 1,
-          } as SelectionRange,
-          isSelect: true,
-          isMouseDown: true,
-          startCell: { startIdx: rowIndex, startCol: selectRangeInfo.startCol },
-        } as Selection,
-        false,
-        true,
-      );
-    } else {
-      this.selectionInfo.setSelectionRangeInfo(
-        {
-          range: {
-            type: rangeType,
-            startIdx: rowIndex,
-            endIdx: rowIndex,
-            startCol: selectRangeInfo.startCol,
-            endCol: selectRangeInfo.endCol,
-          } as SelectionRange,
-          isSelect: true,
-          isMouseDown: true,
-          startCell: { startIdx: rowIndex, startCol: cellIdx },
-        } as Selection,
-        true,
-        true,
-      );
-    }
-
-    window.getSelection()?.removeAllRanges();
+    selectCellOnInteraction(this.context.gridMain, e, cellInfo, multipleFlag, selectionMode, cellElement);
   }
 }

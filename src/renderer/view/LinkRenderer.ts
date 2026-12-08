@@ -1,3 +1,5 @@
+import { selectCellOnInteraction } from '@/selection/selectCellOnInteraction';
+import { isMultipleSelectionMode } from '@/util/gridUtils';
 import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import { viewRendererClickEvent } from '@/event/renderEvents';
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
@@ -77,6 +79,13 @@ export class LinkRenderer extends ViewCellRenderer {
   }
 
   initEvent(contentElement: HTMLElement) {
-    viewRendererClickEvent(this.gridMain.config(), contentElement, this);
+    viewRendererClickEvent(this.gridMain.config(), contentElement, this, (event, cellElement, cellInfo) => {
+      const mode = this.gridMain.options().selectionMode;
+      if (mode === 'none') return;
+      this.gridMain.config().searchMatchInfo.rowIndex = cellInfo.rowIndex;
+      selectCellOnInteraction(this.gridMain, event, cellInfo, isMultipleSelectionMode(mode), mode, cellElement);
+      // 렌더러 클릭은 드래그 세션을 시작하지 않는다.
+      this.gridMain.config().selection.isMouseDown = false;
+    });
   }
 }
