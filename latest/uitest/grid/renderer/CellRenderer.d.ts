@@ -1,3 +1,4 @@
+import { ColumnWidthMeasurement } from '../util/ColumnWidthMeasurement.js';
 import { CellInfo, Config } from '../types/GridConfig.js';
 import { GridOptions } from '../types/GridOptions.js';
 import { GridMain } from '../view/GridMain.js';
@@ -43,5 +44,7 @@ export declare abstract class CellRenderer {
      * @returns
      */
     getMinWidth(cfg: Config, opts: GridOptions): number;
+    /** 자동 너비 계산에 필요한 셀 전체 너비를 반환한다. */
+    measureContentWidth(cfg: Config, item: any, rowIndex: number, measurement?: ColumnWidthMeasurement): number;
     applyRendererRefState(contentElement: HTMLElement, refValue: any): false | undefined;
 }

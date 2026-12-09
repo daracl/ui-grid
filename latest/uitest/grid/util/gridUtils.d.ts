@@ -21,6 +21,14 @@ export declare const isFixedLeftPostion: (cfg: Config, idx: number) => boolean;
  */
 export declare const isFixedRightPostion: (cfg: Config, idx: number) => boolean;
 /**
+ * field가 속한 고정 영역(left/center/right).
+ *
+ * @param {Config} cfg
+ * @param {FieldItem} field
+ * @returns {'left' | 'center' | 'right'}
+ */
+export declare const getFieldRegion: (cfg: Config, field: FieldItem) => "left" | "center" | "right";
+/**
  * is multiple selection mode
  *
  * @type {string} selection mode

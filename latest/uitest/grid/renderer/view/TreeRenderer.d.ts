@@ -1,3 +1,4 @@
+import { ColumnWidthMeasurement } from '../../util/ColumnWidthMeasurement.js';
 import { GridMain } from '../../view/GridMain.js';
 import { CellInfo, Config } from '../../types/GridConfig.js';
 import { FieldItem } from '../../types/GridField.js';
@@ -19,7 +20,9 @@ export declare class TreeRenderer extends ViewCellRenderer {
      * @param cellInfo 셀 정보
      * @param element 셀 엘리먼트
      */
+    measureContentWidth(cfg: Config, item: any, rowIndex: number, measurement?: ColumnWidthMeasurement): number;
     render(cellInfo: CellInfo, element: HTMLElement): void;
+    private renderContent;
     initExpanderEvent(expander: HTMLSpanElement): void;
     private toggle;
     bindEvents(eventType: string, cellInfo: CellInfo, element: HTMLElement): boolean;

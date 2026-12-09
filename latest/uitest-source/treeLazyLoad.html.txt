@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="./asset/examples.css" />
+  <meta charset="utf-8" />
+  <title>트리 지연 로딩</title>
+</head>
+
+<body class="example-page">
+  <header class="page-header"><div><a href="./index.html">DaraGrid / UI 테스트</a><h1>트리 지연 로딩</h1></div><a href="./builder/builder.html">그리드 빌더 →</a></header>
+  <section class="example-content" aria-label="예제 미리보기">
+    <p>
+      폴더를 펼치면 0.8초 뒤 하위 노드를 불러옵니다(본부 → 팀 → 직원).
+      "(error)" 노드는 첫 요청이 실패하고 다시 펼치면 성공합니다. "(empty)" 노드는 빈 결과를 받아 파일로 바뀝니다.
+    </p>
+    <div class="grid-view-area">
+      <div id="sample" style="height: 400px; width: 100%"></div>
+    </div>
+    <pre id="lazyLog" style="height: 140px; overflow: auto; margin-top: 8px; padding: 8px; border: 1px solid #ddd; font-size: 12px"></pre>
+  </section>
+</body>
+
+</html>
+
+<script type="module" src="/src/index.ts"></script>
+
+<script src="./data/examples/treeLazyLoad.js"></script>
+<script src="./asset/pages/treeLazyLoad.js"></script>

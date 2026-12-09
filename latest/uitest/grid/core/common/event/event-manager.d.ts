@@ -15,6 +15,7 @@ export declare class EventManager {
      */
     off(el: Element | string | NodeList | null | Document | Element[], type: string): null | undefined;
     offAll(): void;
+    private release;
     private track;
     private untrack;
 }

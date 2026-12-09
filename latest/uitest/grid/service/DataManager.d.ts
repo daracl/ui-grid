@@ -53,6 +53,8 @@ export declare abstract class DataManager {
      * new = create, modify = update, remove = delete
      */
     setChangeValue(rowItem: any, field: FieldItem, newValue: any, applyValue?: (rowItem: any, field: FieldItem, newValue: any) => boolean | void): boolean;
+    /** 외부 데이터의 부분 행을 반영한다. 편집 상태와 History는 변경하지 않는다. */
+    updateItems(items: Record<string, any>[]): number;
     /**
      * item 상태값 변경.
      *

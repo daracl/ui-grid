@@ -35,4 +35,5 @@ export declare class DropdownEditRenderer extends EditCellRenderer {
     private openMenu;
     setDropItemCheck(value?: string | string[]): void;
     private dropdownMenuTemplate;
+    destroy(): void;
 }

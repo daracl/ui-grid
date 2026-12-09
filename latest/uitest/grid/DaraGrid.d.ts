@@ -23,6 +23,14 @@ export declare class DaraGrid {
     constructor(gridElement: HTMLElement, options: GridOptions, message?: Message);
     initGlobalConfig(): void;
     static create(gridElement: HTMLElement, options: GridOptions, message?: Message): DaraGrid;
+    /**
+     * 행 객체에서 그리드 내부 ID를 반환한다.
+     * 내부 ID가 없는 객체(getItems/getAllItems의 반환 행 등)는 undefined를 반환한다.
+     * 사용자 데이터의 id 필드로 대체하지 않는다.
+     */
+    static extractRowId(item: Record<string, unknown> | null | undefined): RowId | undefined;
+    /** 행 객체에서 그리드 내부 ID를 반환한다. */
+    extractRowId(item: Record<string, unknown> | null | undefined): RowId | undefined;
     static message(message: Message): void;
     static setDefaultOptions(options: GridOptions): void;
     private createGrid;
@@ -125,6 +133,8 @@ export declare class DaraGrid {
      * @param {any[]} items
      */
     setItems(items: any[]): void;
+    /** rowIdField로 기존 행을 찾아 전달된 필드만 갱신한다. */
+    updateItems(items: Record<string, any>[]): number;
     clearItems(): void;
     /**
      * 행 데이터를 추가

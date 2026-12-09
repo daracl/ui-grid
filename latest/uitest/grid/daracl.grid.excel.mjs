@@ -73,6 +73,66 @@ const TEXT_ALIGN_STYLE = {
   center: "dg-text-ac",
   right: "dg-text-ar"
 };
+const WHITE_SPACE = {
+  pre: "pre",
+  wrap: "pre-wrap",
+  line: "pre-line",
+  normal: "normal"
+};
+const RENDERER_VARIANTS = {
+  /** Progress Bar Renderer */
+  bar: {},
+  /** Button Renderer */
+  button: {
+    primary: "dg-primary",
+    secondary: "dg-secondary",
+    info: "dg-info",
+    success: "dg-success",
+    warning: "dg-warning",
+    danger: "dg-danger"
+  },
+  /** Checkbox Renderer */
+  checkbox: {},
+  /** Choice Renderer */
+  choice: {},
+  /** Custom Renderer */
+  custom: {},
+  /** Date Renderer */
+  date: {},
+  /** Dropdown Renderer */
+  dropdown: {},
+  /** Hidden Renderer */
+  hidden: {},
+  /** HTML Renderer */
+  html: {},
+  /** Image Renderer */
+  image: {},
+  /** Link Renderer */
+  link: {},
+  /** Number Renderer */
+  number: {},
+  /** Password Renderer */
+  password: {},
+  /** Range Renderer */
+  range: {},
+  /** Search Renderer */
+  search: {},
+  /** Sparkline Renderer */
+  sparkline: {},
+  /** Sparkline Bar Renderer */
+  sparklineBar: {},
+  /** Switch Renderer */
+  switch: {
+    box: "dg-box",
+    round: "dg-round"
+  },
+  /** Text Renderer */
+  text: {},
+  /** TextArea Renderer */
+  textarea: {},
+  /** Tree Renderer */
+  tree: {}
+};
 function isArray(value) {
   return Array.isArray(value);
 }
@@ -116,26 +176,6 @@ const getCellPosition = (cellElement) => {
 };
 const getCellPositionAttr = (cellElement) => {
   return cellElement.dataset.cellPosition;
-};
-const getMaxColumnSize = (cfg, opts, field) => {
-  const dataManager = cfg.dataManager;
-  const items = dataManager.getViewItems();
-  const maxWidth = opts.header.resize.maxWidth;
-  let returnMaxWidth = 0;
-  const context = cfg.canvasContext;
-  const startIdx = cfg.scroll.startIdx;
-  let checkWidth = 0;
-  for (let i = startIdx, len = Math.min(cfg.dataInfo.rowLength, startIdx + 100); i < len; i++) {
-    const tmpVal = field.$renderer.getValue(dataManager.getRowItem(items[i].id));
-    if (isEmpty(tmpVal)) continue;
-    const metrics = context.measureText(tmpVal);
-    checkWidth = Math.max(metrics.width, checkWidth);
-    if (maxWidth > 0 && checkWidth >= maxWidth) {
-      return maxWidth;
-    }
-    returnMaxWidth = Math.max(returnMaxWidth, checkWidth);
-  }
-  return returnMaxWidth + 16;
 };
 const valuesValueKey = (rendererInfo) => {
   return rendererInfo?.listItem?.valueField ?? "value";
@@ -471,6 +511,49 @@ function html(strings, ...values) {
     />
   </svg>`
 });
+const styleClassSplit = (classNames) => {
+  if (!classNames) {
+    return [];
+  }
+  return classNames.match(/\S+/g) ?? [];
+};
+const resolveClassName = (className, params) => {
+  if (!className) {
+    return [];
+  }
+  let reval;
+  if (isFunction(className)) {
+    reval = className(params);
+  } else {
+    reval = className + "";
+  }
+  return styleClassSplit(reval);
+};
+const getWhiteSpaceInfo = (field) => {
+  if (!field.whiteSpace) {
+    return {
+      style: "",
+      className: ""
+    };
+  }
+  const value = WHITE_SPACE[field.whiteSpace];
+  if (!value) {
+    return {
+      style: "",
+      className: ""
+    };
+  }
+  return {
+    style: `white-space: ${value}`,
+    className: "dg-white-space"
+  };
+};
+const getRendererVariantClass = (renderer) => {
+  const variant = renderer.variant;
+  if (!variant) return "";
+  const rendererType = renderer.type;
+  return RENDERER_VARIANTS[rendererType]?.[variant] ?? "";
+};
 function normalizeChoiceOptions(list, labelKey, valueKey) {
   const valueLabelMap = /* @__PURE__ */ new Map();
   const isStringValue = isString(list[0]);
@@ -545,7 +628,45 @@ class CellRenderer {
    * @returns
    */
   getMinWidth(cfg, opts) {
-    return getMaxColumnSize(cfg, opts, this.field);
+    return opts.header.resize.minWidth;
+  }
+  /** 자동 너비 계산에 필요한 셀 전체 너비를 반환한다. */
+  measureContentWidth(cfg, item, rowIndex, measurement) {
+    const value = this.getValue(item);
+    if (isEmpty(value)) return 16;
+    const context = cfg.canvasContext;
+    if (!context) return 16;
+    const text = String(value);
+    if (!measurement) return context.measureText(text).width + 16;
+    if (!measurement.textStyleReady) {
+      const col = cfg.currentFields.indexOf(this.field);
+      const element = this.gridMain.element().getElement().querySelector('.dg-body .dg-cell[data-cell-position$=",' + col + '"] > .dg-cell-renderer');
+      if (element) {
+        const style = getComputedStyle(element);
+        const font = [
+          style.fontStyle === "normal" ? "" : style.fontStyle,
+          style.fontVariant === "normal" ? "" : style.fontVariant,
+          style.fontWeight === "normal" || style.fontWeight === "400" ? "" : style.fontWeight,
+          style.fontSize,
+          style.fontFamily
+        ].filter(Boolean).join(" ");
+        if (context.font !== font) context.font = font;
+      }
+      measurement.textStyleReady = true;
+    }
+    if (!measurement.textCacheEnabled) return context.measureText(text).width + 16;
+    let width = measurement.textWidths.get(text);
+    if (width === void 0) {
+      width = context.measureText(text).width + 16;
+      measurement.textWidths.set(text, width);
+      if (measurement.textWidths.size === 16 && measurement.textCacheHits === 0) {
+        measurement.textCacheEnabled = false;
+        measurement.textWidths.clear();
+      }
+    } else {
+      measurement.textCacheHits++;
+    }
+    return width;
   }
   applyRendererRefState(contentElement, refValue) {
     const isHide = refValue?.hide ?? false;
@@ -575,6 +696,53 @@ class ViewCellRenderer extends CellRenderer {
       this.refValue = refValue ?? {};
     }
     this.isClick = isFunction(this.field.renderer.click);
+  }
+  /** 실제 그리드의 스타일 문맥에서 이벤트 없는 콘텐츠의 자연 너비를 측정한다. */
+  measureDomContent(item, rowIndex, render, measurement) {
+    const root = this.gridMain.element().getElement();
+    const col = this.cfg.currentFields.indexOf(this.field);
+    const regionName = col < this.cfg.fixedLeftIndex ? "left" : this.cfg.fixedRightIndex > 0 && col >= this.cfg.fixedRightIndex ? "right" : "center";
+    const region = root.querySelector('.dg-body > .dg-region[data-region="' + regionName + '"]');
+    if (!region) return super.measureContentWidth(this.cfg, item, rowIndex, measurement);
+    const table = document.createElement("table");
+    table.className = "dg-body-table";
+    table.setAttribute("aria-hidden", "true");
+    table.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:max-content!important;max-width:none;table-layout:auto;";
+    const row = table.createTBody().insertRow();
+    row.className = "dg-row";
+    row.dataset.row = String(rowIndex);
+    const cell = row.insertCell();
+    cell.className = "dg-cell";
+    cell.classList.add(
+      ...resolveClassName(this.field.cellClassName, { rowIdx: rowIndex, col, field: this.field, item })
+    );
+    cell.style.cssText = "width:max-content;max-width:none;";
+    const element = document.createElement("div");
+    const whiteSpace = getWhiteSpaceInfo(this.field);
+    element.className = [
+      "dg-cell-renderer",
+      "dg-ellipsis",
+      "dg-" + this.field.renderer.type,
+      this.field.$alignStyle,
+      whiteSpace.className,
+      getRendererVariantClass(this.field.renderer)
+    ].filter(Boolean).join(" ");
+    element.style.cssText = whiteSpace.style || "";
+    element.style.width = "max-content";
+    element.style.maxWidth = "none";
+    element.style.overflow = "visible";
+    cell.appendChild(element);
+    try {
+      render(element);
+      if (measurement) {
+        measurement.add(region, table, cell);
+        return 0;
+      }
+      region.appendChild(table);
+      return Math.ceil(cell.getBoundingClientRect().width);
+    } finally {
+      if (!measurement) table.remove();
+    }
   }
   getRefValue(value, rowItem) {
     if (this.isRefFunction) {
@@ -852,6 +1020,62 @@ class GroupPdfRenderer extends PdfRenderer {
 }
 class SimplePdfRenderer extends PdfRenderer {
 }
+function getRowSpanKeys(rowSpanFields, fieldName) {
+  const level = fieldName && rowSpanFields ? rowSpanFields.indexOf(fieldName) : -1;
+  return level < 0 ? [] : rowSpanFields.slice(0, level + 1);
+}
+function createRowSpanMatcher(viewItems, getRowItem, keys, groupingFields) {
+  const groupIndexes = keys.map((key) => groupingFields.indexOf(key));
+  const maxGroupIndex = groupIndexes.some((index) => index < 0) ? Infinity : Math.max(-1, ...groupIndexes);
+  const valuesAt = (rowIdx) => {
+    const viewItem = viewItems[rowIdx];
+    if (!viewItem) {
+      return void 0;
+    }
+    if (!viewItem.groupRowType) {
+      const item = getRowItem(viewItem.id);
+      return keys.map((key) => item?.[key]);
+    }
+    if (viewItem.groupRowType !== "groupSummary" || !viewItem.groupValues || (viewItem.groupDepth ?? -1) <= maxGroupIndex) {
+      return void 0;
+    }
+    return groupIndexes.map((index) => viewItem.groupValues?.[index]);
+  };
+  const isSame = (baseValues, rowIdx) => {
+    if (!baseValues) {
+      return false;
+    }
+    const values = valuesAt(rowIdx);
+    return !!values && baseValues.every((value, index) => Object.is(value, values[index]));
+  };
+  return { valuesAt, isSame };
+}
+function getRowSpanEnd(viewItems, getRowItem, keys, start, limit = viewItems.length, groupingFields = []) {
+  let end = start + 1;
+  if (keys.length === 0 || end >= limit || viewItems[start]?.groupRowType) {
+    return end;
+  }
+  const matcher = createRowSpanMatcher(viewItems, getRowItem, keys, groupingFields);
+  const baseValues = matcher.valuesAt(start);
+  while (end < limit && matcher.isSame(baseValues, end)) {
+    end++;
+  }
+  return end;
+}
+function getRowSpanMerges(viewItems, getRowItem, rowSpanFields, groupingFields = []) {
+  const merges = [];
+  for (const field of rowSpanFields) {
+    const keys = getRowSpanKeys(rowSpanFields, field);
+    for (let start = 0; start < viewItems.length; ) {
+      const end = getRowSpanEnd(viewItems, getRowItem, keys, start, viewItems.length, groupingFields);
+      if (end - start > 1) {
+        merges.push({ field, start, end: end - 1 });
+      }
+      start = end;
+    }
+  }
+  return merges;
+}
 function columnName(index) {
   let name = "";
   for (let value = index + 1; value > 0; value = Math.floor((value - 1) / 26)) {
@@ -894,30 +1118,18 @@ function createExcelData(context, rowSpanFields = []) {
       if (chart) rows[row][column] = "";
     })
   );
-  rowSpanFields.forEach((name, level) => {
-    const column = context.fields.findIndex((field) => field.name === name);
-    if (column < 0) return;
-    for (let start = 0; start < context.viewItems.length; ) {
-      const first = context.viewItems[start];
-      if (first.groupRowType) {
-        start++;
-        continue;
+  getRowSpanMerges(context.viewItems, context.getRowItem, rowSpanFields, context.groupingFields).forEach(
+    ({ field: name, start, end }) => {
+      const column = context.fields.findIndex((field) => field.name === name);
+      if (column < 0) return;
+      const letter = columnName(column + offset);
+      merges.push(`${letter}${start + 2}:${letter}${end + 2}`);
+      for (let index = start + 1; index <= end; index++) {
+        rows[index][column + offset] = "";
+        if (table.cellCharts?.[index]) table.cellCharts[index][column + offset] = void 0;
       }
-      const item = context.getRowItem(first.id);
-      let end = start + 1;
-      while (end < context.viewItems.length && !context.viewItems[end].groupRowType && rowSpanFields.slice(0, level + 1).every((key) => Object.is(item[key], context.getRowItem(context.viewItems[end].id)[key])))
-        end++;
-      if (end - start > 1) {
-        const letter = columnName(column + offset);
-        merges.push(`${letter}${start + 2}:${letter}${end + 1}`);
-        for (let index = start + 1; index < end; index++) {
-          rows[index][column + offset] = "";
-          if (table.cellCharts?.[index]) table.cellCharts[index][column + offset] = void 0;
-        }
-      }
-      start = end;
     }
-  });
+  );
   return {
     ...table,
     rows,

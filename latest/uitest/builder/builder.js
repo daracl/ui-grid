@@ -1,5 +1,5 @@
 import { DaraGrid } from '../grid-entry.js';
-import { BODY_STYLE } from '/src/constantStyles.ts';
+import { BODY_STYLE } from '../body-styles.js';
 import { datasets, settings } from '../data/builder/index.js';
 
 const $ = (id) => document.getElementById(id);

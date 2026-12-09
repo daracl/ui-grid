@@ -1,0 +1,43 @@
+﻿<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>조건별 편집 렌더러</title>
+    <link rel="stylesheet" href="./asset/examples.css" />
+  <link rel="stylesheet" href="./grid/daracl.grid.css" /><meta name="robots" content="noindex, follow" /></head>
+  <body class="example-page">
+    <header class="page-header"><h1>조건별 편집 렌더러</h1><a href="../examples/uitest-dependentRenderer/#source" target="_top" style="border:1px solid currentColor;border-radius:6px;padding:8px 12px;white-space:nowrap">소스 보기 / View source</a></header>
+    <p>종류를 변경한 뒤 값을 편집하세요. 기존 값은 유지되며, 알 수 없는 종류는 text를 사용합니다.</p>
+    <p>종류와 값을 함께 붙여넣거나 Undo/Redo 후 다시 편집해 조건을 확인할 수 있습니다.</p>
+    <div id="sample"></div>
+    <script type="module">
+      import { DaraGrid } from './grid-entry.js';
+      DaraGrid.create(document.getElementById('sample'), {
+        width: 'auto', height: 400, editable: true, rowIdField: 'id',
+        fields: [
+          { name: 'kind', label: '종류', width: 180, editRenderer: { type: 'text' } },
+          { name: 'value', label: '값', width: 300, editRenderer: {
+            type: 'dependent',
+            cases: [
+              { condition: ({ item }) => item.kind === 'number', renderer: { type: 'number', required: true } },
+              { condition: ({ item }) => item.kind === 'date', renderer: { type: 'date' } },
+              { condition: ({ item }) => item.kind === 'textarea', renderer: { type: 'textarea' } },
+              { condition: ({ item }) => item.kind === 'dropdown', renderer: {
+                type: 'dropdown', listItem: { list: [{ value: 'A', label: 'A' }, { value: 'B', label: 'B' }] },
+              } },
+            ],
+            fallback: { type: 'text' },
+          } },
+        ],
+        items: [
+          { id: 1, kind: 'number', value: '10' },
+          { id: 2, kind: 'date', value: '2026-12-04' },
+          { id: 3, kind: 'textarea', value: '여러 줄 입력' },
+          { id: 4, kind: 'dropdown', value: 'A' },
+          { id: 5, kind: 'text', value: '문자 입력' },
+        ],
+      });
+    </script>
+  </body>
+</html>

@@ -7,6 +7,8 @@ import { ListDataManager } from './ListDataManager';
 export declare class GroupDataManager extends ListDataManager {
     private readonly groupRows;
     private sourceViewItems;
+    /** 그룹 행 id 충돌 검사용 원본 행 id 집합(소계 행마다 원본 전체를 훑지 않도록 setViewItems에서 한 번 만든다). */
+    private sourceIds;
     private groupRowId;
     private historyBatchDepth;
     private groupingRefreshPending;

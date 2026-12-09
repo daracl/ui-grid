@@ -1,11 +1,11 @@
 /*!
-* @daracl/grid v0.0.37
+* @daracl/grid v0.0.47
 * Copyright 2023-2026 darainfo;
 * Licensed MIT
 */
-import { D, a } from "./index-D7Mh_cT-.mjs";
+import { D, b } from "./index-CakKIve9.mjs";
 export {
   D as DaraGrid,
-  a as DataSourceError
+  b as DataSourceError
 };
 //# sourceMappingURL=index.js.map

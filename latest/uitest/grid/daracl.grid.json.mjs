@@ -2,6 +2,66 @@ const TEXT_ALIGN_STYLE = {
   left: "dg-text-al",
   center: "dg-text-ac"
 };
+const WHITE_SPACE = {
+  pre: "pre",
+  wrap: "pre-wrap",
+  line: "pre-line",
+  normal: "normal"
+};
+const RENDERER_VARIANTS = {
+  /** Progress Bar Renderer */
+  bar: {},
+  /** Button Renderer */
+  button: {
+    primary: "dg-primary",
+    secondary: "dg-secondary",
+    info: "dg-info",
+    success: "dg-success",
+    warning: "dg-warning",
+    danger: "dg-danger"
+  },
+  /** Checkbox Renderer */
+  checkbox: {},
+  /** Choice Renderer */
+  choice: {},
+  /** Custom Renderer */
+  custom: {},
+  /** Date Renderer */
+  date: {},
+  /** Dropdown Renderer */
+  dropdown: {},
+  /** Hidden Renderer */
+  hidden: {},
+  /** HTML Renderer */
+  html: {},
+  /** Image Renderer */
+  image: {},
+  /** Link Renderer */
+  link: {},
+  /** Number Renderer */
+  number: {},
+  /** Password Renderer */
+  password: {},
+  /** Range Renderer */
+  range: {},
+  /** Search Renderer */
+  search: {},
+  /** Sparkline Renderer */
+  sparkline: {},
+  /** Sparkline Bar Renderer */
+  sparklineBar: {},
+  /** Switch Renderer */
+  switch: {
+    box: "dg-box",
+    round: "dg-round"
+  },
+  /** Text Renderer */
+  text: {},
+  /** TextArea Renderer */
+  textarea: {},
+  /** Tree Renderer */
+  tree: {}
+};
 function isArray(value) {
   return Array.isArray(value);
 }
@@ -46,26 +106,6 @@ const getCellPosition = (cellElement) => {
 };
 const getCellPositionAttr = (cellElement) => {
   return cellElement.dataset.cellPosition;
-};
-const getMaxColumnSize = (cfg, opts, field) => {
-  const dataManager = cfg.dataManager;
-  const items = dataManager.getViewItems();
-  const maxWidth = opts.header.resize.maxWidth;
-  let returnMaxWidth = 0;
-  const context = cfg.canvasContext;
-  const startIdx = cfg.scroll.startIdx;
-  let checkWidth = 0;
-  for (let i = startIdx, len = Math.min(cfg.dataInfo.rowLength, startIdx + 100); i < len; i++) {
-    const tmpVal = field.$renderer.getValue(dataManager.getRowItem(items[i].id));
-    if (isEmpty(tmpVal)) continue;
-    const metrics = context.measureText(tmpVal);
-    checkWidth = Math.max(metrics.width, checkWidth);
-    if (maxWidth > 0 && checkWidth >= maxWidth) {
-      return maxWidth;
-    }
-    returnMaxWidth = Math.max(returnMaxWidth, checkWidth);
-  }
-  return returnMaxWidth + 16;
 };
 const valuesValueKey = (rendererInfo) => {
   return rendererInfo?.listItem?.valueField ?? "value";
@@ -401,6 +441,49 @@ function html(strings, ...values) {
     />
   </svg>`
 });
+const styleClassSplit = (classNames) => {
+  if (!classNames) {
+    return [];
+  }
+  return classNames.match(/\S+/g) ?? [];
+};
+const resolveClassName = (className, params) => {
+  if (!className) {
+    return [];
+  }
+  let reval;
+  if (isFunction(className)) {
+    reval = className(params);
+  } else {
+    reval = className + "";
+  }
+  return styleClassSplit(reval);
+};
+const getWhiteSpaceInfo = (field) => {
+  if (!field.whiteSpace) {
+    return {
+      style: "",
+      className: ""
+    };
+  }
+  const value = WHITE_SPACE[field.whiteSpace];
+  if (!value) {
+    return {
+      style: "",
+      className: ""
+    };
+  }
+  return {
+    style: `white-space: ${value}`,
+    className: "dg-white-space"
+  };
+};
+const getRendererVariantClass = (renderer) => {
+  const variant = renderer.variant;
+  if (!variant) return "";
+  const rendererType = renderer.type;
+  return RENDERER_VARIANTS[rendererType]?.[variant] ?? "";
+};
 function normalizeChoiceOptions(list, labelKey, valueKey) {
   const valueLabelMap = /* @__PURE__ */ new Map();
   const isStringValue = isString(list[0]);
@@ -509,7 +592,45 @@ class CellRenderer {
    * @returns
    */
   getMinWidth(cfg, opts) {
-    return getMaxColumnSize(cfg, opts, this.field);
+    return opts.header.resize.minWidth;
+  }
+  /** 자동 너비 계산에 필요한 셀 전체 너비를 반환한다. */
+  measureContentWidth(cfg, item, rowIndex, measurement) {
+    const value = this.getValue(item);
+    if (isEmpty(value)) return 16;
+    const context = cfg.canvasContext;
+    if (!context) return 16;
+    const text = String(value);
+    if (!measurement) return context.measureText(text).width + 16;
+    if (!measurement.textStyleReady) {
+      const col = cfg.currentFields.indexOf(this.field);
+      const element = this.gridMain.element().getElement().querySelector('.dg-body .dg-cell[data-cell-position$=",' + col + '"] > .dg-cell-renderer');
+      if (element) {
+        const style = getComputedStyle(element);
+        const font = [
+          style.fontStyle === "normal" ? "" : style.fontStyle,
+          style.fontVariant === "normal" ? "" : style.fontVariant,
+          style.fontWeight === "normal" || style.fontWeight === "400" ? "" : style.fontWeight,
+          style.fontSize,
+          style.fontFamily
+        ].filter(Boolean).join(" ");
+        if (context.font !== font) context.font = font;
+      }
+      measurement.textStyleReady = true;
+    }
+    if (!measurement.textCacheEnabled) return context.measureText(text).width + 16;
+    let width = measurement.textWidths.get(text);
+    if (width === void 0) {
+      width = context.measureText(text).width + 16;
+      measurement.textWidths.set(text, width);
+      if (measurement.textWidths.size === 16 && measurement.textCacheHits === 0) {
+        measurement.textCacheEnabled = false;
+        measurement.textWidths.clear();
+      }
+    } else {
+      measurement.textCacheHits++;
+    }
+    return width;
   }
   applyRendererRefState(contentElement, refValue) {
     const isHide = refValue?.hide ?? false;
@@ -539,6 +660,53 @@ class ViewCellRenderer extends CellRenderer {
       this.refValue = refValue ?? {};
     }
     this.isClick = isFunction(this.field.renderer.click);
+  }
+  /** 실제 그리드의 스타일 문맥에서 이벤트 없는 콘텐츠의 자연 너비를 측정한다. */
+  measureDomContent(item, rowIndex, render, measurement) {
+    const root = this.gridMain.element().getElement();
+    const col = this.cfg.currentFields.indexOf(this.field);
+    const regionName = col < this.cfg.fixedLeftIndex ? "left" : this.cfg.fixedRightIndex > 0 && col >= this.cfg.fixedRightIndex ? "right" : "center";
+    const region = root.querySelector('.dg-body > .dg-region[data-region="' + regionName + '"]');
+    if (!region) return super.measureContentWidth(this.cfg, item, rowIndex, measurement);
+    const table = document.createElement("table");
+    table.className = "dg-body-table";
+    table.setAttribute("aria-hidden", "true");
+    table.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:max-content!important;max-width:none;table-layout:auto;";
+    const row = table.createTBody().insertRow();
+    row.className = "dg-row";
+    row.dataset.row = String(rowIndex);
+    const cell = row.insertCell();
+    cell.className = "dg-cell";
+    cell.classList.add(
+      ...resolveClassName(this.field.cellClassName, { rowIdx: rowIndex, col, field: this.field, item })
+    );
+    cell.style.cssText = "width:max-content;max-width:none;";
+    const element = document.createElement("div");
+    const whiteSpace = getWhiteSpaceInfo(this.field);
+    element.className = [
+      "dg-cell-renderer",
+      "dg-ellipsis",
+      "dg-" + this.field.renderer.type,
+      this.field.$alignStyle,
+      whiteSpace.className,
+      getRendererVariantClass(this.field.renderer)
+    ].filter(Boolean).join(" ");
+    element.style.cssText = whiteSpace.style || "";
+    element.style.width = "max-content";
+    element.style.maxWidth = "none";
+    element.style.overflow = "visible";
+    cell.appendChild(element);
+    try {
+      render(element);
+      if (measurement) {
+        measurement.add(region, table, cell);
+        return 0;
+      }
+      region.appendChild(table);
+      return Math.ceil(cell.getBoundingClientRect().width);
+    } finally {
+      if (!measurement) table.remove();
+    }
   }
   getRefValue(value, rowItem) {
     if (this.isRefFunction) {

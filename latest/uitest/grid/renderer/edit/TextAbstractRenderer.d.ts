@@ -17,7 +17,9 @@ export declare abstract class TextAbstractRenderer extends EditCellRenderer {
     constructor(field: FieldItem, gridMain: GridMain);
     initEvt(editElement: HTMLElement, item: any): void;
     getElementValue(): string;
+    setValue(e: Event, item: any, value: any, refresh?: boolean): false | undefined;
     setChangeValue(e: Event, cancelFlag?: boolean): false | undefined;
     valid(value: string): any;
     protected textRender(cellInfo: CellInfo, element: HTMLElement, type: string): void;
+    destroy(): void;
 }

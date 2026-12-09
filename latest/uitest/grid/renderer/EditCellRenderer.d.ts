@@ -44,4 +44,5 @@ export declare abstract class EditCellRenderer extends CellRenderer {
      */
     showInvalidMessage(result: ValidResult, cellElement: HTMLElement): boolean;
     supportsEdit(): boolean;
+    destroy(): void;
 }

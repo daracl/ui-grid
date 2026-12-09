@@ -1643,45 +1643,72 @@
     const name = scheme[1].toLowerCase();
     return name === "http" || name === "https" || name === "blob" || name === "data" && /^data:image\//i.test(value);
   }
-  function setStyles(element, styles) {
-    for (const name of Object.keys(styles)) element.style.setProperty(name, styles[name]);
+  const LOADING_CSS = `
+.daracl-cl {
+  --cl-surface-base: #ffffff; --cl-text-base: #222222; --cl-muted-base: #626976;
+  --cl-border-base: #d9dde3; --cl-hover-base: #e3e3e3; --cl-shadow-base: 0 2px 8px rgba(0,0,0,.15);
+  --cl-surface: var(--dui-body-bg, var(--cl-surface-base));
+  --cl-text: var(--dui-font-color, var(--cl-text-base));
+  --cl-muted: var(--dui-muted-color, var(--cl-muted-base));
+  --cl-border: var(--dui-border-color, var(--cl-border-base));
+  --cl-hover: var(--dui-button-hover-bg, var(--cl-hover-base));
+  --cl-shadow: var(--dui-shadow, var(--cl-shadow-base));
+  --cl-accent: var(--dui-primary-color, #2563eb);
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center; overflow: hidden; box-sizing: border-box;
+  cursor: var(--daracl-loading-cursor, wait); z-index: var(--daracl-loading-z-index, 9999);
+  color: var(--cl-text); font: 400 14px/1.5 system-ui, sans-serif;
+}
+.daracl-cl[data-loading-theme="dark"], .daracl-cl[data-loading-mode="dark"] {
+  --cl-surface-base: #1d1e1f; --cl-text-base: #cfd3dc; --cl-muted-base: #8d9095;
+  --cl-border-base: #4c4d4f; --cl-hover-base: #303030; --cl-shadow-base: 0 2px 12px rgba(0,0,0,.72);
+}
+@media (prefers-color-scheme: dark) {
+  .daracl-cl[data-loading-theme="auto"]:not([data-loading-mode]) {
+    --cl-surface-base: #1d1e1f; --cl-text-base: #cfd3dc; --cl-muted-base: #8d9095;
+    --cl-border-base: #4c4d4f; --cl-hover-base: #303030; --cl-shadow-base: 0 2px 12px rgba(0,0,0,.72);
   }
-  const PALETTE = {
-    light: {
-      surface: ["--dui-body-bg", "#ffffff"],
-      text: ["--dui-font-color", "#222222"],
-      muted: ["--dui-muted-color", "#626976"],
-      border: ["--dui-border-color", "#d9dde3"],
-      accent: ["--dui-primary-color", "#2563eb"],
-      hover: ["--dui-button-hover-bg", "#e3e3e3"],
-      shadow: ["--dui-shadow", "0 2px 8px rgba(0, 0, 0, 0.15)"]
-    },
-    dark: {
-      surface: ["--dui-body-bg", "#1d1e1f"],
-      text: ["--dui-font-color", "#cfd3dc"],
-      muted: ["--dui-muted-color", "#8d9095"],
-      border: ["--dui-border-color", "#4c4d4f"],
-      accent: ["--dui-primary-color", "#2563eb"],
-      hover: ["--dui-button-hover-bg", "#303030"],
-      shadow: ["--dui-shadow", "0 2px 12px rgba(0, 0, 0, 0.72)"]
-    }
-  };
-  function resolveMode(container, theme) {
-    if (theme === "light" || theme === "dark") return theme;
-    const attr = container.closest("[data-daracl-theme]")?.getAttribute("data-daracl-theme");
-    if (attr === "light" || attr === "dark") return attr;
-    return typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-  function resolveColors(mode, theme) {
-    const colors = {};
-    for (const key of Object.keys(PALETTE[mode])) {
-      const [token, fallback] = PALETTE[mode][key];
-      colors[key] = theme === "light" || theme === "dark" ? fallback : "var(" + token + ", " + fallback + ")";
-    }
-    return colors;
+}
+.daracl-cl[data-loading-theme="light"], .daracl-cl[data-loading-theme="dark"] {
+  --cl-surface: var(--cl-surface-base); --cl-text: var(--cl-text-base); --cl-muted: var(--cl-muted-base);
+  --cl-border: var(--cl-border-base); --cl-hover: var(--cl-hover-base); --cl-shadow: var(--cl-shadow-base); --cl-accent: #2563eb;
+}
+.daracl-cl.daracl-cl-fullscreen {
+  position: fixed; width: 100vw; height: 100vh; width: 100dvw; height: 100dvh;
+}
+.daracl-cl-backdrop {
+  position: absolute; inset: 0; z-index: 1;
+  background: var(--daracl-loading-backdrop, var(--cl-surface)); opacity: var(--daracl-loading-opacity, .3);
+}
+.daracl-cl-panel {
+  position: relative; z-index: 10; text-align: center; margin: 0; box-sizing: border-box;
+  max-width: calc(100% - 24px); max-height: calc(100% - 24px); overflow: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 28px;
+  border: 1px solid var(--cl-border); border-radius: 16px; background: var(--cl-surface); box-shadow: var(--cl-shadow);
+}
+.daracl-cl-time, .daracl-cl-request-count { color: var(--cl-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.daracl-cl-actions { width: 100%; }
+.daracl-cl-btn {
+  min-height: 36px; padding: 6px 18px; border: 1px solid var(--cl-border); border-radius: 8px;
+  background: var(--cl-surface); color: var(--cl-text); font: inherit; cursor: pointer;
+}
+.daracl-cl-btn:hover { background: var(--cl-hover); }
+.daracl-cl-content { overflow-wrap: anywhere; }
+.daracl-cl-spinner { display: block; flex-shrink: 0; }
+.daracl-cl-track { stroke: var(--cl-border); }
+.daracl-cl-arc { stroke: var(--cl-accent); transform-origin: 16px 16px; animation: daracl-cl-spin .8s linear infinite; }
+@keyframes daracl-cl-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .daracl-cl-arc { animation: none; } }
+`;
+  function ensureLoadingStyles() {
+    if (document.querySelector("style[data-daracl-loading-styles]")) return;
+    const style = document.createElement("style");
+    style.setAttribute("data-daracl-loading-styles", "");
+    style.textContent = LOADING_CSS;
+    (document.head || document.documentElement).appendChild(style);
   }
   const SVG_NS = "http://www.w3.org/2000/svg";
-  function createSpinner(colors) {
+  function createSpinner() {
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("class", "daracl-cl-image daracl-cl-spinner");
     svg.setAttribute("viewBox", "0 0 32 32");
@@ -1689,8 +1716,6 @@
     svg.setAttribute("height", "32");
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", "로딩 중");
-    svg.style.setProperty("display", "block");
-    svg.style.setProperty("flex-shrink", "0");
     const track = document.createElementNS(SVG_NS, "circle");
     const arc = document.createElementNS(SVG_NS, "circle");
     for (const circle of [track, arc]) {
@@ -1700,20 +1725,10 @@
       circle.setAttribute("fill", "none");
       circle.setAttribute("stroke-width", "3");
     }
-    track.style.setProperty("stroke", colors.border);
-    arc.style.setProperty("stroke", colors.accent);
+    track.setAttribute("class", "daracl-cl-track");
+    arc.setAttribute("class", "daracl-cl-arc");
     arc.setAttribute("stroke-linecap", "round");
     arc.setAttribute("stroke-dasharray", "21 64");
-    if (!(typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
-      const spin = document.createElementNS(SVG_NS, "animateTransform");
-      spin.setAttribute("attributeName", "transform");
-      spin.setAttribute("type", "rotate");
-      spin.setAttribute("from", "0 16 16");
-      spin.setAttribute("to", "360 16 16");
-      spin.setAttribute("dur", "0.8s");
-      spin.setAttribute("repeatCount", "indefinite");
-      arc.appendChild(spin);
-    }
     svg.append(track, arc);
     return svg;
   }
@@ -1751,6 +1766,7 @@
   class Loading {
     constructor(selector, options = {}) {
       this.orginStylePosition = "";
+      this.changedStylePosition = false;
       this.startedAt = 0;
       if (isBlank(selector)) {
         selector = "body";
@@ -1814,7 +1830,6 @@
         time = document.createElement("div");
         time.className = "daracl-cl-time";
         time.setAttribute("aria-label", "경과 시간(초)");
-        setStyles(time, { color: renderer.colors?.muted ?? "inherit", "font-size": "12px", "font-variant-numeric": "tabular-nums" });
         image?.insertAdjacentElement("beforebegin", time);
       }
       if (enableTime && time) {
@@ -1836,17 +1851,10 @@
         if (!button) {
           const wrapper = document.createElement("div");
           wrapper.className = "daracl-cl-actions";
-          wrapper.style.setProperty("width", "100%");
           const cancel = document.createElement("button");
           cancel.type = "button";
           cancel.className = "daracl-cl-btn";
           cancel.textContent = "Cancel";
-          const colors = renderer.colors;
-          if (colors) {
-            setStyles(cancel, { "min-height": "36px", padding: "6px 18px", border: "1px solid " + colors.border, "border-radius": "8px", background: colors.surface, color: colors.text, font: "inherit", cursor: "pointer" });
-            cancel.addEventListener("mouseenter", () => cancel.style.setProperty("background", colors.hover));
-            cancel.addEventListener("mouseleave", () => cancel.style.setProperty("background", colors.surface));
-          }
           cancel.addEventListener("click", () => renderer.cancelHandler());
           wrapper.appendChild(cancel);
           image?.parentElement?.appendChild(wrapper);
@@ -1885,7 +1893,6 @@
         counter = document.createElement("div");
         counter.className = "daracl-cl-request-count";
         counter.setAttribute("role", "status");
-        setStyles(counter, { color: group.renderer.colors?.muted ?? "inherit", "font-size": "12px", "font-variant-numeric": "tabular-nums" });
         element.querySelector(".daracl-cl-image")?.insertAdjacentElement("afterend", counter);
       }
       counter.textContent = `진행 중 요청: ${count}`;
@@ -1909,30 +1916,34 @@
         return;
       }
       if (containerNode.querySelector(":scope >.daracl-cl")) return;
+      const isFullscreen = containerNode === document.body || containerNode === document.documentElement;
       this.orginStylePosition = containerNode.style.position;
       const computedStyle = getComputedStyle(containerNode);
-      if (!["absolute", "relative", "fixed", "sticky"].includes(computedStyle.position)) {
+      this.changedStylePosition = !isFullscreen && !["absolute", "relative", "fixed", "sticky"].includes(computedStyle.position);
+      if (this.changedStylePosition) {
         containerNode.style.position = "relative";
       }
       const opts = this.options;
       const theme = THEMES.includes(opts.theme) ? opts.theme : "auto";
-      const colors = resolveColors(resolveMode(containerNode, theme), theme);
-      this.colors = colors;
       let zIndex = opts.zIndex;
       if (defaultOptions.zIndex == opts.zIndex) {
         zIndex += ++G_LOADING_IDX;
       }
+      ensureLoadingStyles();
       const root = document.createElement("div");
-      root.className = "daracl-cl";
+      root.className = isFullscreen ? "daracl-cl daracl-cl-fullscreen" : "daracl-cl";
       root.setAttribute("data-loading-theme", theme);
+      const inheritedTheme = containerNode.closest("[data-daracl-theme]")?.getAttribute("data-daracl-theme");
+      if (theme === "auto" && (inheritedTheme === "light" || inheritedTheme === "dark")) root.setAttribute("data-loading-mode", inheritedTheme);
       root.setAttribute("aria-label", "로딩 중");
-      setStyles(root, { cursor: String(opts.cursor), top: "0px", left: "0px", "z-index": String(zIndex), position: "absolute", width: "100%", height: "100%", display: "flex", "align-items": "center", "justify-content": "center", overflow: "hidden", "box-sizing": "border-box", color: colors.text, font: "400 14px/1.5 system-ui, sans-serif" });
+      root.style.setProperty("--daracl-loading-cursor", String(opts.cursor));
+      root.style.setProperty("--daracl-loading-z-index", String(zIndex));
+      root.style.setProperty("--daracl-loading-opacity", String(opts.opacity));
+      if (opts.bgColor !== DEFAULT_BG_COLOR) root.style.setProperty("--daracl-loading-backdrop", String(opts.bgColor));
       const backdrop = document.createElement("div");
       backdrop.className = "daracl-cl-backdrop";
-      setStyles(backdrop, { position: "absolute", background: opts.bgColor === DEFAULT_BG_COLOR ? colors.surface : String(opts.bgColor), opacity: String(opts.opacity), width: "100%", height: "100%", "z-index": "1" });
       const panel = document.createElement("div");
       panel.className = "daracl-cl-panel";
-      setStyles(panel, { "z-index": "10", "text-align": "center", margin: "0", position: "relative", "box-sizing": "border-box", "max-width": "calc(100% - 24px)", "max-height": "calc(100% - 24px)", overflow: "auto", display: "flex", "flex-direction": "column", "align-items": "center", gap: "12px", padding: "24px 28px", border: "1px solid " + colors.border, "border-radius": "16px", background: colors.surface, "box-shadow": colors.shadow });
       if (opts.loadingImg && isSafeImageUrl(opts.loadingImg)) {
         const image = document.createElement("img");
         image.className = "daracl-cl-image";
@@ -1940,7 +1951,7 @@
         image.setAttribute("alt", "로딩 중");
         panel.appendChild(image);
       } else {
-        panel.appendChild(createSpinner(colors));
+        panel.appendChild(createSpinner());
       }
       root.append(backdrop, panel);
       containerNode.insertAdjacentElement("afterbegin", root);
@@ -1970,7 +1981,6 @@
       if (!existing) {
         const created = document.createElement("div");
         created.className = "daracl-cl-content";
-        created.style.setProperty("overflow-wrap", "anywhere");
         existing = created;
         const image = loadingElement.querySelector(".daracl-cl-image");
         if (!image) return;
@@ -2006,7 +2016,8 @@
       renderer.intervalId = void 0;
       renderer.timeoutId = void 0;
       if (renderer.containerNode && renderer.loadingElement) {
-        renderer.containerNode.style.position = renderer.orginStylePosition || "";
+        if (renderer.changedStylePosition) renderer.containerNode.style.position = renderer.orginStylePosition || "";
+        renderer.changedStylePosition = false;
         renderer.loadingElement.remove();
         renderer.loadingElement = null;
       }
@@ -2952,6 +2963,7 @@
     return { name, namespaces: namespaces.filter(Boolean) };
   }
   function matchesEventType(target, registered) {
+    if (!target.name && !target.namespaces.length) return false;
     if (target.name && target.name !== registered.name) return false;
     return target.namespaces.every((namespace) => registered.namespaces.includes(namespace));
   }
@@ -2966,9 +2978,14 @@
     }
     on(el, type, listener, selector, fnOpts) {
       if (el == null || typeof listener !== "function") return;
+      const signal = fnOpts && typeof fnOpts === "object" ? fnOpts.signal : void 0;
+      const once = !!(fnOpts && typeof fnOpts === "object" && fnOpts.once);
+      if (signal?.aborted) return;
       for (const target of $querySelectorList(el)) {
         for (const eventType of type.trim().split(/\s+/).filter(Boolean)) {
+          const entry = { type: eventType, handler: void 0, capture: false };
           const handler = (event2) => {
+            if (once) this.release(target, entry);
             let matched;
             if (typeof selector === "string" && selector.trim()) {
               const origin = event2.target instanceof Element ? event2.target : event2.target?.parentElement;
@@ -2976,16 +2993,18 @@
               if (!matched || !target.contains(matched)) return;
             }
             if (listener(event2, matched ?? target) === false) {
-              event2.stopImmediatePropagation();
+              event2.stopPropagation();
               event2.preventDefault();
             }
           };
-          const capture = typeof fnOpts === "boolean" ? fnOpts : !!fnOpts?.capture;
+          entry.handler = handler;
+          entry.capture = typeof fnOpts === "boolean" ? fnOpts : !!fnOpts?.capture;
           target.addEventListener(eventType.split(".")[0], handler, fnOpts);
           const entries = this.registrations.get(target) ?? [];
-          entries.push({ type: eventType, handler, capture });
+          entries.push(entry);
           this.registrations.set(target, entries);
           this.track(target);
+          signal?.addEventListener("abort", () => this.release(target, entry), { once: true });
         }
       }
     }
@@ -3019,6 +3038,12 @@
         this.finalizer?.unregister(ref);
       }
       this.targets.clear();
+    }
+    // 리스너 제거 없이 등록 정보만 지운다(브라우저가 이미 제거한 once·signal 용)
+    release(target, entry) {
+      const remaining = (this.registrations.get(target) ?? []).filter((item) => item !== entry);
+      if (remaining.length) this.registrations.set(target, remaining);
+      else this.untrack(target);
     }
     // offAll 이 순회할 요소 목록을 약한 참조로 보관한다(WeakRef 가 없으면 강한 참조로 대체)
     track(target) {
@@ -3067,7 +3092,7 @@
   }, Symbol.toStringTag, { value: "Module" }));
   if (typeof window !== "undefined") {
     window.Daracl = window.Daracl || {};
-    window.Daracl.VERSION = `${"0.0.14"}`;
+    window.Daracl.VERSION = `${"0.0.15"}`;
     window.Daracl.ajax = Ajax;
     window.Daracl.AjaxError = AjaxError;
     window.Daracl.utils = utils;

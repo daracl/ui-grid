@@ -196,7 +196,10 @@ export interface GridOptions {
   /** 그룹 소계·총계의 필드와 집계 방식. sum, avg, count, min, max 또는 행 배열을 받는 함수. */
   groupSummaryFields?: SummaryItem[];
 
-  /** 그룹별 집계 행 표시 여부. 기본값 true. */
+  /**
+   * 그룹별 집계 행 표시 여부. 기본값 true.
+   * groupingFields의 모든 단계마다 그룹 뒤에 소계 행을 추가한다(안쪽 단계 소계 → 바깥 단계 소계 순).
+   */
   showGroupSummary?: boolean;
 
   /** 전체 집계 행 표시 여부. 기본값 true. */
@@ -258,6 +261,27 @@ export interface TreeOptions {
    *  (node) => node.isLeaf ? 'dg-file' : 'dg-folder'
    */
   treeNodeIconClass?: OptionCallback;
+
+  /**
+   * 하위 노드 존재 여부를 나타내는 필드명
+   *
+   * - lazyLoad와 함께 사용한다. 값이 true인 행은 children이 비어 있어도 폴더로 표시되고,
+   *   펼칠 때 lazyLoad로 하위 노드를 불러온다.
+   * - 기본값: 'hasChildren'
+   */
+  hasChildrenField?: string;
+
+  /**
+   * 하위 노드 지연 로딩 함수
+   *
+   * - 아직 로드하지 않은 폴더 노드를 펼칠 때 호출되며, 반환한 행들이 해당 노드의 자식으로 추가된다.
+   * - 추가된 행은 조회(READ) 상태이며 Undo/Redo 이력에 기록되지 않는다.
+   * - 실패(reject)하면 노드는 접힌 상태로 남고 다시 펼칠 때 재시도한다.
+   * - signal은 grid destroy·setItems 시 abort 된다.
+   *
+   * 예: (item, signal) => fetch(`/api/nodes?pid=${item.id}`, { signal }).then((res) => res.json())
+   */
+  lazyLoad?: (item: any, signal: AbortSignal) => Promise<any[]>;
 }
 
 /**

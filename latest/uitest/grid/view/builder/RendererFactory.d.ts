@@ -1,4 +1,6 @@
+import { EditCellRenderer } from '../../renderer/EditCellRenderer.js';
 import { FieldItem } from '../../types/GridField.js';
+import { EditRendererInfo } from '../../types/RendererInfo.js';
 import { GridMain } from '../GridMain';
 export declare class RendererFactory {
     private readonly gridMain;
@@ -11,5 +13,5 @@ export declare class RendererFactory {
      */
     createRenderer(field: FieldItem): FieldItem;
     private getViewRenderer;
-    private getEditRenderer;
+    getEditRenderer(field: FieldItem, editRendererInfo: EditRendererInfo, rendererType: string): EditCellRenderer;
 }

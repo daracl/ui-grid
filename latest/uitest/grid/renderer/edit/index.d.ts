@@ -1,6 +1,7 @@
 export { CheckboxRenderer } from './CheckboxRenderer';
 export { CustomEditRenderer } from './CustomEditRenderer';
 export { DateRenderer } from './DateRenderer';
+export { DependentRenderer } from './DependentRenderer';
 export { DropdownEditRenderer } from './DropdownEditRenderer';
 export { NumberEditRenderer } from './NumberEditRenderer';
 export { PasswordEditRenderer } from './PasswordEditRenderer';

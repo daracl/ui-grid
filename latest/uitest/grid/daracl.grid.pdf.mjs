@@ -55,7 +55,7 @@ function concatBytes(...arrays) {
   return res;
 }
 var ch2 = {};
-var wk = (function(c, id, msg, transfer, cb) {
+var wk = (function(c, id, msg, cb) {
   var w = new Worker(ch2[id] || (ch2[id] = URL.createObjectURL(new Blob([
     c + ';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'
   ], { type: "text/javascript" }))));
@@ -69,7 +69,7 @@ var wk = (function(c, id, msg, transfer, cb) {
     } else
       cb(null, d);
   };
-  w.postMessage(msg, transfer);
+  w.postMessage(msg);
   return w;
 });
 var u8 = Uint8Array, u16 = Uint16Array, i32 = Int32Array;
@@ -255,12 +255,13 @@ var ec = [
   // determined by compression function
   "no callback",
   "invalid UTF-8 data",
-  "extra field too long",
+  "invalid extra field",
   "date not in range 1980-2099",
   "filename too long",
   "stream finishing",
-  "invalid zip data"
+  "invalid zip data",
   // determined by unknown compression method
+  "comment too long"
 ];
 var err = function(ind, msg, nt) {
   var e = new Error(msg || ec[ind]);
@@ -272,12 +273,12 @@ var err = function(ind, msg, nt) {
   return e;
 };
 var inflt = function(dat, st, buf, dict) {
-  var sl = dat.length, dl = dict ? dict.length : 0;
-  if (!sl || st.f && !st.l)
-    return buf || new u8(0);
-  var noBuf = !buf;
-  var resize = noBuf || st.i != 2;
-  var noSt = st.i;
+  var sl = dat.length, dl = dict ? dict.length : 0, tbts = sl * 8;
+  var noBuf = !buf, fst = st.i;
+  var resize = noBuf || fst != 2;
+  var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
+  if (!sl || final && !lm)
+    return noBuf ? new u8(0) : buf.subarray(0, st.b || 0);
   if (noBuf)
     buf = new u8(sl * 3);
   var cbuf = function(l2) {
@@ -288,8 +289,6 @@ var inflt = function(dat, st, buf, dict) {
       buf = nbuf;
     }
   };
-  var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
-  var tbts = sl * 8;
   do {
     if (!lm) {
       final = bits(dat, pos, 1);
@@ -298,13 +297,13 @@ var inflt = function(dat, st, buf, dict) {
       if (!type) {
         var s = shft(pos) + 4, l = dat[s - 4] | dat[s - 3] << 8, t = s + l;
         if (t > sl) {
-          if (noSt)
+          if (fst)
             err(0);
           break;
         }
         if (resize)
           cbuf(bt + l);
-        buf.set(dat.subarray(s, t), bt);
+        buf.set(dat.subarray(s, Math.min(t, s + buf.length - bt)), bt);
         st.b = bt += l, st.p = pos = t * 8, st.f = final;
         continue;
       } else if (type == 1)
@@ -347,7 +346,7 @@ var inflt = function(dat, st, buf, dict) {
       } else
         err(1);
       if (pos > tbts) {
-        if (noSt)
+        if (fst)
           err(0);
         break;
       }
@@ -360,7 +359,7 @@ var inflt = function(dat, st, buf, dict) {
       var c = lm[bits16(dat, pos) & lms], sym = c >> 4;
       pos += c & 15;
       if (pos > tbts) {
-        if (noSt)
+        if (fst)
           err(0);
         break;
       }
@@ -388,7 +387,7 @@ var inflt = function(dat, st, buf, dict) {
           dt += bits16(dat, pos) & (1 << b) - 1, pos += b;
         }
         if (pos > tbts) {
-          if (noSt)
+          if (fst)
             err(0);
           break;
         }
@@ -409,7 +408,7 @@ var inflt = function(dat, st, buf, dict) {
     st.l = lm, st.p = lpos, st.b = bt, st.f = final;
     if (lm)
       final = 1, st.m = lbt, st.d = dm, st.n = dbt;
-  } while (!final);
+  } while (!final && (resize || bt < buf.length));
   return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
 };
 var wbits = function(d, p, v) {
@@ -433,11 +432,10 @@ var hTree = function(d, mb) {
   }
   var s = t.length;
   var t2 = t.slice();
-  if (!s)
-    return { t: et, l: 0 };
-  if (s == 1) {
-    var v = new u8(t[0].s + 1);
-    v[t[0].s] = 1;
+  if (s <= 1) {
+    var c = s && t[0].s;
+    var v = new u8(c + 1);
+    v[c] = 1;
     return { t: v, l: 1 };
   }
   t.sort(function(a, b) {
@@ -538,7 +536,7 @@ var clen = function(cf, cl) {
 var wfblk = function(out, pos, dat) {
   var s = dat.length;
   var o = shft(pos + 2);
-  out[o] = s & 255;
+  out[o] = s;
   out[o + 1] = s >> 8;
   out[o + 2] = out[o] ^ 255;
   out[o + 3] = out[o + 1] ^ 255;
@@ -613,11 +611,11 @@ var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
 var deo = /* @__PURE__ */ new i32([65540, 131080, 131088, 131104, 262176, 1048704, 1048832, 2114560, 2117632]);
 var et = /* @__PURE__ */ new u8(0);
 var dflt = function(dat, lvl, plvl, pre, post, st) {
-  var s = st.z || dat.length;
+  var s = st.z == null ? dat.length : st.z;
   var o = new u8(pre + s + 5 * (1 + Math.ceil(s / 7e3)) + post);
   var w = o.subarray(pre, o.length - post);
   var lst = st.l;
-  var pos = (st.r || 0) & 7;
+  var pos = (st.r || 0) & 7, wi = st.w || 0;
   if (lvl) {
     if (pos)
       w[0] = st.r >> 3;
@@ -631,7 +629,7 @@ var dflt = function(dat, lvl, plvl, pre, post, st) {
     };
     var syms = new i32(25e3);
     var lf = new u16(288), df = new u16(32);
-    var lc_1 = 0, eb = 0, i2 = st.i || 0, li = 0, wi = st.w || 0, bs = 0;
+    var lc_1 = 0, eb = 0, i2 = st.i || 0, li = 0, bs = wi;
     for (; i2 + 2 < s; ++i2) {
       var hv = hsh(i2);
       var imod = i2 & 32767, pimod = head[hv];
@@ -698,10 +696,11 @@ var dflt = function(dat, lvl, plvl, pre, post, st) {
     if (!lst) {
       st.r = pos & 7 | w[pos / 8 | 0] << 3;
       pos -= 7;
-      st.h = head, st.p = prev, st.i = i2, st.w = wi;
+      st.h = head, st.p = prev, st.i = i2;
     }
   } else {
-    for (var i2 = st.w || 0; i2 < s + lst; i2 += 65535) {
+    var z = Math.max(s, wi + lst);
+    for (var i2 = wi; i2 < z; i2 += 65535) {
       var e = i2 + 65535;
       if (e >= s) {
         w[pos / 8 | 0] = lst;
@@ -781,24 +780,15 @@ var wcln = function(fn, fnStr, td2) {
   return fnStr;
 };
 var ch = [];
-var cbfs = function(v) {
-  var tl = [];
-  for (var k in v) {
-    if (v[k].buffer) {
-      tl.push((v[k] = new v[k].constructor(v[k])).buffer);
-    }
-  }
-  return tl;
-};
-var wrkr = function(fns, init, id, cb) {
+var wrkr = function(fns, init, exec, id, cb) {
   if (!ch[id]) {
-    var fnStr = "", td_1 = {}, m = fns.length - 1;
-    for (var i2 = 0; i2 < m; ++i2)
+    var fnStr = "", td_1 = {};
+    for (var i2 = 0; i2 < fns.length; ++i2)
       fnStr = wcln(fns[i2], fnStr, td_1);
-    ch[id] = { c: wcln(fns[m], fnStr, td_1), e: td_1 };
+    ch[id] = { c: fnStr, e: td_1 };
   }
   var td2 = mrg({}, ch[id].e);
-  return wk(ch[id].c + ";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];onmessage=" + init.toString() + "}", id, td2, cbfs(td2), cb);
+  return wk(ch[id].c + ";$x$=" + exec.toString() + ";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];" + init + "}", id, td2, cb);
 };
 var bInflt = function() {
   return [u8, u16, i32, fleb, fdeb, clim, fl, fd, flrm, fdrm, rev, ec, hMap, max, bits, bits16, shft, slc, err, inflt, inflateSync, pbf, gopt];
@@ -815,8 +805,8 @@ var gopt = function(o) {
     dictionary: o.dictionary
   };
 };
-var cbify = function(dat, opts, fns, init, id, cb) {
-  var w = wrkr(fns, init, id, function(err2, dat2) {
+var cbify = function(dat, opts, fns, exec, id, cb) {
+  var w = wrkr(fns, "onmessage=$x$", exec, id, function(err2, dat2) {
     w.terminate();
     cb(err2, dat2);
   });
@@ -27849,6 +27839,7 @@ const DEFAULT_FONT_NAME = "NotoSansKR";
 const DEFAULT_FONT_SIZE = 9;
 const CELL_PADDING = 5;
 const MIN_ROW_HEIGHT = 22;
+const DEFAULT_BORDER = { color: "#cdcdcd", width: 1 };
 const standardFonts = [
   Courier,
   CourierBold,
@@ -28017,15 +28008,38 @@ class PdfConverter {
         });
         y = rowY;
       } else drawHeader();
-      for (const [rowIndex, row] of data.rows.entries()) {
+      const merged = this.createBodyMergeLayout(data, options.mergeCells !== false);
+      const aligns = data.columns.map((column) => column.align);
+      const rowPositions = [];
+      let pageFirstRow = 0;
+      const finishPage = (lastRow) => {
+        if (lastRow >= pageFirstRow) {
+          this.drawBodyMerges(
+            doc,
+            data,
+            merged.pageMerges(pageFirstRow, lastRow),
+            columnWidths,
+            margin,
+            fontSize,
+            rowPositions,
+            pageFirstRow,
+            lastRow
+          );
+        }
+        drawPageBorders();
+      };
+      for (const [rowIndex, sourceRow] of data.rows.entries()) {
+        const row = merged.values(rowIndex, sourceRow);
         const rowHeight = this.getRowHeight(doc, row, columnWidths, fontSize);
         if (y + rowHeight > doc.page.height - margin) {
-          drawPageBorders();
+          finishPage(rowIndex - 1);
           doc.addPage();
           y = margin;
           drawHeader();
+          pageFirstRow = rowIndex;
         }
-        borderRows.push({ y, height: rowHeight, borders: data.cellBorders?.[rowIndex] });
+        rowPositions[rowIndex] = { y, height: rowHeight };
+        borderRows.push({ y, height: rowHeight, borders: merged.borders(rowIndex, data.cellBorders?.[rowIndex]) });
         y = this.drawRow(
           doc,
           row,
@@ -28035,15 +28049,98 @@ class PdfConverter {
           fontSize,
           false,
           rowHeight,
-          data.cellBackgrounds?.[rowIndex],
-          data.cellCharts?.[rowIndex],
-          data.columns.map((column) => column.align),
+          merged.cells(rowIndex, data.cellBackgrounds?.[rowIndex]),
+          merged.cells(rowIndex, data.cellCharts?.[rowIndex]),
+          aligns,
           data.cellTextColors?.[rowIndex]
         );
       }
-      drawPageBorders();
+      finishPage(data.rows.length - 1);
       doc.end();
     });
+  }
+  /**
+   * 본문 병합 정보를 행 단위로 조회할 수 있게 준비한다.
+   * 병합에 포함된 셀(시작 셀 포함)은 행 그리기에서 값·배경·차트를 비우고, 병합 내부 가로 테두리를 지운다.
+   */
+  createBodyMergeLayout(data, enabled) {
+    const merges = enabled ? (data.bodyMerges ?? []).filter(
+      (merge) => merge.rowSpan > 1 && merge.column >= 0 && merge.column < data.columns.length && merge.row >= 0 && merge.row < data.rows.length
+    ).map((merge) => ({ ...merge, end: Math.min(merge.row + merge.rowSpan, data.rows.length) - 1 })).sort((a, b) => a.row - b.row) : [];
+    const rowCells = /* @__PURE__ */ new Map();
+    for (const merge of merges) {
+      for (let row = merge.row; row <= merge.end; row++) {
+        let cells = rowCells.get(row);
+        if (!cells) {
+          cells = /* @__PURE__ */ new Map();
+          rowCells.set(row, cells);
+        }
+        cells.set(merge.column, { first: row === merge.row, last: row === merge.end });
+      }
+    }
+    const blankCells = (rowIndex, values, blank) => {
+      const cells = rowCells.get(rowIndex);
+      if (!cells || !values) return values;
+      const copy = values.slice();
+      cells.forEach((_, column) => {
+        copy[column] = blank;
+      });
+      return copy;
+    };
+    let cursor = 0;
+    let active = [];
+    const pageMerges = (firstRow, lastRow) => {
+      while (cursor < merges.length && merges[cursor].row <= lastRow) {
+        active.push(merges[cursor++]);
+      }
+      const current = active.filter((merge) => merge.end >= firstRow);
+      active = current.filter((merge) => merge.end > lastRow);
+      return current;
+    };
+    return {
+      pageMerges,
+      values: (rowIndex, row) => blankCells(rowIndex, row, "") ?? row,
+      cells: (rowIndex, values) => blankCells(rowIndex, values, void 0),
+      borders: (rowIndex, borders) => {
+        const cells = rowCells.get(rowIndex);
+        if (!cells) return borders;
+        const copy = borders ? borders.slice() : [];
+        cells.forEach(({ first: first2, last: last2 }, column) => {
+          const base = borders?.[column] ?? { right: DEFAULT_BORDER, bottom: DEFAULT_BORDER };
+          copy[column] = { ...base, ...first2 ? {} : { top: void 0 }, ...last2 ? {} : { bottom: void 0 } };
+        });
+        return copy;
+      }
+    };
+  }
+  /**
+   * 현재 페이지(firstRow ~ lastRow)에 걸친 병합 셀 구간의 배경과 값을 그린다.
+   * 값·배경·글자색은 병합 시작 행 기준이고 세로 가운데 정렬한다.
+   */
+  drawBodyMerges(doc, data, merges, widths, left, fontSize, rowPositions, firstRow, lastRow) {
+    doc.fontSize(fontSize);
+    for (const merge of merges) {
+      const start = Math.max(merge.row, firstRow);
+      const end = Math.min(merge.end, lastRow);
+      if (start > end) continue;
+      const top = rowPositions[start].y;
+      const height = rowPositions[end].y + rowPositions[end].height - top;
+      const x2 = left + widths.slice(0, merge.column).reduce((sum, width2) => sum + width2, 0);
+      const width = widths[merge.column];
+      const background = data.cellBackgrounds?.[merge.row]?.[merge.column];
+      if (background) {
+        doc.save().fillColor(normalizePdfColor(background)).rect(x2, top, width, height).fill().restore();
+      }
+      const text = data.rows[merge.row]?.[merge.column] ?? "";
+      const textWidth = Math.max(width - CELL_PADDING * 2, 1);
+      const textHeight = doc.heightOfString(text, { width: textWidth });
+      doc.fillColor(normalizePdfColor(data.cellTextColors?.[merge.row]?.[merge.column] || "#222222")).text(text, x2 + CELL_PADDING, top + Math.max(CELL_PADDING, (height - textHeight) / 2), {
+        width: textWidth,
+        height: Math.max(height - CELL_PADDING * 2, 1),
+        lineBreak: true,
+        align: data.columns[merge.column]?.align ?? "left"
+      });
+    }
   }
   download(blob, fileName = DEFAULT_FILE_NAME) {
     downloadExport(blob, fileName, DEFAULT_FILE_NAME, "pdf");

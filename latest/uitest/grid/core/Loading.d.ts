@@ -8,11 +8,11 @@ export declare class Loading {
     private loadingElement;
     private options;
     private orginStylePosition;
+    private changedStylePosition;
     private intervalId?;
     private timeoutId?;
     private group?;
     private startedAt;
-    private colors?;
     constructor(selector: string | HTMLElement | null | undefined, options?: LoadingOptions);
     static create(selector: string | HTMLElement | null | undefined, options?: LoadingOptions): Loading;
     static instance(selector: string): Loading;

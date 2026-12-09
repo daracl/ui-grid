@@ -45,6 +45,7 @@ export declare class GridMain {
     private layoutElement;
     private rendererLayerElement;
     private gridKeyInput;
+    private gridFocusTarget;
     selectionInfo: SelectionInfo;
     private currentSize;
     private initGridSize;
@@ -59,6 +60,10 @@ export declare class GridMain {
     private resizeObserver;
     private resizeFrame;
     private destroyed;
+    /** 트리 지연 로딩 요청 취소용 컨트롤러 (setItems·destroy 시 abort) */
+    private treeLoadController;
+    /** setItems·destroy 이후 도착한 지연 로딩 응답을 버리기 위한 세대 번호 */
+    private treeLoadGeneration;
     private windowResizeHandler?;
     private cancelWindowResize?;
     private readonly structureBuilder;
@@ -327,6 +332,19 @@ export declare class GridMain {
      * @param id id
      */
     expandRow(id: RowId): void;
+    /**
+     * 트리 노드 펼침/접힘. 아직 로드하지 않은 지연 로딩 노드는 하위 노드를 불러온 뒤 펼친다.
+     * @param id 행 ID
+     */
+    toggleTreeRow(id: RowId): void;
+    /**
+     * tree.lazyLoad로 하위 노드를 불러와 부모 노드에 추가한다.
+     * @param id 부모 행 ID
+     * @returns 로드·추가에 성공하면 true
+     */
+    loadTreeChildren(id: RowId): Promise<boolean>;
+    /** 진행 중인 트리 지연 로딩 요청을 취소하고 이후 도착하는 응답을 무시한다. */
+    private cancelTreeLoad;
     expandAll(): void;
     collapseAll(): void;
     setPaging(paging: PagingInfo): void;

@@ -2,7 +2,7 @@
   typeof define === "function" && define.amd ? define(factory) : factory();
 })((function() {
   "use strict";/*!
-* @daracl/grid v0.0.37
+* @daracl/grid v0.0.47
 * Copyright 2023-2026 darainfo;
 * Licensed MIT
 */
@@ -1031,6 +1031,43 @@
   function getIcon(name) {
     return ALL_ICONS[name] ?? "";
   }
+  class ColumnWidthMeasurement {
+    constructor() {
+      this.textWidths = /* @__PURE__ */ new Map();
+      this.textStyleReady = false;
+      this.textCacheEnabled = true;
+      this.textCacheHits = 0;
+      this.groups = /* @__PURE__ */ new Map();
+    }
+    add(region, table, cell) {
+      let group = this.groups.get(region);
+      if (!group) {
+        group = { fragment: document.createDocumentFragment(), tables: [], cells: [] };
+        this.groups.set(region, group);
+      }
+      group.fragment.appendChild(table);
+      group.tables.push(table);
+      group.cells.push(cell);
+    }
+    measure(maxWidth) {
+      try {
+        for (const [region, group] of this.groups) region.appendChild(group.fragment);
+        let width = 0;
+        for (const group of this.groups.values()) {
+          for (const cell of group.cells) {
+            width = Math.max(width, cell.getBoundingClientRect().width);
+            if (maxWidth > 0 && width >= maxWidth) return maxWidth;
+          }
+        }
+        return width;
+      } finally {
+        for (const group of this.groups.values()) {
+          for (const table of group.tables) table.remove();
+        }
+        this.groups.clear();
+      }
+    }
+  }
   const hasOwnProp = (obj, key) => {
     return Object.prototype.hasOwnProperty.call(obj, key);
   };
@@ -1261,6 +1298,384 @@
       return;
     }
     element.replaceChildren(sanitizeHtml$1(text));
+  }
+  const isFixedLeftPostion = (cfg, idx) => {
+    return idx < cfg.fixedLeftIndex;
+  };
+  const isFixedRightPostion = (cfg, idx) => {
+    return cfg.fixedRightIndex > 0 && idx >= cfg.fixedRightIndex;
+  };
+  const getFieldRegion = (cfg, field) => {
+    if (cfg.fieldHeaderGroup.leafLeft.includes(field)) {
+      return "left";
+    }
+    return cfg.fieldHeaderGroup.leafRight.includes(field) ? "right" : "center";
+  };
+  const isMultipleSelectionMode = (selectionMode) => {
+    return selectionMode == SelectionModeMap.multiRow || selectionMode == SelectionModeMap.multiCell;
+  };
+  const isSingleSelectionMode = (selectionMode) => {
+    return selectionMode == SelectionModeMap.cell || selectionMode == SelectionModeMap.row;
+  };
+  const isMultipleCellSelectionMode = (selectionMode) => {
+    return selectionMode == SelectionModeMap.multiCell;
+  };
+  const isRowSelectionMode = (selectionMode) => {
+    return selectionMode == SelectionModeMap.multiRow || selectionMode == SelectionModeMap.row;
+  };
+  const isCellSelectionMode = (selectionMode) => {
+    return selectionMode == SelectionModeMap.multiCell || selectionMode == SelectionModeMap.cell;
+  };
+  const getCellInfo = (cfg, cellElement) => {
+    const posInfo = getCellPosition(cellElement);
+    const rowIndex = cfg.scroll.startIdx + posInfo.r;
+    const col = posInfo.c;
+    const viewItem = cfg.dataManager.getViewItems()[rowIndex];
+    return {
+      r: posInfo.r,
+      c: col,
+      rowIndex,
+      field: cfg.currentFields[posInfo.c],
+      item: cfg.dataManager.getRowItem(viewItem.id),
+      viewItem
+    };
+  };
+  const getCellPosition = (cellElement) => {
+    const posInfo = (getCellPositionAttr(cellElement) ?? "").split(",");
+    return {
+      r: intValue(posInfo[0]),
+      c: intValue(posInfo[1])
+    };
+  };
+  const getCellPositionAttr = (cellElement) => {
+    return cellElement.dataset.cellPosition;
+  };
+  const getHeaderCellInfo = (cfg, cellElement) => {
+    const col = getHeaderCellPosition(cellElement);
+    return {
+      c: col,
+      field: cfg.currentFields[col]
+    };
+  };
+  const getHeaderResizeCellInfo = (cfg, cellElement) => {
+    const col = intValue(cellElement.dataset.resizeIdx ?? "-1");
+    return {
+      c: col,
+      field: cfg.currentFields[col]
+    };
+  };
+  const getHeaderCellPosition = (cellElement) => {
+    return intValue(cellElement.dataset.headerCellPosition ?? "-1");
+  };
+  const getTextWidth = (cfg, text, padding = 10) => {
+    if (!text) return padding;
+    const metrics = cfg.canvasContext?.measureText(text);
+    return (metrics?.width ?? 0) + padding;
+  };
+  const getMaxColumnSize = (cfg, opts, field) => {
+    const dataManager = cfg.dataManager;
+    const items = dataManager.getViewItems();
+    const maxWidth = opts.header.resize.maxWidth;
+    let returnMaxWidth = 0;
+    const startIdx = cfg.scroll.startIdx;
+    const measurement = new ColumnWidthMeasurement();
+    const context = cfg.canvasContext;
+    const originalFont = context?.font;
+    try {
+      for (let i = startIdx, len = Math.min(items.length, cfg.dataInfo.rowLength, startIdx + 100); i < len; i++) {
+        const width = field.$renderer.measureContentWidth(cfg, dataManager.getRowItem(items[i].id), i, measurement);
+        returnMaxWidth = Math.max(returnMaxWidth, width);
+        if (maxWidth > 0 && returnMaxWidth >= maxWidth) return maxWidth;
+      }
+      return Math.ceil(Math.max(returnMaxWidth, measurement.measure(maxWidth)));
+    } finally {
+      if (context && originalFont !== void 0 && context.font !== originalFont) context.font = originalFont;
+    }
+  };
+  const getCenterContentLeft = (cfg, scrollLeft) => {
+    if (scrollLeft < 1) {
+      return 0;
+    }
+    return cfg.dimensions.mainCenterOverWidth * (scrollLeft / (cfg.scroll.hTrackWidth - cfg.scroll.hThumbWidth) * 100) / 100;
+  };
+  const getHorizontalScrollPosition = (cfg, centerGridLeft, direction) => {
+    if (centerGridLeft < 1) {
+      return 0;
+    }
+    if (cfg.dimensions.mainCenterOverWidth <= 0) {
+      return 0;
+    }
+    let left;
+    if (direction === ScrollDirectionXMap.RIGHT) {
+      left = centerGridLeft - cfg.dimensions.mainCenterViewWidth;
+    } else {
+      left = centerGridLeft - 2;
+    }
+    return left / cfg.dimensions.mainCenterOverWidth * 100 * (cfg.scroll.hTrackWidth - cfg.scroll.hThumbWidth) / 100;
+  };
+  const isInputField = (tagName) => {
+    return tagName.search(/(input|select|textarea)/i) > -1;
+  };
+  const dragVerticalMovePosition = (cfg, moveY, rowHeight, startCellInfo, _t, _b) => {
+    const scroll = cfg.scroll;
+    const dataInfo = cfg.dataInfo;
+    const startIdx = scroll.startIdx;
+    const insideViewRow = scroll.insideViewRow;
+    const viewRow = scroll.viewRow;
+    const rowLength = dataInfo.rowLength;
+    let scrollDirectionY = null;
+    let rowIdx = -1;
+    if (moveY < _t) {
+      if (startIdx > 0) {
+        scrollDirectionY = ScrollDirectionYMap.UP;
+        rowIdx = startIdx - 1;
+      } else {
+        rowIdx = 0;
+      }
+      return { scrollDirectionY, rowIdx, viewRowIdx: 0 };
+    }
+    if (moveY > _b) {
+      if (startIdx + insideViewRow < rowLength) {
+        scrollDirectionY = ScrollDirectionYMap.DOWN;
+        rowIdx = startIdx + insideViewRow + 1;
+      } else {
+        rowIdx = rowLength - 1;
+      }
+      return { scrollDirectionY, rowIdx, viewRowIdx: insideViewRow };
+    }
+    const relativeY = moveY - _t;
+    const invRowHeight = 1 / rowHeight;
+    const viewRowIdx = relativeY * invRowHeight | 0;
+    if (viewRowIdx < viewRow) {
+      rowIdx = startIdx + viewRowIdx;
+    } else if (rowLength > 0) {
+      rowIdx = Math.min(startIdx + Math.min(viewRowIdx, viewRow - 1), rowLength - 1);
+    }
+    return { scrollDirectionY, rowIdx, viewRowIdx };
+  };
+  const dragHorizontalMovePosition = (cfg, moveX, positionX, _l, _r, beforeEndCol) => {
+    let scrollDirectionX = null;
+    let overCell = -1;
+    const currentFields = cfg.currentFields;
+    const totalCells = currentFields.length;
+    const startCol = cfg.selection.startCell.startCol;
+    let startCellIdx = 0;
+    let endCellIdx = totalCells;
+    let centerMovePageX = 0;
+    let contentLeftVal = 0;
+    const { fixedLeftIndex, fixedRightIndex } = cfg;
+    if (moveX < _l) {
+      centerMovePageX = moveX - positionX;
+      endCellIdx = fixedLeftIndex;
+      scrollDirectionX = ScrollDirectionXMap.LEFT;
+    } else if (moveX > _r) {
+      startCellIdx = fixedRightIndex;
+      if (startCellIdx > 0) {
+        centerMovePageX = moveX - _r;
+      } else {
+        overCell = totalCells - 1;
+      }
+      scrollDirectionX = ScrollDirectionXMap.RIGHT;
+    } else {
+      centerMovePageX = moveX - _l;
+      startCellIdx = fixedLeftIndex;
+      contentLeftVal = getCenterContentLeft(cfg, cfg.scroll.left);
+    }
+    if (!(startCellIdx < 1 && scrollDirectionX === ScrollDirectionXMap.RIGHT)) {
+      if (centerMovePageX <= 0) {
+        overCell = 0;
+      } else if (overCell === -1) {
+        let leftSum = 0;
+        let passedContentLeft = false;
+        for (let i = startCellIdx; i < endCellIdx; i++) {
+          const colWidth = currentFields[i].$width;
+          leftSum += colWidth;
+          if ((contentLeftVal <= 0 || passedContentLeft) && leftSum > centerMovePageX) {
+            overCell = i;
+            break;
+          }
+          if (!passedContentLeft && leftSum >= contentLeftVal) {
+            passedContentLeft = true;
+            leftSum = contentLeftVal > 0 && leftSum > contentLeftVal ? leftSum - contentLeftVal : leftSum;
+          }
+        }
+        if (overCell === -1 && leftSum < centerMovePageX) {
+          overCell = endCellIdx;
+        }
+      }
+    }
+    if (scrollDirectionX === ScrollDirectionXMap.LEFT && (isFixedLeftPostion(cfg, startCol) || cfg.scroll.left == 0) || scrollDirectionX === ScrollDirectionXMap.RIGHT && (isFixedRightPostion(cfg, startCol) || totalCells - (fixedRightIndex > 0 ? totalCells - fixedRightIndex : 0) - 1 == cfg.scroll.insideEndCol)) {
+      scrollDirectionX = null;
+    }
+    overCell = Math.max(overCell, cfg.dataInfo.startCol);
+    return { scrollDirectionX, overCell };
+  };
+  const getCheckboxMode = (checkLength, itemLength) => {
+    if (checkLength == 0) return "none";
+    if (checkLength == itemLength) return "all";
+    return "partial";
+  };
+  const valuesValueKey = (rendererInfo) => {
+    return rendererInfo?.listItem?.valueField ?? "value";
+  };
+  const valuesLabelKey = (rendererInfo) => {
+    return rendererInfo?.listItem?.labelField ?? "label";
+  };
+  const heightOptionValue = (heightOption, defaultHeight) => {
+    let height;
+    let heights = [];
+    if (isArray$1(heightOption) && heightOption.length > 0) {
+      height = heightOption[0];
+      heights = heightOption;
+    } else {
+      height = !isNumber(heightOption) ? 28 : heightOption;
+    }
+    return { height, heights };
+  };
+  const isSequential = (arr) => {
+    const set = new Set(arr);
+    if (set.size !== arr.length) return false;
+    const min = Math.min(...arr);
+    const max = Math.max(...arr);
+    return max - min + 1 === arr.length;
+  };
+  const escapeCellValue = (value) => {
+    if (typeof value !== "string") return value;
+    const hasSpecial = /["\n\r\t]/.test(value);
+    if (hasSpecial) {
+      return `"${value.replace(/"/g, '""')}"`;
+    }
+    return value;
+  };
+  const isFieldEditable = (cfg, field) => {
+    if (!field) return false;
+    return field.editable === true || cfg.enabledCellEdit && field.editable !== false;
+  };
+  const gridAvailableWidth = (cfg) => {
+    const centerMargin = cfg.fixedRightIndex > 0 ? 1 : 2;
+    const verticalScrollWidth = cfg.scroll.enabledVertical ? cfg.scrollbarSize + centerMargin : 0;
+    return cfg.dimensions.width - verticalScrollWidth - 1;
+  };
+  const SCROLL_DIRECTION_CODE = {
+    NONE: -1,
+    UP: 1,
+    DOWN: 2,
+    LEFT: 10,
+    RIGHT: 20
+  };
+  const getScrollDirectionCode = (cfg, scrollInfo, moveRowIdx, moveColIdx) => {
+    let directionCode = SCROLL_DIRECTION_CODE.NONE;
+    if (moveRowIdx < scrollInfo.startIdx) {
+      directionCode = SCROLL_DIRECTION_CODE.UP;
+    } else if (moveRowIdx >= scrollInfo.startIdx + scrollInfo.insideViewRow) {
+      directionCode = SCROLL_DIRECTION_CODE.DOWN;
+    }
+    if (!isFixedLeftPostion(cfg, moveColIdx) && !isFixedRightPostion(cfg, moveColIdx)) {
+      if (moveColIdx < scrollInfo.insideStartCol) {
+        directionCode = Math.max(directionCode, 0) + SCROLL_DIRECTION_CODE.LEFT;
+      } else if (moveColIdx > scrollInfo.insideEndCol) {
+        directionCode = Math.max(directionCode, 0) + SCROLL_DIRECTION_CODE.RIGHT;
+      }
+    }
+    return directionCode;
+  };
+  const getListItemValue = (value, valueDelimiter) => {
+    if (isArray$1(value)) {
+      return value;
+    } else if (isString$1(value)) {
+      return stringSplit(value, valueDelimiter);
+    } else {
+      return [String(value)];
+    }
+  };
+  function getRowSpanKeys(rowSpanFields, fieldName) {
+    const level = fieldName && rowSpanFields ? rowSpanFields.indexOf(fieldName) : -1;
+    return level < 0 ? [] : rowSpanFields.slice(0, level + 1);
+  }
+  function createRowSpanMatcher(viewItems, getRowItem, keys, groupingFields) {
+    const groupIndexes = keys.map((key) => groupingFields.indexOf(key));
+    const maxGroupIndex = groupIndexes.some((index) => index < 0) ? Infinity : Math.max(-1, ...groupIndexes);
+    const valuesAt = (rowIdx) => {
+      const viewItem = viewItems[rowIdx];
+      if (!viewItem) {
+        return void 0;
+      }
+      if (!viewItem.groupRowType) {
+        const item = getRowItem(viewItem.id);
+        return keys.map((key) => item?.[key]);
+      }
+      if (viewItem.groupRowType !== "groupSummary" || !viewItem.groupValues || (viewItem.groupDepth ?? -1) <= maxGroupIndex) {
+        return void 0;
+      }
+      return groupIndexes.map((index) => viewItem.groupValues?.[index]);
+    };
+    const isSame = (baseValues, rowIdx) => {
+      if (!baseValues) {
+        return false;
+      }
+      const values = valuesAt(rowIdx);
+      return !!values && baseValues.every((value, index) => Object.is(value, values[index]));
+    };
+    return { valuesAt, isSame };
+  }
+  function getRowSpanEnd(viewItems, getRowItem, keys, start, limit = viewItems.length, groupingFields = []) {
+    let end = start + 1;
+    if (keys.length === 0 || end >= limit || viewItems[start]?.groupRowType) {
+      return end;
+    }
+    const matcher = createRowSpanMatcher(viewItems, getRowItem, keys, groupingFields);
+    const baseValues = matcher.valuesAt(start);
+    while (end < limit && matcher.isSame(baseValues, end)) {
+      end++;
+    }
+    return end;
+  }
+  function getRowSpanRange(viewItems, getRowItem, keys, rowIdx, groupingFields = []) {
+    let start = rowIdx;
+    let end = rowIdx;
+    if (keys.length === 0) {
+      return { start, end };
+    }
+    const matcher = createRowSpanMatcher(viewItems, getRowItem, keys, groupingFields);
+    const baseValues = matcher.valuesAt(rowIdx);
+    if (!baseValues) {
+      return { start, end };
+    }
+    while (start > 0 && matcher.isSame(baseValues, start - 1)) {
+      start--;
+    }
+    while (end < viewItems.length - 1 && matcher.isSame(baseValues, end + 1)) {
+      end++;
+    }
+    return { start, end };
+  }
+  function getCellRowSpanRange(cfg, rowSpanFields, rowIdx, colIdx, groupingFields = []) {
+    const keys = getRowSpanKeys(rowSpanFields, cfg.currentFields[colIdx]?.name);
+    if (keys.length === 0) {
+      return { start: rowIdx, end: rowIdx };
+    }
+    const dataManager = cfg.dataManager;
+    return getRowSpanRange(
+      dataManager.getViewItems(),
+      (rowId) => dataManager.getRowItem(rowId),
+      keys,
+      rowIdx,
+      groupingFields
+    );
+  }
+  function getRowSpanMerges(viewItems, getRowItem, rowSpanFields, groupingFields = []) {
+    const merges = [];
+    for (const field of rowSpanFields) {
+      const keys = getRowSpanKeys(rowSpanFields, field);
+      for (let start = 0; start < viewItems.length; ) {
+        const end = getRowSpanEnd(viewItems, getRowItem, keys, start, viewItems.length, groupingFields);
+        if (end - start > 1) {
+          merges.push({ field, start, end: end - 1 });
+        }
+        start = end;
+      }
+    }
+    return merges;
   }
   let localeMessage = {
     required: "필수 입력사항 입니다.",
@@ -2037,289 +2452,6 @@
       }
     };
   }
-  const isFixedLeftPostion = (cfg, idx) => {
-    return idx < cfg.fixedLeftIndex;
-  };
-  const isFixedRightPostion = (cfg, idx) => {
-    return cfg.fixedRightIndex > 0 && idx >= cfg.fixedRightIndex;
-  };
-  const isMultipleSelectionMode = (selectionMode) => {
-    return selectionMode == SelectionModeMap.multiRow || selectionMode == SelectionModeMap.multiCell;
-  };
-  const isSingleSelectionMode = (selectionMode) => {
-    return selectionMode == SelectionModeMap.cell || selectionMode == SelectionModeMap.row;
-  };
-  const isMultipleCellSelectionMode = (selectionMode) => {
-    return selectionMode == SelectionModeMap.multiCell;
-  };
-  const isRowSelectionMode = (selectionMode) => {
-    return selectionMode == SelectionModeMap.multiRow || selectionMode == SelectionModeMap.row;
-  };
-  const isCellSelectionMode = (selectionMode) => {
-    return selectionMode == SelectionModeMap.multiCell || selectionMode == SelectionModeMap.cell;
-  };
-  const getCellInfo = (cfg, cellElement) => {
-    const posInfo = getCellPosition(cellElement);
-    const rowIndex = cfg.scroll.startIdx + posInfo.r;
-    const col = posInfo.c;
-    const viewItem = cfg.dataManager.getViewItems()[rowIndex];
-    return {
-      r: posInfo.r,
-      c: col,
-      rowIndex,
-      field: cfg.currentFields[posInfo.c],
-      item: cfg.dataManager.getRowItem(viewItem.id),
-      viewItem
-    };
-  };
-  const getCellPosition = (cellElement) => {
-    const posInfo = (getCellPositionAttr(cellElement) ?? "").split(",");
-    return {
-      r: intValue(posInfo[0]),
-      c: intValue(posInfo[1])
-    };
-  };
-  const getCellPositionAttr = (cellElement) => {
-    return cellElement.dataset.cellPosition;
-  };
-  const getHeaderCellInfo = (cfg, cellElement) => {
-    const col = getHeaderCellPosition(cellElement);
-    return {
-      c: col,
-      field: cfg.currentFields[col]
-    };
-  };
-  const getHeaderResizeCellInfo = (cfg, cellElement) => {
-    const col = intValue(cellElement.dataset.resizeIdx ?? "-1");
-    return {
-      c: col,
-      field: cfg.currentFields[col]
-    };
-  };
-  const getHeaderCellPosition = (cellElement) => {
-    return intValue(cellElement.dataset.headerCellPosition ?? "-1");
-  };
-  const getTextWidth = (cfg, text, padding = 10) => {
-    if (!text) return padding;
-    const metrics = cfg.canvasContext?.measureText(text);
-    return (metrics?.width ?? 0) + padding;
-  };
-  const getMaxColumnSize = (cfg, opts, field) => {
-    const dataManager = cfg.dataManager;
-    const items = dataManager.getViewItems();
-    const maxWidth = opts.header.resize.maxWidth;
-    let returnMaxWidth = 0;
-    const context = cfg.canvasContext;
-    const startIdx = cfg.scroll.startIdx;
-    let checkWidth = 0;
-    for (let i = startIdx, len = Math.min(cfg.dataInfo.rowLength, startIdx + 100); i < len; i++) {
-      const tmpVal = field.$renderer.getValue(dataManager.getRowItem(items[i].id));
-      if (isEmpty(tmpVal)) continue;
-      const metrics = context.measureText(tmpVal);
-      checkWidth = Math.max(metrics.width, checkWidth);
-      if (maxWidth > 0 && checkWidth >= maxWidth) {
-        return maxWidth;
-      }
-      returnMaxWidth = Math.max(returnMaxWidth, checkWidth);
-    }
-    return returnMaxWidth + 16;
-  };
-  const getCenterContentLeft = (cfg, scrollLeft) => {
-    if (scrollLeft < 1) {
-      return 0;
-    }
-    return cfg.dimensions.mainCenterOverWidth * (scrollLeft / (cfg.scroll.hTrackWidth - cfg.scroll.hThumbWidth) * 100) / 100;
-  };
-  const getHorizontalScrollPosition = (cfg, centerGridLeft, direction) => {
-    if (centerGridLeft < 1) {
-      return 0;
-    }
-    if (cfg.dimensions.mainCenterOverWidth <= 0) {
-      return 0;
-    }
-    let left;
-    if (direction === ScrollDirectionXMap.RIGHT) {
-      left = centerGridLeft - cfg.dimensions.mainCenterViewWidth;
-    } else {
-      left = centerGridLeft - 2;
-    }
-    return left / cfg.dimensions.mainCenterOverWidth * 100 * (cfg.scroll.hTrackWidth - cfg.scroll.hThumbWidth) / 100;
-  };
-  const isInputField = (tagName) => {
-    return tagName.search(/(input|select|textarea)/i) > -1;
-  };
-  const dragVerticalMovePosition = (cfg, moveY, rowHeight, startCellInfo, _t, _b) => {
-    const scroll = cfg.scroll;
-    const dataInfo = cfg.dataInfo;
-    const startIdx = scroll.startIdx;
-    const insideViewRow = scroll.insideViewRow;
-    const viewRow = scroll.viewRow;
-    const rowLength = dataInfo.rowLength;
-    let scrollDirectionY = null;
-    let rowIdx = -1;
-    if (moveY < _t) {
-      if (startIdx > 0) {
-        scrollDirectionY = ScrollDirectionYMap.UP;
-        rowIdx = startIdx - 1;
-      } else {
-        rowIdx = 0;
-      }
-      return { scrollDirectionY, rowIdx, viewRowIdx: 0 };
-    }
-    if (moveY > _b) {
-      if (startIdx + insideViewRow < rowLength) {
-        scrollDirectionY = ScrollDirectionYMap.DOWN;
-        rowIdx = startIdx + insideViewRow + 1;
-      } else {
-        rowIdx = rowLength - 1;
-      }
-      return { scrollDirectionY, rowIdx, viewRowIdx: insideViewRow };
-    }
-    const relativeY = moveY - _t;
-    const invRowHeight = 1 / rowHeight;
-    const viewRowIdx = relativeY * invRowHeight | 0;
-    if (viewRowIdx < viewRow) {
-      rowIdx = startIdx + viewRowIdx;
-    } else if (rowLength > 0) {
-      rowIdx = Math.min(startIdx + Math.min(viewRowIdx, viewRow - 1), rowLength - 1);
-    }
-    return { scrollDirectionY, rowIdx, viewRowIdx };
-  };
-  const dragHorizontalMovePosition = (cfg, moveX, positionX, _l, _r, beforeEndCol) => {
-    let scrollDirectionX = null;
-    let overCell = -1;
-    const currentFields = cfg.currentFields;
-    const totalCells = currentFields.length;
-    const startCol = cfg.selection.startCell.startCol;
-    let startCellIdx = 0;
-    let endCellIdx = totalCells;
-    let centerMovePageX = 0;
-    let contentLeftVal = 0;
-    const { fixedLeftIndex, fixedRightIndex } = cfg;
-    if (moveX < _l) {
-      centerMovePageX = moveX - positionX;
-      endCellIdx = fixedLeftIndex;
-      scrollDirectionX = ScrollDirectionXMap.LEFT;
-    } else if (moveX > _r) {
-      startCellIdx = fixedRightIndex;
-      if (startCellIdx > 0) {
-        centerMovePageX = moveX - _r;
-      } else {
-        overCell = totalCells - 1;
-      }
-      scrollDirectionX = ScrollDirectionXMap.RIGHT;
-    } else {
-      centerMovePageX = moveX - _l;
-      startCellIdx = fixedLeftIndex;
-      contentLeftVal = getCenterContentLeft(cfg, cfg.scroll.left);
-    }
-    if (!(startCellIdx < 1 && scrollDirectionX === ScrollDirectionXMap.RIGHT)) {
-      if (centerMovePageX <= 0) {
-        overCell = 0;
-      } else if (overCell === -1) {
-        let leftSum = 0;
-        let passedContentLeft = false;
-        for (let i = startCellIdx; i < endCellIdx; i++) {
-          const colWidth = currentFields[i].$width;
-          leftSum += colWidth;
-          if ((contentLeftVal <= 0 || passedContentLeft) && leftSum > centerMovePageX) {
-            overCell = i;
-            break;
-          }
-          if (!passedContentLeft && leftSum >= contentLeftVal) {
-            passedContentLeft = true;
-            leftSum = contentLeftVal > 0 && leftSum > contentLeftVal ? leftSum - contentLeftVal : leftSum;
-          }
-        }
-        if (overCell === -1 && leftSum < centerMovePageX) {
-          overCell = endCellIdx;
-        }
-      }
-    }
-    if (scrollDirectionX === ScrollDirectionXMap.LEFT && (isFixedLeftPostion(cfg, startCol) || cfg.scroll.left == 0) || scrollDirectionX === ScrollDirectionXMap.RIGHT && (isFixedRightPostion(cfg, startCol) || totalCells - (fixedRightIndex > 0 ? totalCells - fixedRightIndex : 0) - 1 == cfg.scroll.insideEndCol)) {
-      scrollDirectionX = null;
-    }
-    overCell = Math.max(overCell, cfg.dataInfo.startCol);
-    return { scrollDirectionX, overCell };
-  };
-  const getCheckboxMode = (checkLength, itemLength) => {
-    if (checkLength == 0) return "none";
-    if (checkLength == itemLength) return "all";
-    return "partial";
-  };
-  const valuesValueKey = (rendererInfo) => {
-    return rendererInfo?.listItem?.valueField ?? "value";
-  };
-  const valuesLabelKey = (rendererInfo) => {
-    return rendererInfo?.listItem?.labelField ?? "label";
-  };
-  const heightOptionValue = (heightOption, defaultHeight) => {
-    let height;
-    let heights = [];
-    if (isArray$1(heightOption) && heightOption.length > 0) {
-      height = heightOption[0];
-      heights = heightOption;
-    } else {
-      height = !isNumber(heightOption) ? 28 : heightOption;
-    }
-    return { height, heights };
-  };
-  const isSequential = (arr) => {
-    const set = new Set(arr);
-    if (set.size !== arr.length) return false;
-    const min = Math.min(...arr);
-    const max = Math.max(...arr);
-    return max - min + 1 === arr.length;
-  };
-  const escapeCellValue = (value) => {
-    if (typeof value !== "string") return value;
-    const hasSpecial = /["\n\r\t]/.test(value);
-    if (hasSpecial) {
-      return `"${value.replace(/"/g, '""')}"`;
-    }
-    return value;
-  };
-  const isFieldEditable = (cfg, field) => {
-    if (!field) return false;
-    return field.editable === true || cfg.enabledCellEdit && field.editable !== false;
-  };
-  const gridAvailableWidth = (cfg) => {
-    const centerMargin = cfg.fixedRightIndex > 0 ? 1 : 2;
-    const verticalScrollWidth = cfg.scroll.enabledVertical ? cfg.scrollbarSize + centerMargin : 0;
-    return cfg.dimensions.width - verticalScrollWidth - 1;
-  };
-  const SCROLL_DIRECTION_CODE = {
-    NONE: -1,
-    UP: 1,
-    DOWN: 2,
-    LEFT: 10,
-    RIGHT: 20
-  };
-  const getScrollDirectionCode = (cfg, scrollInfo, moveRowIdx, moveColIdx) => {
-    let directionCode = SCROLL_DIRECTION_CODE.NONE;
-    if (moveRowIdx < scrollInfo.startIdx) {
-      directionCode = SCROLL_DIRECTION_CODE.UP;
-    } else if (moveRowIdx > scrollInfo.startIdx + scrollInfo.viewRow) {
-      directionCode = SCROLL_DIRECTION_CODE.DOWN;
-    }
-    if (!isFixedLeftPostion(cfg, moveColIdx) && !isFixedRightPostion(cfg, moveColIdx)) {
-      if (moveColIdx < scrollInfo.insideStartCol) {
-        directionCode = Math.max(directionCode, 0) + SCROLL_DIRECTION_CODE.LEFT;
-      } else if (moveColIdx > scrollInfo.insideEndCol) {
-        directionCode = Math.max(directionCode, 0) + SCROLL_DIRECTION_CODE.RIGHT;
-      }
-    }
-    return directionCode;
-  };
-  const getListItemValue = (value, valueDelimiter) => {
-    if (isArray$1(value)) {
-      return value;
-    } else if (isString$1(value)) {
-      return stringSplit(value, valueDelimiter);
-    } else {
-      return [String(value)];
-    }
-  };
   class CellRenderer {
     constructor(field, gridMain) {
       this.field = field;
@@ -2356,7 +2488,45 @@
      * @returns
      */
     getMinWidth(cfg, opts) {
-      return getMaxColumnSize(cfg, opts, this.field);
+      return opts.header.resize.minWidth;
+    }
+    /** 자동 너비 계산에 필요한 셀 전체 너비를 반환한다. */
+    measureContentWidth(cfg, item, rowIndex, measurement) {
+      const value = this.getValue(item);
+      if (isEmpty(value)) return 16;
+      const context = cfg.canvasContext;
+      if (!context) return 16;
+      const text = String(value);
+      if (!measurement) return context.measureText(text).width + 16;
+      if (!measurement.textStyleReady) {
+        const col = cfg.currentFields.indexOf(this.field);
+        const element = this.gridMain.element().getElement().querySelector('.dg-body .dg-cell[data-cell-position$=",' + col + '"] > .dg-cell-renderer');
+        if (element) {
+          const style = getComputedStyle(element);
+          const font = [
+            style.fontStyle === "normal" ? "" : style.fontStyle,
+            style.fontVariant === "normal" ? "" : style.fontVariant,
+            style.fontWeight === "normal" || style.fontWeight === "400" ? "" : style.fontWeight,
+            style.fontSize,
+            style.fontFamily
+          ].filter(Boolean).join(" ");
+          if (context.font !== font) context.font = font;
+        }
+        measurement.textStyleReady = true;
+      }
+      if (!measurement.textCacheEnabled) return context.measureText(text).width + 16;
+      let width = measurement.textWidths.get(text);
+      if (width === void 0) {
+        width = context.measureText(text).width + 16;
+        measurement.textWidths.set(text, width);
+        if (measurement.textWidths.size === 16 && measurement.textCacheHits === 0) {
+          measurement.textCacheEnabled = false;
+          measurement.textWidths.clear();
+        }
+      } else {
+        measurement.textCacheHits++;
+      }
+      return width;
     }
     applyRendererRefState(contentElement, refValue) {
       const isHide = refValue?.hide ?? false;
@@ -2494,6 +2664,9 @@
     }
     supportsEdit() {
       return true;
+    }
+    destroy() {
+      this.validatorElement?.remove();
     }
   }
   class CheckboxRenderer extends EditCellRenderer {
@@ -2694,6 +2867,10 @@
     getElementValue() {
       return this.editElement.value;
     }
+    setValue(e, item, value, refresh = true) {
+      this.item = item;
+      return super.setValue(e, item, value, refresh);
+    }
     setChangeValue(e, cancelFlag = false) {
       this.isShow = false;
       if (!cancelFlag && this.isCurrentItem(this.item)) {
@@ -2737,6 +2914,12 @@
       editElement.value = value;
       editElement.focus();
     }
+    destroy() {
+      this.isShow = false;
+      this.editElement?.remove();
+      this.item = void 0;
+      super.destroy();
+    }
   }
   let DateRenderer$1 = class DateRenderer extends TextAbstractRenderer {
     constructor(field, gridMain) {
@@ -2747,6 +2930,122 @@
       this.textRender(cellInfo, element, "date");
     }
   };
+  class RendererFactory {
+    constructor(gridMain) {
+      this.gridMain = gridMain;
+    }
+    /**
+     * field renderer 생성
+     *
+     * @param {FieldItem} field field 정보
+     * @returns {FieldItem} renderer 정보가 추가된 field
+     */
+    createRenderer(field) {
+      if (field.$isAside) {
+        field.$renderer = new ASIDE_RENDERER[field.renderer.type](field, this.gridMain);
+        return field;
+      }
+      const cfg = this.gridMain.config();
+      const editable = isFieldEditable(cfg, field);
+      let editRenderer;
+      if (!isUndefined(field.editRenderer)) {
+        editRenderer = this.getEditRenderer(field, field.editRenderer, "");
+        field.$editRenderer = editRenderer;
+        if (editRenderer.supportsInteraction()) {
+          field.$renderer = editRenderer;
+          field.renderer = merge({}, DEFAULT_RENDERER_INFO, {
+            type: field.editRenderer.type
+          });
+        }
+      }
+      if (!field.$renderer) {
+        field = this.getViewRenderer(field);
+      }
+      if (editable && !field.$editRenderer) {
+        field.$editRenderer = this.getEditRenderer(field, field.editRenderer, field.renderer.type);
+      }
+      return field;
+    }
+    getViewRenderer(field) {
+      let renderInfo = { type: "text" };
+      if (isPlainObject$1(field.renderer)) {
+        renderInfo = merge({}, field.renderer);
+      } else if (isString$1(field.renderer)) {
+        renderInfo = { type: field.renderer };
+      }
+      const render = VIEW_RENDERER[renderInfo.type];
+      if (isUndefined(render)) {
+        renderInfo.type = "text";
+      }
+      field.renderer = merge({}, DEFAULT_RENDERER_INFO, renderInfo);
+      field.$renderer = new VIEW_RENDERER[field.renderer.type](field, this.gridMain);
+      return field;
+    }
+    getEditRenderer(field, editRendererInfo, rendererType) {
+      if (isString$1(editRendererInfo)) {
+        editRendererInfo = { type: editRendererInfo };
+      }
+      if (isUndefined(editRendererInfo) || isUndefined(editRendererInfo.type)) {
+        editRendererInfo = { type: rendererType };
+      }
+      field.editRenderer = merge({}, DEFAULT_EDIT_RENDERER_INFO, editRendererInfo);
+      let type = "text";
+      const editType = editRendererInfo?.type;
+      if (editType && EDIT_RENDERER[editType]) {
+        type = editType;
+      } else if (EDIT_RENDERER[rendererType]) {
+        type = rendererType;
+      }
+      return new EDIT_RENDERER[type](field, this.gridMain);
+    }
+  }
+  class DependentRenderer extends EditCellRenderer {
+    constructor(field, gridMain) {
+      super(field, gridMain);
+      this.editors = /* @__PURE__ */ new Map();
+      this.factory = new RendererFactory(gridMain);
+      this.fallback = field.editRenderer.fallback ?? { type: "text" };
+      const configs = [...(field.editRenderer.cases ?? []).map((entry) => entry.renderer), this.fallback];
+      for (const config of configs) {
+        if (!config || config.type === "dependent" || !Object.prototype.hasOwnProperty.call(EDIT_RENDERER, config.type)) {
+          throw new Error("Invalid dependent renderer type: " + config?.type);
+        }
+        if (["checkbox", "switch", "range", "custom"].includes(config.type)) {
+          throw new Error("Unsupported dependent renderer type: " + config.type);
+        }
+      }
+    }
+    select(item) {
+      const options = this.field.editRenderer;
+      const config = options.cases?.find((entry2) => entry2.condition({ item, field: this.field }))?.renderer ?? this.fallback;
+      let entry = this.editors.get(config);
+      if (!entry) {
+        const { cases, fallback, type, ...common } = options;
+        const field = { ...this.field };
+        const renderer = this.factory.getEditRenderer(field, { ...common, ...config }, "");
+        field.$editRenderer = renderer;
+        entry = { field, renderer };
+        this.editors.set(config, entry);
+      }
+      entry.field.$renderer = this.field.$renderer;
+      this.active = entry.renderer;
+      return entry.renderer;
+    }
+    render(cellInfo, element) {
+      this.select(cellInfo.item).render(cellInfo, element);
+    }
+    setValue(e, item, value, refresh = true) {
+      return this.select(item).setValue(e, item, value, refresh);
+    }
+    valid(value) {
+      return this.active?.valid(value) ?? false;
+    }
+    destroy() {
+      this.editors.forEach(({ renderer }) => renderer.destroy());
+      this.editors.clear();
+      this.active = void 0;
+    }
+  }
   function normalizeChoiceOptions(list, labelKey, valueKey) {
     const valueLabelMap = /* @__PURE__ */ new Map();
     const isStringValue = isString$1(list[0]);
@@ -2979,6 +3278,11 @@
       }
       return html2.join("");
     }
+    destroy() {
+      this.dropdownElement?.remove();
+      this.listItems = [];
+      super.destroy();
+    }
   }
   const numberValidator = (value, field, rowItem, gridConfig) => {
     const result = { name: field.name, constraints: [] };
@@ -3198,6 +3502,10 @@
     getElementValue() {
       return this.textareaElement.value;
     }
+    destroy() {
+      this.textareaElement?.remove();
+      super.destroy();
+    }
   }
   class TextEditRenderer extends TextAbstractRenderer {
     constructor(field, gridMain) {
@@ -3222,6 +3530,53 @@
         this.refValue = refValue ?? {};
       }
       this.isClick = isFunction$1(this.field.renderer.click);
+    }
+    /** 실제 그리드의 스타일 문맥에서 이벤트 없는 콘텐츠의 자연 너비를 측정한다. */
+    measureDomContent(item, rowIndex, render, measurement) {
+      const root = this.gridMain.element().getElement();
+      const col = this.cfg.currentFields.indexOf(this.field);
+      const regionName = col < this.cfg.fixedLeftIndex ? "left" : this.cfg.fixedRightIndex > 0 && col >= this.cfg.fixedRightIndex ? "right" : "center";
+      const region = root.querySelector('.dg-body > .dg-region[data-region="' + regionName + '"]');
+      if (!region) return super.measureContentWidth(this.cfg, item, rowIndex, measurement);
+      const table = document.createElement("table");
+      table.className = "dg-body-table";
+      table.setAttribute("aria-hidden", "true");
+      table.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:max-content!important;max-width:none;table-layout:auto;";
+      const row = table.createTBody().insertRow();
+      row.className = "dg-row";
+      row.dataset.row = String(rowIndex);
+      const cell = row.insertCell();
+      cell.className = "dg-cell";
+      cell.classList.add(
+        ...resolveClassName(this.field.cellClassName, { rowIdx: rowIndex, col, field: this.field, item })
+      );
+      cell.style.cssText = "width:max-content;max-width:none;";
+      const element = document.createElement("div");
+      const whiteSpace = getWhiteSpaceInfo(this.field);
+      element.className = [
+        "dg-cell-renderer",
+        "dg-ellipsis",
+        "dg-" + this.field.renderer.type,
+        this.field.$alignStyle,
+        whiteSpace.className,
+        getRendererVariantClass(this.field.renderer)
+      ].filter(Boolean).join(" ");
+      element.style.cssText = whiteSpace.style || "";
+      element.style.width = "max-content";
+      element.style.maxWidth = "none";
+      element.style.overflow = "visible";
+      cell.appendChild(element);
+      try {
+        render(element);
+        if (measurement) {
+          measurement.add(region, table, cell);
+          return 0;
+        }
+        region.appendChild(table);
+        return Math.ceil(cell.getBoundingClientRect().width);
+      } finally {
+        if (!measurement) table.remove();
+      }
     }
     getRefValue(value, rowItem) {
       if (this.isRefFunction) {
@@ -3475,13 +3830,98 @@
       return 50;
     }
   }
-  const viewRendererClickEvent = (cfg, contentElement, context) => {
-    if (!context.isClickEnabled()) return;
+  function selectCellOnInteraction(gridMain, e, cellInfo, multipleFlag, selectionMode, cellElement) {
+    const cfg = gridMain.config();
+    const selectionInfo = gridMain.selectionInfo;
+    if (!(cellInfo.field.renderer.type == "dropdown" && cellInfo.c == +cfg.activeComponent)) {
+      gridMain.hideLayer();
+    }
+    const rowIndex = cellInfo.rowIndex, cellIdx = cellInfo.c;
+    if (!isFixedLeftPostion(cfg, cellIdx) && !isFixedRightPostion(cfg, cellIdx)) {
+      if (cellIdx < cfg.scroll.insideStartCol) {
+        gridMain.getScroll().moveHorizontalScroll({ direction: ScrollDirectionXMap.LEFT, colIdx: cellIdx });
+      } else if (cellIdx > cfg.scroll.insideEndCol) {
+        gridMain.getScroll().moveHorizontalScroll({ direction: ScrollDirectionXMap.RIGHT, colIdx: cellIdx });
+      }
+    }
+    const keyMode = (isShiftKey(e) ? 2 : 0) + (isCtrlKey(e) ? 1 : 0);
+    const selectRangeInfo = selectionInfo.getSelectionModeColInfo(
+      selectionMode,
+      cellIdx,
+      cfg,
+      cellElement,
+      multipleFlag && keyMode == 2
+    );
+    if (multipleFlag && keyMode != 2 || !multipleFlag) {
+      gridMain.selectionInfo.removeStartAnchorCell();
+    }
+    const rangeType = isRowSelectionMode(selectionMode) ? "row" : "cell";
+    if (multipleFlag && keyMode >= 2) {
+      const rangeInfo = { endIdx: rowIndex, endCol: selectRangeInfo.endCol, modifierKey: 2 };
+      if (selectRangeInfo.startCol > -1) {
+        rangeInfo.startCol = selectRangeInfo.startCol;
+      }
+      rangeInfo.type = rangeType;
+      selectionInfo.setSelectionRangeInfo(
+        {
+          range: rangeInfo,
+          isMouseDown: true
+        },
+        false,
+        true
+      );
+    } else if (multipleFlag && keyMode == 1) {
+      selectionInfo.setSelectionRangeInfo(
+        {
+          range: {
+            type: rangeType,
+            startIdx: rowIndex,
+            endIdx: rowIndex,
+            startCol: selectRangeInfo.startCol,
+            endCol: selectRangeInfo.endCol,
+            modifierKey: 1
+          },
+          isSelect: true,
+          isMouseDown: true,
+          startCell: { startIdx: rowIndex, startCol: selectRangeInfo.startCol }
+        },
+        false,
+        true
+      );
+    } else {
+      selectionInfo.setSelectionRangeInfo(
+        {
+          range: {
+            type: rangeType,
+            startIdx: rowIndex,
+            endIdx: rowIndex,
+            startCol: selectRangeInfo.startCol,
+            endCol: selectRangeInfo.endCol
+          },
+          isSelect: true,
+          isMouseDown: true,
+          startCell: { startIdx: rowIndex, startCol: cellIdx }
+        },
+        true,
+        true
+      );
+    }
+    window.getSelection()?.removeAllRanges();
+  }
+  const viewRendererClickEvent = (cfg, contentElement, context, selectCell) => {
+    if (!context.isClickEnabled() && !selectCell) return;
     cfg.eventManager.on({ el: contentElement, type: "pointerdown" }, (e) => {
-      stopPreventCancel(e);
+      if (selectCell) {
+        const pointer = e;
+        if (pointer.button !== 0 || pointer.isPrimary === false) return;
+        if (contentElement.closest(".dg-disabled, .dg-hide")) return;
+      }
+      if (context.isClickEnabled() || selectCell && contentElement.tagName !== "A") stopPreventCancel(e);
+      else e.stopPropagation();
       const eventElement = e.target;
       const cellElement = context.getClosestCellElement(eventElement);
       const cellInfo = getCellInfo(cfg, cellElement);
+      selectCell?.(e, cellElement, cellInfo);
       context.click(e, cellElement, cellInfo);
     });
   };
@@ -3489,13 +3929,30 @@
     constructor(field, gridMain) {
       super(field, gridMain);
     }
+    measureContentWidth(cfg, item, rowIndex, measurement) {
+      return this.measureDomContent(
+        item,
+        rowIndex,
+        (element) => {
+          this.renderContent(
+            { item, rowIndex, viewItem: cfg.dataManager.getViewItems()[rowIndex] },
+            element,
+            true
+          );
+        },
+        measurement
+      );
+    }
     render(cellInfo, element) {
+      this.renderContent(cellInfo, element, false);
+    }
+    renderContent(cellInfo, element, measuring) {
       let btnElement = element.firstElementChild;
       if (!btnElement) {
         btnElement = document.createElement("span");
         btnElement.className = "dg-cell-content";
         element.appendChild(btnElement);
-        this.initEvent(btnElement);
+        if (!measuring) this.initEvent(btnElement);
       }
       const item = cellInfo.item;
       const value = this.getValue(item);
@@ -3514,7 +3971,13 @@
       }
     }
     initEvent(contentElement) {
-      viewRendererClickEvent(this.gridMain.config(), contentElement, this);
+      viewRendererClickEvent(this.gridMain.config(), contentElement, this, (event, cellElement, cellInfo) => {
+        const mode = this.gridMain.options().selectionMode;
+        if (mode === "none") return;
+        this.gridMain.config().searchMatchInfo.rowIndex = cellInfo.rowIndex;
+        selectCellOnInteraction(this.gridMain, event, cellInfo, isMultipleSelectionMode(mode), mode, cellElement);
+        this.gridMain.config().selection.isMouseDown = false;
+      });
     }
     alignStyle() {
       return TEXT_ALIGN_STYLE.center;
@@ -3629,12 +4092,29 @@
     constructor(field, gridMain) {
       super(field, gridMain);
     }
+    measureContentWidth(cfg, item, rowIndex, measurement) {
+      return this.measureDomContent(
+        item,
+        rowIndex,
+        (element) => {
+          this.renderContent(
+            { item, rowIndex, viewItem: cfg.dataManager.getViewItems()[rowIndex] },
+            element,
+            true
+          );
+        },
+        measurement
+      );
+    }
     render(cellInfo, element) {
+      this.renderContent(cellInfo, element, false);
+    }
+    renderContent(cellInfo, element, measuring) {
       const item = cellInfo.item;
       const value = this.getValue(item);
       const refValue = this.getRefValue(value, item);
       if (refValue) {
-        const template = refValue;
+        const template = measuring && isHTMLElement(refValue) ? refValue.cloneNode(true) : refValue;
         if (isHTMLElement(template)) {
           const oldEl = element.firstChild;
           if (oldEl) {
@@ -3700,7 +4180,24 @@
     constructor(field, gridMain) {
       super(field, gridMain);
     }
+    measureContentWidth(cfg, item, rowIndex, measurement) {
+      return this.measureDomContent(
+        item,
+        rowIndex,
+        (element) => {
+          this.renderContent(
+            { item, rowIndex, viewItem: cfg.dataManager.getViewItems()[rowIndex] },
+            element,
+            true
+          );
+        },
+        measurement
+      );
+    }
     render(cellInfo, element) {
+      this.renderContent(cellInfo, element, false);
+    }
+    renderContent(cellInfo, element, measuring) {
       const item = cellInfo.item;
       const value = this.getValue(item);
       const refValue = this.getRefValue(value, item);
@@ -3709,7 +4206,7 @@
         aElement = document.createElement("a");
         aElement.className = "dg-cell-content";
         element.appendChild(aElement);
-        this.initEvent(aElement);
+        if (!measuring) this.initEvent(aElement);
       }
       aElement.href = "javascript:void(0);";
       const href = refValue?.href ?? value;
@@ -3729,7 +4226,13 @@
       this.tooltip(aElement, label);
     }
     initEvent(contentElement) {
-      viewRendererClickEvent(this.gridMain.config(), contentElement, this);
+      viewRendererClickEvent(this.gridMain.config(), contentElement, this, (event, cellElement, cellInfo) => {
+        const mode = this.gridMain.options().selectionMode;
+        if (mode === "none") return;
+        this.gridMain.config().searchMatchInfo.rowIndex = cellInfo.rowIndex;
+        selectCellOnInteraction(this.gridMain, event, cellInfo, isMultipleSelectionMode(mode), mode, cellElement);
+        this.gridMain.config().selection.isMouseDown = false;
+      });
     }
   };
   let NumberRenderer$1 = class NumberRenderer extends ViewCellRenderer {
@@ -4200,7 +4703,24 @@
      * @param cellInfo 셀 정보
      * @param element 셀 엘리먼트
      */
+    measureContentWidth(cfg, item, rowIndex, measurement) {
+      return this.measureDomContent(
+        item,
+        rowIndex,
+        (element) => {
+          this.renderContent(
+            { item, rowIndex, viewItem: cfg.dataManager.getViewItems()[rowIndex] },
+            element,
+            true
+          );
+        },
+        measurement
+      );
+    }
     render(cellInfo, element) {
+      this.renderContent(cellInfo, element, false);
+    }
+    renderContent(cellInfo, element, measuring) {
       const viewItem = cellInfo.viewItem;
       const item = cellInfo.item;
       const renderValue = this.getValue(item);
@@ -4220,7 +4740,7 @@
         contentElement.appendChild(icon);
         contentElement.appendChild(title);
         element.appendChild(contentElement);
-        this.initExpanderEvent(expander);
+        if (!measuring) this.initExpanderEvent(expander);
       }
       const expanderClassList = expander.classList;
       const iconClassList = icon.classList;
@@ -4234,6 +4754,8 @@
         iconClassList.add("dg-file");
         expanderClassList.add("dg-invisible");
       }
+      expanderClassList.toggle("loading", viewItem.loadState === "loading");
+      expanderClassList.toggle("load-error", viewItem.loadState === "error");
       if (this.treeNodeIconClass) {
         const next = this.treeNodeIconClass(item, renderValue) ?? "";
         const prev = this.iconState.get(icon) ?? "";
@@ -4257,8 +4779,7 @@
       });
     }
     toggle(cellInfo) {
-      this.treeDataManager.toggleRow(cellInfo.item[ROW_FIELD.ID]);
-      this.gridMain.refreshBody(true, "treeExpander");
+      this.gridMain.toggleTreeRow(cellInfo.item[ROW_FIELD.ID]);
     }
     bindEvents(eventType, cellInfo, element) {
       if (!this.treeDataManager.getViewItems()[cellInfo.rowIndex].isLeaf) {
@@ -5156,6 +5677,7 @@
     custom: ViewCustomRenderer
   };
   const EDIT_RENDERER = {
+    dependent: DependentRenderer,
     date: DateRenderer$1,
     custom: CustomEditRenderer,
     text: TextEditRenderer,
@@ -5747,6 +6269,9 @@
     $uid: "",
     $width: 0
   };
+  ({
+    $editRenderer: EDIT_RENDERER["text"]
+  });
   class DaraElement {
     constructor(element) {
       if (element != null) {
@@ -6930,6 +7455,44 @@
         changeSelection
       );
       return true;
+    }
+    /** 외부 데이터의 부분 행을 반영한다. 편집 상태와 History는 변경하지 않는다. */
+    updateItems(items) {
+      const idField = this.rowIdField;
+      if (idField === ROW_FIELD.ID) throw new Error("updateItems requires rowIdField");
+      const seen = /* @__PURE__ */ new Set();
+      const updates = items.map((changes) => {
+        if (!changes || typeof changes !== "object" || Array.isArray(changes)) {
+          throw new Error("updateItems requires row objects");
+        }
+        const id = changes[idField];
+        if (typeof id !== "string" && typeof id !== "number" || seen.has(id)) {
+          throw new Error("updateItems requires unique row IDs");
+        }
+        seen.add(id);
+        const row = this.getRowItem(id);
+        if (!row) throw new Error(`Row not found: ${id}`);
+        const keys = Object.keys(changes).filter((key) => key !== idField);
+        if (keys.some((key) => key.startsWith(ROW_KEY_PREFIX))) {
+          throw new Error("updateItems cannot change internal fields");
+        }
+        return { row, changes, keys };
+      });
+      let changedRows = 0;
+      for (const { row, changes, keys } of updates) {
+        let changed = false;
+        for (const key of keys) {
+          if (isSameValue(row[key], changes[key])) continue;
+          row[key] = changes[key];
+          changed = true;
+        }
+        if (changed) changedRows++;
+      }
+      if (changedRows > 0) {
+        this.refreshViewAfterMutation();
+        this.gridMain.refreshBody(true, "updateItems");
+      }
+      return changedRows;
     }
     /**
      * item 상태값 변경.
@@ -8539,6 +9102,60 @@
       this.idKey = tree?.idField ?? "id";
       this.pidKey = tree?.parentIdField ?? "pid";
       this.childrenKey = tree?.childrenField ?? "children";
+      this.hasChildrenKey = tree?.lazyLoad ? tree.hasChildrenField ?? "hasChildren" : void 0;
+    }
+    /**
+     * children이 없는 노드가 지연 로딩 대상인지 확인한다.
+     * @param item 원본 행
+     */
+    isLazyNode(item) {
+      return this.hasChildrenKey !== void 0 && !!item?.[this.hasChildrenKey];
+    }
+    /**
+     * 지연 로딩이 필요한 노드인지 확인한다. (아직 로드하지 않았거나 이전 로드가 실패한 경우)
+     * @param rowId 행 ID
+     */
+    needsLoad(rowId) {
+      const state = this.idViewItemMap.get(rowId)?.loadState;
+      return state === "none" || state === "error";
+    }
+    getLoadState(rowId) {
+      return this.idViewItemMap.get(rowId)?.loadState;
+    }
+    setLoadState(rowId, state) {
+      const nodes = [
+        this.idViewItemMap.get(rowId),
+        this.getOriginalViewItems().find((node) => node.id === rowId)
+      ];
+      for (const node of nodes) {
+        if (!node) continue;
+        node.loadState = state;
+        if (state === "error") node.expanded = 0;
+      }
+    }
+    /**
+     * 지연 로딩한 하위 행들을 부모 노드의 자식으로 추가하고 노드를 펼친다.
+     * 조회(READ) 상태로 추가하며 History에는 기록하지 않는다.
+     *
+     * @param parentId 부모 행 ID
+     * @param items 불러온 하위 행 배열
+     * @returns 부모 노드를 찾았으면 true
+     */
+    appendChildren(parentId, items) {
+      const parent = this.getOriginalTreeViewItems().find((node) => node.id === parentId);
+      if (!parent) return false;
+      items = this.filterInputItems(Array.isArray(items) ? items : [], true, this.childrenKey, this.idKey);
+      const children = this.createTreeViewNodes(items, parent.depth + 1, parent.id, ItemStatusMap.READ);
+      parent.children = [...parent.children ?? [], ...children];
+      parent.children.forEach((node, idx) => {
+        node.sortOrder = idx;
+      });
+      parent.isLeaf = parent.children.length === 0;
+      parent.loadState = "loaded";
+      parent.expanded = parent.isLeaf ? 0 : EXPAND_TYPE.USER;
+      this.setOriginalViewItems(this.getOriginalTreeViewItems());
+      this.refreshViewAfterMutation();
+      return true;
     }
     /**
      * 트리 노드 렌더링을 위한 데이터 초기화
@@ -8603,7 +9220,7 @@
       }
       const normalize = (nodes) => nodes.forEach((node, index) => {
         node.sortOrder = index;
-        node.isLeaf = !node.children?.length;
+        node.isLeaf = !node.children?.length && node.loadState !== "none" && node.loadState !== "error";
         normalize(node.children ?? []);
       });
       normalize(this.originalTreeItems);
@@ -8638,6 +9255,11 @@
             treeViewItem.isLeaf = false;
             dfs(children, depth + 1, rowId, treeViewItem.children);
             item[childrenKey] = null;
+          } else if (this.isLazyNode(item)) {
+            treeViewItem.children = [];
+            treeViewItem.isLeaf = false;
+            treeViewItem.expanded = 0;
+            treeViewItem.loadState = "none";
           }
         }
       };
@@ -8975,34 +9597,7 @@
       } else if (addOpts?.position === "before") {
         insertIndex = 0;
       }
-      const createTreeViewNodes = (list, currentDepth, currentPid) => {
-        let orderIdx = 0;
-        const nodes = [];
-        for (const item of list) {
-          this.initializeRowItem(item, currentDepth, status);
-          const newRowId = item[ROW_FIELD.ID];
-          item[this.pidKey] = currentPid;
-          this.setRowItem(newRowId, item);
-          const children = item[this.childrenKey];
-          const hasChildren = Array.isArray(children) && children.length > 0;
-          const treeNode = {
-            id: newRowId,
-            pid: currentPid,
-            sortOrder: orderIdx++,
-            depth: currentDepth,
-            isLeaf: !hasChildren,
-            expanded: 0,
-            children: []
-          };
-          if (hasChildren) {
-            treeNode.children = createTreeViewNodes(children, currentDepth + 1, newRowId);
-            item[this.childrenKey] = null;
-          }
-          nodes.push(treeNode);
-        }
-        return nodes;
-      };
-      const newTreeNodes = createTreeViewNodes(items, depth, parentId);
+      const newTreeNodes = this.createTreeViewNodes(items, depth, parentId, status);
       targetSiblings.splice(insertIndex, 0, ...newTreeNodes);
       targetSiblings.forEach((node, idx) => {
         node.sortOrder = idx;
@@ -9020,6 +9615,44 @@
       this.setOriginalViewItems(this.getOriginalTreeViewItems());
       this.refreshViewAfterMutation();
       return insertIndex;
+    }
+    /**
+     * 신규 아이템을 재귀적으로 TreeViewItem으로 변환하고 rowMap에 등록한다.
+     *
+     * @param list 원본 행 배열
+     * @param currentDepth 깊이
+     * @param currentPid 부모 행 ID
+     * @param status 행 상태
+     * @returns 변환된 트리 노드 배열
+     */
+    createTreeViewNodes(list, currentDepth, currentPid, status) {
+      let orderIdx = 0;
+      const nodes = [];
+      for (const item of list) {
+        this.initializeRowItem(item, currentDepth, status);
+        const newRowId = item[ROW_FIELD.ID];
+        item[this.pidKey] = currentPid;
+        this.setRowItem(newRowId, item);
+        const children = item[this.childrenKey];
+        const hasChildren = Array.isArray(children) && children.length > 0;
+        const isLazy = !hasChildren && this.isLazyNode(item);
+        const treeNode = {
+          id: newRowId,
+          pid: currentPid,
+          sortOrder: orderIdx++,
+          depth: currentDepth,
+          isLeaf: !hasChildren && !isLazy,
+          expanded: 0,
+          children: []
+        };
+        if (isLazy) treeNode.loadState = "none";
+        if (hasChildren) {
+          treeNode.children = this.createTreeViewNodes(children, currentDepth + 1, newRowId, status);
+          item[this.childrenKey] = null;
+        }
+        nodes.push(treeNode);
+      }
+      return nodes;
     }
     /**
      * 행 삭제 구현
@@ -9068,6 +9701,7 @@
       super(opts, gridMain, "group");
       this.groupRows = /* @__PURE__ */ new Map();
       this.sourceViewItems = [];
+      this.sourceIds = /* @__PURE__ */ new Set();
       this.groupRowId = 0;
       this.historyBatchDepth = 0;
       this.groupingRefreshPending = false;
@@ -9075,6 +9709,7 @@
     setViewItems(items) {
       const dataItems = items.filter((item) => !item.groupRowType);
       this.sourceViewItems = dataItems;
+      this.sourceIds = new Set(dataItems.map((item) => item.id));
       const groupFields = this.opts.groupingFields ?? [];
       this.groupRows.clear();
       if (groupFields.length === 0) {
@@ -9104,18 +9739,18 @@
             appendGroups(groupRows, fieldIndex + 1, currentGroupValues);
           } else {
             groupedItems.push(...groupRows.map(({ viewItem }) => viewItem));
-            if (this.opts.showGroupSummary !== false && getGroupSummaries(this.opts).length > 0) {
-              groupedItems.push(
-                this.createGroupRow({
-                  groupRowType: "groupSummary",
-                  groupDepth: fieldIndex,
-                  groupField: fieldName,
-                  groupValue: value,
-                  groupValues: currentGroupValues,
-                  groupSums: this.sumRows(groupRows)
-                })
-              );
-            }
+          }
+          if (this.opts.showGroupSummary !== false && getGroupSummaries(this.opts).length > 0) {
+            groupedItems.push(
+              this.createGroupRow({
+                groupRowType: "groupSummary",
+                groupDepth: fieldIndex,
+                groupField: fieldName,
+                groupValue: value,
+                groupValues: currentGroupValues,
+                groupSums: this.sumRows(groupRows)
+              })
+            );
           }
         }
       };
@@ -9221,7 +9856,7 @@
       let id;
       do {
         id = `dg$group$${++this.groupRowId}`;
-      } while (this.sourceViewItems.some((item) => item.id === id));
+      } while (this.sourceIds.has(id));
       const viewItem = {
         id,
         sortOrder: this.groupRowId,
@@ -9548,45 +10183,72 @@
     const name = scheme[1].toLowerCase();
     return name === "http" || name === "https" || name === "blob" || name === "data" && /^data:image\//i.test(value);
   }
-  function setStyles(element, styles) {
-    for (const name of Object.keys(styles)) element.style.setProperty(name, styles[name]);
+  const LOADING_CSS = `
+.daracl-cl {
+  --cl-surface-base: #ffffff; --cl-text-base: #222222; --cl-muted-base: #626976;
+  --cl-border-base: #d9dde3; --cl-hover-base: #e3e3e3; --cl-shadow-base: 0 2px 8px rgba(0,0,0,.15);
+  --cl-surface: var(--dui-body-bg, var(--cl-surface-base));
+  --cl-text: var(--dui-font-color, var(--cl-text-base));
+  --cl-muted: var(--dui-muted-color, var(--cl-muted-base));
+  --cl-border: var(--dui-border-color, var(--cl-border-base));
+  --cl-hover: var(--dui-button-hover-bg, var(--cl-hover-base));
+  --cl-shadow: var(--dui-shadow, var(--cl-shadow-base));
+  --cl-accent: var(--dui-primary-color, #2563eb);
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center; overflow: hidden; box-sizing: border-box;
+  cursor: var(--daracl-loading-cursor, wait); z-index: var(--daracl-loading-z-index, 9999);
+  color: var(--cl-text); font: 400 14px/1.5 system-ui, sans-serif;
+}
+.daracl-cl[data-loading-theme="dark"], .daracl-cl[data-loading-mode="dark"] {
+  --cl-surface-base: #1d1e1f; --cl-text-base: #cfd3dc; --cl-muted-base: #8d9095;
+  --cl-border-base: #4c4d4f; --cl-hover-base: #303030; --cl-shadow-base: 0 2px 12px rgba(0,0,0,.72);
+}
+@media (prefers-color-scheme: dark) {
+  .daracl-cl[data-loading-theme="auto"]:not([data-loading-mode]) {
+    --cl-surface-base: #1d1e1f; --cl-text-base: #cfd3dc; --cl-muted-base: #8d9095;
+    --cl-border-base: #4c4d4f; --cl-hover-base: #303030; --cl-shadow-base: 0 2px 12px rgba(0,0,0,.72);
   }
-  const PALETTE = {
-    light: {
-      surface: ["--dui-body-bg", "#ffffff"],
-      text: ["--dui-font-color", "#222222"],
-      muted: ["--dui-muted-color", "#626976"],
-      border: ["--dui-border-color", "#d9dde3"],
-      accent: ["--dui-primary-color", "#2563eb"],
-      hover: ["--dui-button-hover-bg", "#e3e3e3"],
-      shadow: ["--dui-shadow", "0 2px 8px rgba(0, 0, 0, 0.15)"]
-    },
-    dark: {
-      surface: ["--dui-body-bg", "#1d1e1f"],
-      text: ["--dui-font-color", "#cfd3dc"],
-      muted: ["--dui-muted-color", "#8d9095"],
-      border: ["--dui-border-color", "#4c4d4f"],
-      accent: ["--dui-primary-color", "#2563eb"],
-      hover: ["--dui-button-hover-bg", "#303030"],
-      shadow: ["--dui-shadow", "0 2px 12px rgba(0, 0, 0, 0.72)"]
-    }
-  };
-  function resolveMode(container, theme) {
-    if (theme === "light" || theme === "dark") return theme;
-    const attr = container.closest("[data-daracl-theme]")?.getAttribute("data-daracl-theme");
-    if (attr === "light" || attr === "dark") return attr;
-    return typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-  function resolveColors(mode, theme) {
-    const colors = {};
-    for (const key of Object.keys(PALETTE[mode])) {
-      const [token, fallback] = PALETTE[mode][key];
-      colors[key] = theme === "light" || theme === "dark" ? fallback : "var(" + token + ", " + fallback + ")";
-    }
-    return colors;
+}
+.daracl-cl[data-loading-theme="light"], .daracl-cl[data-loading-theme="dark"] {
+  --cl-surface: var(--cl-surface-base); --cl-text: var(--cl-text-base); --cl-muted: var(--cl-muted-base);
+  --cl-border: var(--cl-border-base); --cl-hover: var(--cl-hover-base); --cl-shadow: var(--cl-shadow-base); --cl-accent: #2563eb;
+}
+.daracl-cl.daracl-cl-fullscreen {
+  position: fixed; width: 100vw; height: 100vh; width: 100dvw; height: 100dvh;
+}
+.daracl-cl-backdrop {
+  position: absolute; inset: 0; z-index: 1;
+  background: var(--daracl-loading-backdrop, var(--cl-surface)); opacity: var(--daracl-loading-opacity, .3);
+}
+.daracl-cl-panel {
+  position: relative; z-index: 10; text-align: center; margin: 0; box-sizing: border-box;
+  max-width: calc(100% - 24px); max-height: calc(100% - 24px); overflow: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 28px;
+  border: 1px solid var(--cl-border); border-radius: 16px; background: var(--cl-surface); box-shadow: var(--cl-shadow);
+}
+.daracl-cl-time, .daracl-cl-request-count { color: var(--cl-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.daracl-cl-actions { width: 100%; }
+.daracl-cl-btn {
+  min-height: 36px; padding: 6px 18px; border: 1px solid var(--cl-border); border-radius: 8px;
+  background: var(--cl-surface); color: var(--cl-text); font: inherit; cursor: pointer;
+}
+.daracl-cl-btn:hover { background: var(--cl-hover); }
+.daracl-cl-content { overflow-wrap: anywhere; }
+.daracl-cl-spinner { display: block; flex-shrink: 0; }
+.daracl-cl-track { stroke: var(--cl-border); }
+.daracl-cl-arc { stroke: var(--cl-accent); transform-origin: 16px 16px; animation: daracl-cl-spin .8s linear infinite; }
+@keyframes daracl-cl-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .daracl-cl-arc { animation: none; } }
+`;
+  function ensureLoadingStyles() {
+    if (document.querySelector("style[data-daracl-loading-styles]")) return;
+    const style = document.createElement("style");
+    style.setAttribute("data-daracl-loading-styles", "");
+    style.textContent = LOADING_CSS;
+    (document.head || document.documentElement).appendChild(style);
   }
   const SVG_NS = "http://www.w3.org/2000/svg";
-  function createSpinner(colors) {
+  function createSpinner() {
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("class", "daracl-cl-image daracl-cl-spinner");
     svg.setAttribute("viewBox", "0 0 32 32");
@@ -9594,8 +10256,6 @@
     svg.setAttribute("height", "32");
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", "로딩 중");
-    svg.style.setProperty("display", "block");
-    svg.style.setProperty("flex-shrink", "0");
     const track = document.createElementNS(SVG_NS, "circle");
     const arc = document.createElementNS(SVG_NS, "circle");
     for (const circle of [track, arc]) {
@@ -9605,20 +10265,10 @@
       circle.setAttribute("fill", "none");
       circle.setAttribute("stroke-width", "3");
     }
-    track.style.setProperty("stroke", colors.border);
-    arc.style.setProperty("stroke", colors.accent);
+    track.setAttribute("class", "daracl-cl-track");
+    arc.setAttribute("class", "daracl-cl-arc");
     arc.setAttribute("stroke-linecap", "round");
     arc.setAttribute("stroke-dasharray", "21 64");
-    if (!(typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
-      const spin = document.createElementNS(SVG_NS, "animateTransform");
-      spin.setAttribute("attributeName", "transform");
-      spin.setAttribute("type", "rotate");
-      spin.setAttribute("from", "0 16 16");
-      spin.setAttribute("to", "360 16 16");
-      spin.setAttribute("dur", "0.8s");
-      spin.setAttribute("repeatCount", "indefinite");
-      arc.appendChild(spin);
-    }
     svg.append(track, arc);
     return svg;
   }
@@ -9656,6 +10306,7 @@
   class Loading {
     constructor(selector, options = {}) {
       this.orginStylePosition = "";
+      this.changedStylePosition = false;
       this.startedAt = 0;
       if (isBlank(selector)) {
         selector = "body";
@@ -9719,7 +10370,6 @@
         time = document.createElement("div");
         time.className = "daracl-cl-time";
         time.setAttribute("aria-label", "경과 시간(초)");
-        setStyles(time, { color: renderer.colors?.muted ?? "inherit", "font-size": "12px", "font-variant-numeric": "tabular-nums" });
         image?.insertAdjacentElement("beforebegin", time);
       }
       if (enableTime && time) {
@@ -9741,17 +10391,10 @@
         if (!button) {
           const wrapper = document.createElement("div");
           wrapper.className = "daracl-cl-actions";
-          wrapper.style.setProperty("width", "100%");
           const cancel = document.createElement("button");
           cancel.type = "button";
           cancel.className = "daracl-cl-btn";
           cancel.textContent = "Cancel";
-          const colors = renderer.colors;
-          if (colors) {
-            setStyles(cancel, { "min-height": "36px", padding: "6px 18px", border: "1px solid " + colors.border, "border-radius": "8px", background: colors.surface, color: colors.text, font: "inherit", cursor: "pointer" });
-            cancel.addEventListener("mouseenter", () => cancel.style.setProperty("background", colors.hover));
-            cancel.addEventListener("mouseleave", () => cancel.style.setProperty("background", colors.surface));
-          }
           cancel.addEventListener("click", () => renderer.cancelHandler());
           wrapper.appendChild(cancel);
           image?.parentElement?.appendChild(wrapper);
@@ -9790,7 +10433,6 @@
         counter = document.createElement("div");
         counter.className = "daracl-cl-request-count";
         counter.setAttribute("role", "status");
-        setStyles(counter, { color: group.renderer.colors?.muted ?? "inherit", "font-size": "12px", "font-variant-numeric": "tabular-nums" });
         element.querySelector(".daracl-cl-image")?.insertAdjacentElement("afterend", counter);
       }
       counter.textContent = `진행 중 요청: ${count}`;
@@ -9814,30 +10456,34 @@
         return;
       }
       if (containerNode.querySelector(":scope >.daracl-cl")) return;
+      const isFullscreen = containerNode === document.body || containerNode === document.documentElement;
       this.orginStylePosition = containerNode.style.position;
       const computedStyle = getComputedStyle(containerNode);
-      if (!["absolute", "relative", "fixed", "sticky"].includes(computedStyle.position)) {
+      this.changedStylePosition = !isFullscreen && !["absolute", "relative", "fixed", "sticky"].includes(computedStyle.position);
+      if (this.changedStylePosition) {
         containerNode.style.position = "relative";
       }
       const opts = this.options;
       const theme = THEMES.includes(opts.theme) ? opts.theme : "auto";
-      const colors = resolveColors(resolveMode(containerNode, theme), theme);
-      this.colors = colors;
       let zIndex = opts.zIndex;
       if (defaultOptions.zIndex == opts.zIndex) {
         zIndex += ++G_LOADING_IDX;
       }
+      ensureLoadingStyles();
       const root = document.createElement("div");
-      root.className = "daracl-cl";
+      root.className = isFullscreen ? "daracl-cl daracl-cl-fullscreen" : "daracl-cl";
       root.setAttribute("data-loading-theme", theme);
+      const inheritedTheme = containerNode.closest("[data-daracl-theme]")?.getAttribute("data-daracl-theme");
+      if (theme === "auto" && (inheritedTheme === "light" || inheritedTheme === "dark")) root.setAttribute("data-loading-mode", inheritedTheme);
       root.setAttribute("aria-label", "로딩 중");
-      setStyles(root, { cursor: String(opts.cursor), top: "0px", left: "0px", "z-index": String(zIndex), position: "absolute", width: "100%", height: "100%", display: "flex", "align-items": "center", "justify-content": "center", overflow: "hidden", "box-sizing": "border-box", color: colors.text, font: "400 14px/1.5 system-ui, sans-serif" });
+      root.style.setProperty("--daracl-loading-cursor", String(opts.cursor));
+      root.style.setProperty("--daracl-loading-z-index", String(zIndex));
+      root.style.setProperty("--daracl-loading-opacity", String(opts.opacity));
+      if (opts.bgColor !== DEFAULT_BG_COLOR) root.style.setProperty("--daracl-loading-backdrop", String(opts.bgColor));
       const backdrop = document.createElement("div");
       backdrop.className = "daracl-cl-backdrop";
-      setStyles(backdrop, { position: "absolute", background: opts.bgColor === DEFAULT_BG_COLOR ? colors.surface : String(opts.bgColor), opacity: String(opts.opacity), width: "100%", height: "100%", "z-index": "1" });
       const panel = document.createElement("div");
       panel.className = "daracl-cl-panel";
-      setStyles(panel, { "z-index": "10", "text-align": "center", margin: "0", position: "relative", "box-sizing": "border-box", "max-width": "calc(100% - 24px)", "max-height": "calc(100% - 24px)", overflow: "auto", display: "flex", "flex-direction": "column", "align-items": "center", gap: "12px", padding: "24px 28px", border: "1px solid " + colors.border, "border-radius": "16px", background: colors.surface, "box-shadow": colors.shadow });
       if (opts.loadingImg && isSafeImageUrl(opts.loadingImg)) {
         const image = document.createElement("img");
         image.className = "daracl-cl-image";
@@ -9845,7 +10491,7 @@
         image.setAttribute("alt", "로딩 중");
         panel.appendChild(image);
       } else {
-        panel.appendChild(createSpinner(colors));
+        panel.appendChild(createSpinner());
       }
       root.append(backdrop, panel);
       containerNode.insertAdjacentElement("afterbegin", root);
@@ -9875,7 +10521,6 @@
       if (!existing) {
         const created = document.createElement("div");
         created.className = "daracl-cl-content";
-        created.style.setProperty("overflow-wrap", "anywhere");
         existing = created;
         const image = loadingElement.querySelector(".daracl-cl-image");
         if (!image) return;
@@ -9911,7 +10556,8 @@
       renderer.intervalId = void 0;
       renderer.timeoutId = void 0;
       if (renderer.containerNode && renderer.loadingElement) {
-        renderer.containerNode.style.position = renderer.orginStylePosition || "";
+        if (renderer.changedStylePosition) renderer.containerNode.style.position = renderer.orginStylePosition || "";
+        renderer.changedStylePosition = false;
         renderer.loadingElement.remove();
         renderer.loadingElement = null;
       }
@@ -12483,75 +13129,6 @@
       };
     }
   }
-  class RendererFactory {
-    constructor(gridMain) {
-      this.gridMain = gridMain;
-    }
-    /**
-     * field renderer 생성
-     *
-     * @param {FieldItem} field field 정보
-     * @returns {FieldItem} renderer 정보가 추가된 field
-     */
-    createRenderer(field) {
-      if (field.$isAside) {
-        field.$renderer = new ASIDE_RENDERER[field.renderer.type](field, this.gridMain);
-        return field;
-      }
-      const cfg = this.gridMain.config();
-      const editable = isFieldEditable(cfg, field);
-      let editRenderer;
-      if (!isUndefined(field.editRenderer)) {
-        editRenderer = this.getEditRenderer(field, field.editRenderer, "");
-        field.$editRenderer = editRenderer;
-        if (editRenderer.supportsInteraction()) {
-          field.$renderer = editRenderer;
-          field.renderer = merge({}, DEFAULT_RENDERER_INFO, {
-            type: field.editRenderer.type
-          });
-        }
-      }
-      if (!field.$renderer) {
-        field = this.getViewRenderer(field);
-      }
-      if (editable && !field.$editRenderer) {
-        field.$editRenderer = this.getEditRenderer(field, field.editRenderer, field.renderer.type);
-      }
-      return field;
-    }
-    getViewRenderer(field) {
-      let renderInfo = { type: "text" };
-      if (isPlainObject$1(field.renderer)) {
-        renderInfo = merge({}, field.renderer);
-      } else if (isString$1(field.renderer)) {
-        renderInfo = { type: field.renderer };
-      }
-      const render = VIEW_RENDERER[renderInfo.type];
-      if (isUndefined(render)) {
-        renderInfo.type = "text";
-      }
-      field.renderer = merge({}, DEFAULT_RENDERER_INFO, renderInfo);
-      field.$renderer = new VIEW_RENDERER[field.renderer.type](field, this.gridMain);
-      return field;
-    }
-    getEditRenderer(field, editRendererInfo, rendererType) {
-      if (isString$1(editRendererInfo)) {
-        editRendererInfo = { type: editRendererInfo };
-      }
-      if (isUndefined(editRendererInfo) || isUndefined(editRendererInfo.type)) {
-        editRendererInfo = { type: rendererType };
-      }
-      field.editRenderer = merge({}, DEFAULT_EDIT_RENDERER_INFO, editRendererInfo);
-      let type = "text";
-      const editType = editRendererInfo?.type;
-      if (editType && EDIT_RENDERER[editType]) {
-        type = editType;
-      } else if (EDIT_RENDERER[rendererType]) {
-        type = rendererType;
-      }
-      return new EDIT_RENDERER[type](field, this.gridMain);
-    }
-  }
   class StructureBuilder {
     constructor(opts, gridMain) {
       this.opts = opts;
@@ -12747,6 +13324,10 @@
     setPagingTemplate(pagingInfo) {
       this.cfg.paging = pagingInfo;
       this.setPagingInfo(pagingInfo);
+      if (pagingInfo.totalPages < 1) {
+        this.paingElement.empty();
+        return;
+      }
       let currentPage = pagingInfo.page;
       if (currentPage == 0) currentPage = 1;
       const preP_is = pagingInfo.prePage_is;
@@ -13039,89 +13620,14 @@
       }
     }
     setCellClick(e, cellInfo, multipleFlag, selectionMode, cellElement) {
-      const context = this.context;
-      const cfg = context.gridMain.config();
-      const gridMain = context.gridMain;
-      if (!(cellInfo.field.renderer.type == "dropdown" && cellInfo.c == +cfg.activeComponent)) {
-        gridMain.hideLayer();
-      }
-      const rowIndex = cellInfo.rowIndex, cellIdx = cellInfo.c;
-      if (!isFixedLeftPostion(cfg, cellIdx) && !isFixedRightPostion(cfg, cellIdx)) {
-        if (cellIdx < cfg.scroll.insideStartCol) {
-          gridMain.getScroll().moveHorizontalScroll({ direction: ScrollDirectionXMap.LEFT, colIdx: cellIdx });
-        } else if (cellIdx > cfg.scroll.insideEndCol) {
-          gridMain.getScroll().moveHorizontalScroll({ direction: ScrollDirectionXMap.RIGHT, colIdx: cellIdx });
-        }
-      }
-      const keyMode = (isShiftKey(e) ? 2 : 0) + (isCtrlKey(e) ? 1 : 0);
-      const selectRangeInfo = this.selectionInfo.getSelectionModeColInfo(
-        selectionMode,
-        cellIdx,
-        cfg,
-        cellElement,
-        multipleFlag && keyMode == 2
-      );
-      if (multipleFlag && keyMode != 2 || !multipleFlag) {
-        gridMain.selectionInfo.removeStartAnchorCell();
-      }
-      const rangeType = isRowSelectionMode(selectionMode) ? "row" : "cell";
-      if (multipleFlag && keyMode >= 2) {
-        const rangeInfo = { endIdx: rowIndex, endCol: selectRangeInfo.endCol, modifierKey: 2 };
-        if (selectRangeInfo.startCol > -1) {
-          rangeInfo.startCol = selectRangeInfo.startCol;
-        }
-        rangeInfo.type = rangeType;
-        this.selectionInfo.setSelectionRangeInfo(
-          {
-            range: rangeInfo,
-            isMouseDown: true
-          },
-          false,
-          true
-        );
-      } else if (multipleFlag && keyMode == 1) {
-        this.selectionInfo.setSelectionRangeInfo(
-          {
-            range: {
-              type: rangeType,
-              startIdx: rowIndex,
-              endIdx: rowIndex,
-              startCol: selectRangeInfo.startCol,
-              endCol: selectRangeInfo.endCol,
-              modifierKey: 1
-            },
-            isSelect: true,
-            isMouseDown: true,
-            startCell: { startIdx: rowIndex, startCol: selectRangeInfo.startCol }
-          },
-          false,
-          true
-        );
-      } else {
-        this.selectionInfo.setSelectionRangeInfo(
-          {
-            range: {
-              type: rangeType,
-              startIdx: rowIndex,
-              endIdx: rowIndex,
-              startCol: selectRangeInfo.startCol,
-              endCol: selectRangeInfo.endCol
-            },
-            isSelect: true,
-            isMouseDown: true,
-            startCell: { startIdx: rowIndex, startCol: cellIdx }
-          },
-          true,
-          true
-        );
-      }
-      window.getSelection()?.removeAllRanges();
+      selectCellOnInteraction(this.context.gridMain, e, cellInfo, multipleFlag, selectionMode, cellElement);
     }
   }
   class KeydownEvent {
     constructor(gridMain, body, selectionInfo) {
       this.pendingScroll = null;
       this.scrollRafId = null;
+      this.navAnchor = null;
       this.gridMain = gridMain;
       this.body = body;
       this.selectionInfo = selectionInfo;
@@ -13136,15 +13642,16 @@
       const selectionMode = opts.selectionMode;
       const isMultiple = isMultipleSelectionMode(selectionMode);
       const searchEnabledd = opts.search.enabled;
-      const pasteElement = this.pasteElement.getElement();
+      this.pasteElement.getElement();
       const gridKeyInputElement = this.gridMain.getGridKeyInputElement();
       cfg.eventManager.off(gridKeyInputElement, "keydown");
       cfg.eventManager.on(
         {
-          el: gridKeyInputElement,
+          el: this.gridMain.element().getElement(),
           type: "keydown"
         },
         (e) => {
+          if (!e.target.matches(".dg-text-editor, .dg-focus-target")) return;
           this.gridMain.hideLayer();
           if (isEsc(e)) {
             return;
@@ -13165,10 +13672,6 @@
               return false;
             }
             if (code === "KeyV") {
-              pasteElement.focus();
-              requestAnimationFrame(() => {
-                this.gridMain.setGridFocusIn();
-              });
               return true;
             }
             if (code === "KeyF") {
@@ -13225,6 +13728,9 @@
             field.$editRenderer.render(cellInfo, startElement);
             return;
           }
+          if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+          }
         }
       );
     }
@@ -13253,32 +13759,29 @@
         case "PageDown":
         case "Enter":
         case "ArrowDown": {
-          const moveRowIdx = this.getDownRowIndex(evtCode, isCtrl, currentRowIdx, insideViewRow, dataInfo.rowLength);
-          if (this.insideScrollCheck(evtCode, evt, scrollInfo, moveRowIdx, currentColIdx)) {
-            return;
-          }
-          if (moveRowIdx >= scrollInfo.startIdx + insideViewRow) {
-            this.scheduleVerticalScroll(moveRowIdx - insideViewRow, ScrollDirectionYMap.DOWN);
-          }
+          this.navAnchor = null;
+          const currentEndIdx = this.getRowSpanRange(currentRowIdx, currentColIdx).end;
+          const downRowIdx = this.getDownRowIndex(evtCode, isCtrl, currentEndIdx, insideViewRow, dataInfo.rowLength);
+          const moveRowIdx = this.getRowSpanRange(downRowIdx, currentColIdx).start;
+          this.insideScrollCheck(evtCode, evt, scrollInfo, moveRowIdx, currentColIdx, true);
           return;
         }
         //Up
         case "PageUp":
         case "ArrowUp": {
-          const moveRowIdx = this.getUpRowIndex(evtCode, isCtrl, currentRowIdx, insideViewRow);
-          if (this.insideScrollCheck(evtCode, evt, scrollInfo, moveRowIdx, currentColIdx)) {
-            return;
-          }
-          if (moveRowIdx < scrollInfo.startIdx) {
-            this.scheduleVerticalScroll(moveRowIdx, ScrollDirectionYMap.UP);
-          }
+          this.navAnchor = null;
+          const currentStartIdx = this.getRowSpanRange(currentRowIdx, currentColIdx).start;
+          const upRowIdx = this.getUpRowIndex(evtCode, isCtrl, currentStartIdx, insideViewRow);
+          const moveRowIdx = this.getRowSpanRange(upRowIdx, currentColIdx).start;
+          this.insideScrollCheck(evtCode, evt, scrollInfo, moveRowIdx, currentColIdx, true);
           return;
         }
         //Left
         case "Home":
         case "ArrowLeft": {
           const moveColIdx = this.getLeftColumnIndex(evtCode, isCtrl, currentColIdx, gridStartCol);
-          if (this.insideScrollCheck(evtCode, evt, scrollInfo, currentRowIdx, moveColIdx)) {
+          const moveRowIdx = this.getHorizontalMoveRowIndex(currentRowIdx, currentColIdx, moveColIdx);
+          if (this.insideScrollCheck(evtCode, evt, scrollInfo, moveRowIdx, moveColIdx)) {
             return;
           }
           if (!isFixedLeftPostion(cfg, moveColIdx) && moveColIdx < scrollInfo.insideStartCol) {
@@ -13291,7 +13794,8 @@
         case "Tab":
         case "ArrowRight": {
           const moveColIdx = this.getRightColumnIndex(evtCode, isCtrl, currentColIdx, dataInfo.colLength);
-          if (this.insideScrollCheck(evtCode, evt, scrollInfo, currentRowIdx, moveColIdx)) {
+          const moveRowIdx = this.getHorizontalMoveRowIndex(currentRowIdx, currentColIdx, moveColIdx);
+          if (this.insideScrollCheck(evtCode, evt, scrollInfo, moveRowIdx, moveColIdx)) {
             return;
           }
           if (!isFixedRightPostion(cfg, moveColIdx) && moveColIdx > scrollInfo.insideEndCol) {
@@ -13302,6 +13806,35 @@
         default:
           return;
       }
+    }
+    /**
+     * 셀이 속한 병합 블록 범위(rowSpanFields 미사용·병합 컬럼이 아니면 자기 자신).
+     */
+    getRowSpanRange(rowIdx, colIdx) {
+      const { rowSpanFields, groupingFields } = this.gridMain.options();
+      if (!rowSpanFields?.length) {
+        return { start: rowIdx, end: rowIdx };
+      }
+      return getCellRowSpanRange(this.gridMain.config(), rowSpanFields, rowIdx, colIdx, groupingFields);
+    }
+    /**
+     * 좌우 이동 시 이동할 행 index.
+     *
+     * Excel처럼 병합 셀에 진입하기 전 행(anchor)을 기억했다가, 병합 셀을 벗어나면 그 행으로 복귀한다.
+     * 이동 대상 컬럼이 병합 블록이면 블록 시작 행(실제 표시되는 셀)으로 맞춘다.
+     */
+    getHorizontalMoveRowIndex(currentRowIdx, currentColIdx, moveColIdx) {
+      const anchor = this.navAnchor;
+      let anchorRowIdx = currentRowIdx;
+      if (anchor && anchor.lastRow === currentRowIdx && anchor.lastCol === currentColIdx) {
+        const currentRange = this.getRowSpanRange(currentRowIdx, currentColIdx);
+        if (currentRange.start <= anchor.row && anchor.row <= currentRange.end) {
+          anchorRowIdx = anchor.row;
+        }
+      }
+      const moveRowIdx = this.getRowSpanRange(anchorRowIdx, moveColIdx).start;
+      this.navAnchor = { row: anchorRowIdx, lastRow: moveRowIdx, lastCol: moveColIdx };
+      return moveRowIdx;
     }
     /**
      * Down row index
@@ -13351,7 +13884,7 @@
     /**
      * 현재 이동 위치가 viewport 밖인지 확인
      */
-    insideScrollCheck(evtCode, evt, scrollInfo, moveRowIdx, moveColIdx) {
+    insideScrollCheck(evtCode, evt, scrollInfo, moveRowIdx, moveColIdx, revealRowSpan = false) {
       const cfg = this.gridMain.config();
       const opts = this.gridMain.options();
       const keyNavHandler = opts.body.keyNavHandler;
@@ -13372,21 +13905,46 @@
       }
       this.selectionInfo.setRangeInfo(evtCode, evt, moveRowIdx, moveColIdx);
       const checkCode = getScrollDirectionCode(cfg, scrollInfo, moveRowIdx, moveColIdx);
-      if (checkCode <= 0) {
+      const horizontal = checkCode > 0 ? Math.floor(checkCode / 10) : 0;
+      const vertical = checkCode > 0 ? checkCode % 10 : 0;
+      const scrollRowIdx = this.getVerticalScrollRowIndex(scrollInfo, vertical, moveRowIdx, moveColIdx, revealRowSpan);
+      if (horizontal === 0 && scrollRowIdx < 0) {
         return false;
       }
-      const horizontal = Math.floor(checkCode / 10);
-      const vertical = checkCode % 10;
       if (horizontal > 0) {
         const direction = horizontal === 1 ? ScrollDirectionXMap.LEFT : ScrollDirectionXMap.RIGHT;
         this.scheduleHorizontalScroll(moveColIdx, direction);
       }
-      if (vertical > 0) {
-        const direction = vertical === 1 ? ScrollDirectionYMap.DOWN : ScrollDirectionYMap.UP;
-        const rowIdx = moveRowIdx - (vertical === 1 ? 0 : Math.max(scrollInfo.insideViewRow - 1, 0));
-        this.scheduleVerticalScroll(rowIdx, direction);
+      if (scrollRowIdx >= 0) {
+        const direction = scrollRowIdx < scrollInfo.startIdx ? ScrollDirectionYMap.UP : ScrollDirectionYMap.DOWN;
+        this.scheduleVerticalScroll(scrollRowIdx, direction);
       }
       return true;
+    }
+    /**
+     * 세로 스크롤 후 화면 첫 행이 될 row index(스크롤 불필요 시 -1).
+     *
+     * - 위쪽 화면 밖: 이동 행(병합 블록 시작)을 화면 맨 위에 맞춘다.
+     * - 아래쪽 화면 밖, 또는 revealRowSpan이고 병합 블록이 화면 아래로 넘칠 때:
+     *   블록(이동 행 ~ 블록 끝)이 온전히 보이는 행 수 안에 들어가면 블록 끝을 화면 맨 아래에,
+     *   들어가지 않으면 이동 행을 화면 맨 위에 맞춘다. 병합이 아닌 셀은 블록 끝 = 이동 행이다.
+     *
+     * @param vertical getScrollDirectionCode의 세로 코드(0: 화면 안, 1: 위, 2: 아래)
+     */
+    getVerticalScrollRowIndex(scrollInfo, vertical, moveRowIdx, moveColIdx, revealRowSpan) {
+      if (vertical === 1) {
+        return moveRowIdx;
+      }
+      const visibleRows = Math.max(scrollInfo.insideViewRow, 1);
+      const blockEndIdx = Math.max(this.getRowSpanRange(moveRowIdx, moveColIdx).end, moveRowIdx);
+      const lastVisibleIdx = scrollInfo.startIdx + visibleRows - 1;
+      if (vertical !== 2 && !(revealRowSpan && blockEndIdx > lastVisibleIdx)) {
+        return -1;
+      }
+      if (blockEndIdx - moveRowIdx + 1 <= visibleRows) {
+        return blockEndIdx - (visibleRows - 1);
+      }
+      return moveRowIdx;
     }
     /**
      * Vertical scroll cache
@@ -13457,6 +14015,7 @@
         this.scrollRafId = null;
       }
       this.pendingScroll = null;
+      this.navAnchor = null;
     }
   }
   class PasteEvent {
@@ -13475,13 +14034,15 @@
       const pasteBeforeFnFlag = isFunction$1(pasteBeforeFn);
       const pasteAfterFn = opts.body.pasteAfter;
       const pasteAfterFnFlag = isFunction$1(pasteAfterFn);
-      const pasteElement = this.pasteElement.getElement();
+      this.pasteElement.getElement();
       cfg.eventManager.on(
         {
-          el: pasteElement,
+          el: this.gridMain.element().getElement(),
           type: "paste"
         },
         (event) => {
+          if (!event.target.matches(".dg-text-editor, .dg-focus-target, .dg-paste-area")) return;
+          event.preventDefault();
           this.gridMain.setGridFocusIn();
           const clipboardData = event.clipboardData;
           if (!clipboardData) {
@@ -14587,6 +15148,7 @@
       const startIdx = cfg.scroll.startIdx;
       const visibleRowCount = Math.min(cfg.scroll.viewRow, cfg.dataInfo.rowLength - startIdx);
       const fields = groupingFields.map((name) => cfg.currentFields.find((field) => field.name === name));
+      const rowSpanFieldNames = new Set(this.context.gridMain.options().rowSpanFields ?? []);
       let previousDataItem;
       for (let rowIndex = 0; rowIndex < visibleRowCount; rowIndex++) {
         const viewItem = viewItems[startIdx + rowIndex];
@@ -14597,7 +15159,7 @@
           if (!field) {
             continue;
           }
-          const region = cfg.fieldHeaderGroup.leafLeft.includes(field) ? "left" : cfg.fieldHeaderGroup.leafRight.includes(field) ? "right" : "center";
+          const region = getFieldRegion(cfg, field);
           this.context.allCellElements[region]?.[rowIndex]?.[field.$colSeq]?.classList.remove("dg-group-continuation");
         }
         const item = dataManager.getRowItem(viewItem.id);
@@ -14605,10 +15167,10 @@
           for (let fieldIndex = 0; fieldIndex < fields.length; fieldIndex++) {
             const field = fields[fieldIndex];
             const sameGroup = fields.slice(0, fieldIndex + 1).every((groupField) => groupField && Object.is(item[groupField.name], previousDataItem[groupField.name]));
-            if (!field || !sameGroup) {
+            if (!field || !sameGroup || rowSpanFieldNames.has(field.name)) {
               continue;
             }
-            const region = cfg.fieldHeaderGroup.leafLeft.includes(field) ? "left" : cfg.fieldHeaderGroup.leafRight.includes(field) ? "right" : "center";
+            const region = getFieldRegion(cfg, field);
             const cell = this.context.allCellElements[region]?.[rowIndex]?.[field.$colSeq];
             if (cell) {
               cell.firstElementChild.textContent = "";
@@ -14624,7 +15186,7 @@
           if (!field) {
             continue;
           }
-          const region = cfg.fieldHeaderGroup.leafLeft.includes(field) ? "left" : cfg.fieldHeaderGroup.leafRight.includes(field) ? "right" : "center";
+          const region = getFieldRegion(cfg, field);
           this.context.allCellElements[region]?.[lastVisibleRowIndex]?.[field.$colSeq]?.classList.remove(
             "dg-group-continuation"
           );
@@ -14645,7 +15207,7 @@
       const cellElements = this.context.allCellElements;
       const fields = rowSpanFields.map((name) => cfg.currentFields.find((field) => field.name === name)).filter((field) => field !== void 0);
       for (const field of fields) {
-        const region = cfg.fieldHeaderGroup.leafLeft.includes(field) ? "left" : cfg.fieldHeaderGroup.leafRight.includes(field) ? "right" : "center";
+        const region = getFieldRegion(cfg, field);
         const colIndex = field.$colSeq;
         const cells = Array.from(
           { length: visibleRowCount },
@@ -14658,33 +15220,17 @@
           }
         }
       }
-      for (let fieldIndex = 0; fieldIndex < fields.length; fieldIndex++) {
-        const field = fields[fieldIndex];
-        const region = cfg.fieldHeaderGroup.leafLeft.includes(field) ? "left" : cfg.fieldHeaderGroup.leafRight.includes(field) ? "right" : "center";
+      const getRowItem = (rowId) => dataManager.getRowItem(rowId);
+      const groupingFields = options.groupingFields ?? [];
+      const mergeEndIdx = startIdx + Math.min(visibleRowCount, cfg.scroll.insideViewRow);
+      for (const field of fields) {
+        const region = getFieldRegion(cfg, field);
         const colIndex = field.$colSeq;
+        const keys = getRowSpanKeys(rowSpanFields, field.name);
         let rowIndex = 0;
         while (rowIndex < visibleRowCount) {
-          const viewItem = viewItems[startIdx + rowIndex];
-          if (!viewItem || viewItem.groupRowType) {
-            rowIndex++;
-            continue;
-          }
-          const item = dataManager.getRowItem(viewItem.id);
-          let span = 1;
-          while (rowIndex + span < visibleRowCount) {
-            const nextViewItem = viewItems[startIdx + rowIndex + span];
-            if (!nextViewItem || nextViewItem.groupRowType) {
-              break;
-            }
-            const nextItem = dataManager.getRowItem(nextViewItem.id);
-            const sameGroup = fields.slice(0, fieldIndex + 1).every((groupField) => {
-              return Object.is(item[groupField.name], nextItem[groupField.name]);
-            });
-            if (!sameGroup) {
-              break;
-            }
-            span++;
-          }
+          const rowIdx = startIdx + rowIndex;
+          const span = getRowSpanEnd(viewItems, getRowItem, keys, rowIdx, mergeEndIdx, groupingFields) - rowIdx;
           if (span > 1) {
             const firstCell = cellElements[region]?.[rowIndex]?.[colIndex];
             if (firstCell) {
@@ -14719,14 +15265,7 @@
       }
       for (const field of cfg.currentFields) {
         const colIndex = field.$colSeq;
-        let cell;
-        if (cfg.fieldHeaderGroup.leafLeft.includes(field)) {
-          cell = cellElements.left?.[rowIndex]?.[colIndex];
-        } else if (cfg.fieldHeaderGroup.leafRight.includes(field)) {
-          cell = cellElements.right?.[rowIndex]?.[colIndex];
-        } else {
-          cell = cellElements.center?.[rowIndex]?.[colIndex];
-        }
+        const cell = cellElements[getFieldRegion(cfg, field)]?.[rowIndex]?.[colIndex];
         if (!cell) {
           continue;
         }
@@ -15942,8 +16481,9 @@
     onDoubleClick(session) {
       const resizeIdx = this.resizeIdx;
       const field = this.cfg.currentFields[resizeIdx];
-      const resizeW = field.$renderer.getMinWidth(this.cfg, this.opts);
-      this.context.gridMain.getStructureBuilder().setColumnWidth(resizeIdx, resizeW);
+      const minW = field.$renderer.getMinWidth(this.cfg, this.opts);
+      const maxW = getMaxColumnSize(this.cfg, this.opts, field);
+      this.context.gridMain.getStructureBuilder().setColumnWidth(resizeIdx, Math.max(maxW, minW));
     }
   }
   class SortButtonEvent {
@@ -16553,12 +17093,9 @@
       scroll.hWidth = hWidth;
       scroll.hTrackWidth = hTrackWidth;
       scroll.hThumbWidth = thumbWidth;
-      if (scroll.left + thumbWidth > hTrackWidth) {
-        scroll.left = hTrackWidth - thumbWidth;
-        this.setHorizontalPosition(cfg);
-      } else {
-        this.calcViewCol(cfg, scroll.centerLeftPosition);
-      }
+      const centerLeft = scroll.centerLeftPosition >= dimensions.mainCenterOverWidth - 2 ? dimensions.mainCenterOverWidth : scroll.centerLeftPosition;
+      scroll.left = getHorizontalScrollPosition(cfg, centerLeft);
+      this.setHorizontalPosition(cfg);
     }
     /**
      * init horizontal thumb drag event
@@ -18153,6 +18690,8 @@
       this.layerPositions = /* @__PURE__ */ new Map();
       this.resizeFrame = null;
       this.destroyed = false;
+      this.treeLoadController = null;
+      this.treeLoadGeneration = 0;
       const opts = initGridOptions(options);
       prepareDataSourceOptions(opts, options, (page) => {
         void this.remote?.goToPage(page);
@@ -18262,6 +18801,7 @@
       this.gridElement.getElement().appendChild(gridElement);
       this.gridKeyInput = gridElement.querySelector(".dg-text-editor");
       this.gridKeyInput.id = "dg_text_" + this.$instanceId;
+      this.gridFocusTarget = gridElement.querySelector(".dg-focus-target");
       if (this.cfg.disableVerticalScroll) {
         gridElement.classList.add("dg-auto-height");
       }
@@ -18370,8 +18910,24 @@
           this.hideLayer();
         }
       }
-      if (document.activeElement != this.gridKeyInput) {
-        this.gridKeyInput.focus();
+      const clicked = e?.target?.closest(".dg-cell");
+      const cell = clicked ?? this.body?.getStartCellElement();
+      const col = cell?.dataset.cellPosition?.split(",")[1];
+      const field = this.cfg.currentFields[col === void 0 ? this.cfg.selection.startCell.startCol : Number(col)];
+      const target = field && !field.$isAside && isFieldEditable(this.cfg, field) ? this.gridKeyInput : this.gridFocusTarget;
+      if (target === this.gridKeyInput && cell) {
+        const root = this.gridKeyInput.offsetParent;
+        if (root) {
+          const rect = root.getBoundingClientRect();
+          const cellRect = cell.getBoundingClientRect();
+          const scaleX = rect.width / root.offsetWidth || 1;
+          const scaleY = rect.height / root.offsetHeight || 1;
+          this.gridKeyInput.style.left = `${Math.max(0, (cellRect.left - rect.left) / scaleX)}px`;
+          this.gridKeyInput.style.top = `${Math.max(0, (cellRect.top - rect.top) / scaleY)}px`;
+        }
+      }
+      if (document.activeElement != target) {
+        target.focus({ preventScroll: true });
       }
       this.cfg.focus = true;
     }
@@ -18389,7 +18945,7 @@
         return;
       }
       if (e.button !== 2) {
-        const gridKeyInputElement = this.gridKeyInput;
+        this.gridKeyInput;
         let targetElement;
         if (e.type.startsWith("focus")) {
           targetElement = e.relatedTarget;
@@ -18400,7 +18956,7 @@
           const outerLayerElement = targetElement.closest(".dg-outer-layer");
           if (outerLayerElement?.dataset.gridLayerId == this.$instanceId) {
             requestAnimationFrame(() => {
-              gridKeyInputElement.focus();
+              if (!this.destroyed) this.setGridFocusIn();
             });
             return;
           }
@@ -18685,10 +19241,10 @@
       mainPanelStyle.removeProperty("height");
       mainPanelStyle.removeProperty("width");
       if (cfg.scroll.enabledHorizontal) {
-        mainPanelStyle.height = `calc(100% - ${scrollbarSize})`;
+        mainPanelStyle.height = `calc(100% - ${scrollbarSize}px)`;
       }
       if (cfg.scroll.enabledVertical) {
-        mainPanelStyle.width = `calc(100% - ${scrollbarSize})`;
+        mainPanelStyle.width = `calc(100% - ${scrollbarSize}px)`;
       }
       if (scrollMode == 0) {
         this.mainElement.removeAttr("data-scroll");
@@ -18702,6 +19258,7 @@
      * @param {any[]} items
      */
     setItems(items) {
+      this.cancelTreeLoad();
       this.cfg.dataManager.setItems(items);
       this.header?.setCheckboxStyle("none");
       this.scroll.moveVerticalScroll({ rowIdx: 0 });
@@ -18880,6 +19437,62 @@
     expandRow(id) {
       const cfg = this.cfg;
       cfg.dataManager.expandRow(id);
+      const dataManager = cfg.dataManager;
+      if (dataManager instanceof TreeDataManager && dataManager.needsLoad(id)) {
+        void this.loadTreeChildren(id);
+      }
+    }
+    /**
+     * 트리 노드 펼침/접힘. 아직 로드하지 않은 지연 로딩 노드는 하위 노드를 불러온 뒤 펼친다.
+     * @param id 행 ID
+     */
+    toggleTreeRow(id) {
+      const dataManager = this.cfg.dataManager;
+      if (!(dataManager instanceof TreeDataManager)) return;
+      if (dataManager.needsLoad(id)) {
+        void this.loadTreeChildren(id);
+        return;
+      }
+      if (dataManager.getLoadState(id) === "loading") return;
+      dataManager.toggleRow(id);
+      this.refreshBody(true, "treeExpander");
+    }
+    /**
+     * tree.lazyLoad로 하위 노드를 불러와 부모 노드에 추가한다.
+     * @param id 부모 행 ID
+     * @returns 로드·추가에 성공하면 true
+     */
+    async loadTreeChildren(id) {
+      const dataManager = this.cfg.dataManager;
+      const lazyLoad = this.opts.tree?.lazyLoad;
+      if (!(dataManager instanceof TreeDataManager) || !lazyLoad) return false;
+      if (dataManager.getLoadState(id) === "loading") return false;
+      const item = dataManager.getRowItem(id);
+      if (!item) return false;
+      if (!this.treeLoadController) this.treeLoadController = new AbortController();
+      const signal = this.treeLoadController.signal;
+      const generation = this.treeLoadGeneration;
+      dataManager.setLoadState(id, "loading");
+      this.refreshBody(true, "treeLoading");
+      try {
+        const children = await Promise.resolve().then(() => lazyLoad(item, signal));
+        if (this.destroyed || generation !== this.treeLoadGeneration) return false;
+        const appended = dataManager.appendChildren(id, children);
+        this.refreshBody(true, "treeLoaded");
+        return appended;
+      } catch (e) {
+        if (this.destroyed || generation !== this.treeLoadGeneration) return false;
+        console.error("[DaraGrid] tree lazyLoad failed", e);
+        dataManager.setLoadState(id, "error");
+        this.refreshBody(true, "treeLoadError");
+        return false;
+      }
+    }
+    /** 진행 중인 트리 지연 로딩 요청을 취소하고 이후 도착하는 응답을 무시한다. */
+    cancelTreeLoad() {
+      this.treeLoadGeneration++;
+      this.treeLoadController?.abort();
+      this.treeLoadController = null;
     }
     expandAll() {
       const dataManager = this.cfg.dataManager;
@@ -18940,6 +19553,7 @@
     destroy() {
       if (this.destroyed) return;
       this.destroyed = true;
+      this.cancelTreeLoad();
       if (this.resizeFrame !== null) {
         cancelAnimationFrame(this.resizeFrame);
         this.resizeFrame = null;
@@ -19000,6 +19614,7 @@
       <div class="dg-layers"></div>
       <div class="dg-viewport">
         <input type="text" class="dg-text-editor" inputmode="none" />
+        <div class="dg-focus-target" tabindex="-1"></div>
         <div class="dg-layout" style="user-select:none;touch-action:manipulation;">
           <div class="dg-toolbar dg-select" role="presentation">
             <div class="dg-toolbar-scroll"></div>
@@ -19057,7 +19672,7 @@
               </div>
               <div class="dg-scroll-corner"></div>
 
-              <div style="top:-9999px;left:-9999px;position:fixed;z-index:9999;">
+              <div class="dg-paste-container">
                 <textarea class="dg-paste-area"></textarea>
               </div>
             </div>
@@ -19310,6 +19925,19 @@
     static create(gridElement, options, message2) {
       return new _DaraGrid(gridElement, options, message2);
     }
+    /**
+     * 행 객체에서 그리드 내부 ID를 반환한다.
+     * 내부 ID가 없는 객체(getItems/getAllItems의 반환 행 등)는 undefined를 반환한다.
+     * 사용자 데이터의 id 필드로 대체하지 않는다.
+     */
+    static extractRowId(item) {
+      const rowId = item?.[ROW_FIELD.ID];
+      return typeof rowId === "string" || typeof rowId === "number" ? rowId : void 0;
+    }
+    /** 행 객체에서 그리드 내부 ID를 반환한다. */
+    extractRowId(item) {
+      return _DaraGrid.extractRowId(item);
+    }
     static message(message2) {
       Language.setGlobalMessage(message2);
     }
@@ -19402,6 +20030,18 @@
       try {
         tableData = renderer.render();
         tableData.firstPageHeader = createPdfHeaderRows(gridOptions.fields, displayFields, tableData);
+        if (options.mergeCells !== false && gridOptions.rowSpanFields?.length) {
+          tableData.bodyMerges = getRowSpanMerges(
+            rendererContext.viewItems,
+            rendererContext.getRowItem,
+            gridOptions.rowSpanFields,
+            rendererContext.groupingFields
+          ).map(({ field, start, end }) => ({
+            row: start,
+            column: displayFields.findIndex((displayField) => displayField.name === field),
+            rowSpan: end - start + 1
+          })).filter((merge2) => merge2.column >= 0);
+        }
       } finally {
         cellStyleProbe.destroy();
       }
@@ -19550,7 +20190,7 @@
       probeParent.appendChild(parityRow);
       body.parentElement.appendChild(probeBody);
       const headerCells = displayFields.map((field) => {
-        const region = cfg.fieldHeaderGroup.leafLeft.includes(field) ? "left" : cfg.fieldHeaderGroup.leafRight.includes(field) ? "right" : "center";
+        const region = getFieldRegion(cfg, field);
         return gridElement.querySelector(
           `.dg-header .dg-region[data-region="${region}"] [data-header-cell-position="${field.$resizeIdx}"]`
         ) ?? void 0;
@@ -19803,6 +20443,10 @@
      */
     setItems(items) {
       this.gridMain.setItems(items);
+    }
+    /** rowIdField로 기존 행을 찾아 전달된 필드만 갱신한다. */
+    updateItems(items) {
+      return this.gridMain.config().dataManager.updateItems(items);
     }
     clearItems() {
       this.gridMain.clearItems();
@@ -20087,7 +20731,7 @@
       this.gridMain.destroy();
     }
   };
-  _DaraGrid.VERSION = `${"0.0.37"}`;
+  _DaraGrid.VERSION = `${"0.0.47"}`;
   let DaraGrid = _DaraGrid;
   if (typeof window !== "undefined") {
     window.Daracl = window.Daracl || {};

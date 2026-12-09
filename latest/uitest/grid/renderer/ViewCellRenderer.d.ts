@@ -1,3 +1,4 @@
+import { ColumnWidthMeasurement } from '../util/ColumnWidthMeasurement.js';
 import { FieldItem } from '../types/GridField.js';
 import { RefValue } from '../types/RefValue.js';
 import { GridMain } from '../view/GridMain.js';
@@ -11,6 +12,8 @@ export declare abstract class ViewCellRenderer extends CellRenderer {
     protected isClick: boolean;
     protected readonly cfg: Config;
     constructor(field: FieldItem, gridMain: GridMain);
+    /** 실제 그리드의 스타일 문맥에서 이벤트 없는 콘텐츠의 자연 너비를 측정한다. */
+    protected measureDomContent(item: any, rowIndex: number, render: (element: HTMLElement) => void, measurement?: ColumnWidthMeasurement): number;
     getRefValue(value: any, rowItem?: any): RefValue;
     /**
      * 값 얻기
