@@ -595,6 +595,7 @@ pnpm install
 pnpm dev        # vite 개발 서버 실행, /uitest/index.html 자동 오픈
 pnpm typecheck  # 산출물 없이 TypeScript 검사
 pnpm test       # Jest 유닛 테스트
+pnpm pwtest     # Playwright 화면(UI) 테스트 (처음 한 번: pnpm exec playwright install chromium)
 pnpm build      # 배포용 빌드 (ESM/CJS + UMD)
 pnpm docs:gen   # typedoc API 문서 생성
 ```

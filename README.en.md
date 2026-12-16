@@ -250,6 +250,7 @@ await grid.exportPdf({
 pnpm install
 pnpm dev        # start the vite dev server, auto-opens /uitest/index.html
 pnpm test       # run Jest unit tests
+pnpm pwtest     # run Playwright UI tests (first time: pnpm exec playwright install chromium)
 pnpm build      # production build (ESM/CJS + UMD)
 pnpm docs:gen   # generate typedoc API docs
 ```

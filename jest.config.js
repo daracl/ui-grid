@@ -21,7 +21,8 @@ module.exports = {
       { tsconfig: './tsconfig.json', diagnostics: { exclude: ['**/src/export/pdf/PdfFontUrl.ts'] } },
     ],
   },
-  testPathIgnorePatterns: ['/node_modules/'],
+  // e2e 는 Playwright 가 실행한다(pnpm pwtest)
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/e2e/'],
   modulePathIgnorePatterns: ['<rootDir>/.tmp/'],
   transformIgnorePatterns: ['/node_modules/(?!@daracl/core/)'],
   // globals: {

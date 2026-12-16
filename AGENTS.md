@@ -74,6 +74,7 @@ style/
   abstracts/ / base/ / components/   변수·mixin·기본·공통 컴포넌트
   themes/                            light·dark 테마
   views/                             main·toolbar·footer·hidden·style·메뉴
+e2e/                                 Playwright 화면 테스트(fixture.html, helpers.ts, *.spec.ts)
 test/
   format/ / util/ / service/         단위 테스트
   integration/ / pdf/ / __mocks__/  통합·PDF 테스트·폰트 URL mock
@@ -194,7 +195,8 @@ GridOptions → initGridOptions / initConfig → GridMain
 | `pnpm preview` | Vite 빌드 결과 미리보기 |
 | `pnpm docs:gen` | TypeDoc 문서 생성 |
 
-- `pnpm pwtest` script는 있지만 Playwright 설정·전용 spec은 확인되지 않는다. 준비된 E2E 검증 수단으로 간주하지 않는다.
+- `pnpm pwtest`는 Playwright 화면(UI) 테스트다(`playwright.config.ts`, `e2e/`). vite 서버를 포트 5179(`PW_PORT`로 변경)로 자동 기동하고, 브라우저는 `pnpm exec playwright install chromium`으로 받은 Chromium 또는 `PW_CHANNEL=msedge` 같은 설치된 브라우저를 쓴다.
+- `e2e/grid.spec.ts`는 `e2e/fixture.html`에 테스트별 옵션으로 그리드를 만들어 동작을 검사하고, `e2e/uitest-pages.spec.ts`는 `uitest/*.html` 전체가 오류 없이 열리는지 검사한다. Jest는 `e2e/`를 제외한다.
 - `runBuildDev.bat`/`runBuildProd.bat`는 `pnpm run build`를 호출한다(별도 dev/prod 스크립트는 없고 `build`가 두 모드를 모두 생성한다).
 - HTTP 응답 처리 순서는 `responseFilter`(성공) / `errorFilter`(HTTP·NETWORK·TIMEOUT, 복구 가능) → `responseMap` → 검증이다. `errorFilter`가 없으면 HTTP 오류를 `responseFilter(info.ok=false)`가 받는다.
 - `tsconfig-build.json`(선언 생성 전용)은 tsc-alias가 별칭을 변환하도록 `baseUrl`을 유지한다. 일반 `tsconfig.json`은 `moduleResolution: bundler`, `baseUrl` 없음이다.

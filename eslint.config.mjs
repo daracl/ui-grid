@@ -45,7 +45,7 @@ export default daracl(
   },
   // Playwright page.evaluate() 안에서 브라우저 코드를 실행한다
   {
-    files: ['scripts/audit-browser.cjs'],
+    files: ['scripts/audit-browser.cjs', 'e2e/**/*.ts'],
     languageOptions: { globals: globals.browser },
   },
 );

@@ -24,7 +24,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `pnpm dev` : vite 개발 서버 실행(포트 5178). 브라우저에서 `/uitest/index.html`이 자동으로 열리며, 각 기능별 수동/시각 테스트 페이지(`uitest/*.html`)를 직접 열어 확인할 수 있다.
 - `pnpm build` : 배포용 전체 빌드(`scripts/build.mjs`). declaration 생성, ESM/CJS(`vite.config.mjs`)·UMD(`vite.config.umd.mjs`) 번들, `dist/unmin` 정리, `public` 자산 복사를 임시 폴더에서 수행한 뒤 `dist`에 반영한다.
 - `pnpm test` : Jest 유닛 테스트 전체 실행(`test/**/*.test.ts`). 단일 파일만 실행하려면 `pnpm test test/format/formatNumber.test.ts`, 특정 테스트명만 실행하려면 `pnpm test -t "이름"`.
-- `pnpm pwtest` : Playwright 테스트 실행. 저장소에 `playwright.config`나 `*.spec.ts` 파일이 없으므로, 사용 전 설정 여부를 먼저 확인할 것.
+- `pnpm pwtest` : Playwright 화면(UI) 테스트 실행(`playwright.config.ts`, `e2e/*.spec.ts`). vite 서버(포트 5179)를 자동으로 띄운다. 처음 한 번 `pnpm exec playwright install chromium`이 필요하다. 한 파일만 실행하려면 `pnpm pwtest e2e/grid.spec.ts`.
 - `pnpm docs:gen` : typedoc으로 `docs/` API 문서 재생성(`docs/` 하위 파일은 직접 수정하지 않는다).
 
 코드 검사와 포맷은 `@daracl/lint-config` 공용 설정을 쓴다. `eslint.config.mjs`(세미콜론 필수, single quote, trailing comma, 화살표 함수 인자 괄호, 들여쓰기 2칸)와 `stylelint.config.mjs`(SCSS, 클래스명 kebab-case/BEM)를 따르고 Prettier 는 쓰지 않는다. `pnpm lint` / `pnpm lint:fix`. import는 절대 경로 별칭 `@/`(→`src/`), `@t/`(→`src/types/`)를 사용한다.
