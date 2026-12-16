@@ -1,5 +1,13 @@
 import type { Config } from '@t/GridConfig';
 
+import type { DataSearch } from './search/DataSearch';
+import type { BodyStyle, ThemeType } from '@/constantStyles';
+import type { DaraGrid } from '@/DaraGrid';
+import type { AddRowOptions, RowId } from '@/types/Common';
+import type { GridOptions } from '@/types/GridOptions';
+import type { Message } from '@/types/Message';
+import type { PagingInfo } from '@/types/PagingInfo';
+import { debounce } from '@daracl/core/utils';
 import { ALL_ICONS } from '@/constantIcons';
 import {
   FIELD_LAYER_CLASS,
@@ -10,39 +18,31 @@ import {
   LAYER_ATTR_NAME,
   ROW_FIELD,
 } from '@/constants';
-import type { BodyStyle, ThemeType } from '@/constantStyles';
-import type { DaraGrid } from '@/DaraGrid';
 import { initConfig } from '@/defaultGridConfig';
 import { initGridOptions } from '@/defaultGridOption';
 import { DaraElement } from '@/element/DaraElement';
 import { SelectionInfo } from '@/selection/selection';
-import { ListDataManager } from '@/service/ListDataManager';
-import { TreeDataManager } from '@/service/TreeDataManager';
 import { GroupDataManager } from '@/service/GroupDataManager';
-import { prepareDataSourceOptions, RemoteDataController } from '@/service/remote/RemoteDataController';
+import { ListDataManager } from '@/service/ListDataManager';
 import { DataSourceError } from '@/service/remote/DataSourceError';
-import type { AddRowOptions, RowId } from '@/types/Common';
-import type { GridOptions } from '@/types/GridOptions';
-import type { Message } from '@/types/Message';
-import type { PagingInfo } from '@/types/PagingInfo';
+import { prepareDataSourceOptions, RemoteDataController } from '@/service/remote/RemoteDataController';
+import { TreeDataManager } from '@/service/TreeDataManager';
 import { getCheckboxMode, isFieldEditable } from '@/util/gridUtils';
 import { html } from '@/util/htmlTemplate';
 import { Language } from '@/util/Language';
 import { isString, isVisible } from '@/util/utils';
-import { debounce } from '@daracl/core/utils';
 import { Toolbar } from '@/view/toolbar/Toolbar';
 import { StructureBuilder } from './builder/StructureBuilder';
+import { collectCheckedItems } from './CheckedItems';
 import { Footer } from './footer/Footer';
+import { applyBodyStyle, applyGridTheme } from './GridAppearance';
 import { Body } from './main/body/Body';
 import { ContextMenu } from './main/ContextMenu';
 import { Header } from './main/header/Header';
 import { Scroll } from './main/scroll/Scroll';
 import { Summary } from './main/Summary';
 import { ApiDataSearch } from './search/ApiDataSearch';
-import type { DataSearch } from './search/DataSearch';
 import { SimpleDataSearch } from './search/SimpleDataSearch';
-import { applyBodyStyle, applyGridTheme } from './GridAppearance';
-import { collectCheckedItems } from './CheckedItems';
 
 const SCROLL_MODE = ['none', 'horizontal', 'vertical', 'both'];
 
@@ -196,8 +196,8 @@ export class GridMain {
     const opts = this.opts;
 
     this.initGridSize = {
-      height: opts.height == 'auto' ? -1 : opts.height,
-      width: opts.width == 'auto' ? -1 : opts.width,
+      height: opts.height === 'auto' ? -1 : opts.height,
+      width: opts.width === 'auto' ? -1 : opts.width,
     };
 
     this.initElement();
@@ -298,7 +298,7 @@ export class GridMain {
     this.gridElement.getElement().appendChild(gridElement);
 
     this.gridKeyInput = gridElement.querySelector('.dg-text-editor') as HTMLInputElement;
-    this.gridKeyInput.id = 'dg_text_' + this.$instanceId;
+    this.gridKeyInput.id = `dg_text_${this.$instanceId}`;
     this.gridFocusTarget = gridElement.querySelector('.dg-focus-target') as HTMLElement;
 
     if (this.cfg.disableVerticalScroll) {
@@ -316,7 +316,7 @@ export class GridMain {
 
     this.mainElement.addClass(
       opts.selectionMode === 'none' ? 'dg-select' : 'dg-noselect',
-      'dg-body-hover-' + hoverClassName,
+      `dg-body-hover-${hoverClassName}`,
     );
 
     this.setTheme(this.opts.theme);
@@ -328,7 +328,7 @@ export class GridMain {
 
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d') as CanvasRenderingContext2D;
-    context.font = style.fontSize + ' ' + style.fontFamily; // "16px Arial";
+    context.font = `${style.fontSize} ${style.fontFamily}`; // "16px Arial";
     cfg.canvasContext = context;
   }
 
@@ -471,7 +471,7 @@ export class GridMain {
         this.gridKeyInput.style.top = `${Math.max(0, (cellRect.top - rect.top) / scaleY)}px`;
       }
     }
-    if (document.activeElement != target) {
+    if (document.activeElement !== target) {
       target.focus({ preventScroll: true });
     }
 
@@ -504,7 +504,7 @@ export class GridMain {
       if (targetElement?.closest('.dg-hidden-layers') !== null) {
         const outerLayerElement = targetElement.closest('.dg-outer-layer') as HTMLElement;
 
-        if (outerLayerElement?.dataset.gridLayerId == this.$instanceId) {
+        if (outerLayerElement?.dataset.gridLayerId === this.$instanceId) {
           requestAnimationFrame(() => {
             if (!this.destroyed) this.setGridFocusIn();
           });
@@ -529,10 +529,10 @@ export class GridMain {
   }
 
   public hideLayer(hideElement?: HTMLElement | string) {
-    if (hideElement != 'all') {
+    if (hideElement !== 'all') {
       if (ALL_INSTANCE.size > 1) {
         ALL_INSTANCE.forEach((grid, id) => {
-          if (id != this.$instanceId) {
+          if (id !== this.$instanceId) {
             grid.setGridFocusOut();
           }
         });
@@ -543,7 +543,7 @@ export class GridMain {
 
     if (hideElement) {
       let checkLayerClass;
-      if (hideElement == 'vscroll' || hideElement == 'hscroll') {
+      if (hideElement === 'vscroll' || hideElement === 'hscroll') {
         checkLayerClass = FIELD_LAYER_CLASS;
       }
 
@@ -554,7 +554,7 @@ export class GridMain {
           this.layerPositions.delete(layerElement);
           layerElement.style.display = 'none';
           this.openLayers.splice(idx, 1);
-        } else if (hideElement == layerElement) {
+        } else if (hideElement === layerElement) {
           this.layerPositions.delete(layerElement);
           layerElement.style.display = 'none';
           this.openLayers.splice(idx, 1);
@@ -752,7 +752,7 @@ export class GridMain {
    * @param {?number} [height] 높이
    */
   public setSize(width: number, height: number, drawFlag = false) {
-    this.currentSize = { width: width, height: height };
+    this.currentSize = { width, height };
 
     if (drawFlag) {
       this.resizeDraw();
@@ -809,17 +809,17 @@ export class GridMain {
     this.mainElement.setHeight(dimensions.mainHeight);
     this.mainElement.findDaraElement('.dg-body').setHeight(dimensions.mainBodyHeight);
     this.layoutElement.css({
-      width: dimensions.width + 'px',
-      height: dimensions.height + 'px',
+      width: `${dimensions.width}px`,
+      height: `${dimensions.height}px`,
     });
 
     const mainSize: Record<string, string> = {};
     if (this.initGridSize.width > 0) {
-      mainSize.width = dimensions.width + 'px';
+      mainSize.width = `${dimensions.width}px`;
     }
 
     if (this.initGridSize.height > 0) {
-      mainSize.height = dimensions.height + 'px';
+      mainSize.height = `${dimensions.height}px`;
     }
 
     this.gridElement.css(mainSize);
@@ -857,7 +857,7 @@ export class GridMain {
       mainPanelStyle.width = `calc(100% - ${scrollbarSize}px)`;
     }
 
-    if (scrollMode == 0) {
+    if (scrollMode === 0) {
       this.mainElement.removeAttr('data-scroll');
     } else {
       this.mainElement.setAttr({ 'data-scroll': SCROLL_MODE[scrollMode] });
@@ -884,11 +884,11 @@ export class GridMain {
     this.fieldResize();
 
     if (drawFlag) {
-      this.getBody().dataDraw('refreshBody-' + mode);
+      this.getBody().dataDraw(`refreshBody-${mode}`);
       return;
     }
 
-    if (mode == 'resizeDraw') {
+    if (mode === 'resizeDraw') {
       const scroll = this.cfg.scroll;
 
       if (
@@ -897,7 +897,7 @@ export class GridMain {
         || scroll.before.startCol !== scroll.startCol
         || scroll.before.endCol !== scroll.endCol
       ) {
-        this.getBody().dataDraw('refreshBody-' + mode);
+        this.getBody().dataDraw(`refreshBody-${mode}`);
       }
     }
   }
@@ -913,7 +913,7 @@ export class GridMain {
     const rowIdx = this.cfg.dataManager.addItems(items, addOpts, ItemStatusMap.READ);
 
     if (rowIdx > -1) {
-      this.scroll.moveVerticalScroll({ rowIdx: rowIdx, drawFlag: false });
+      this.scroll.moveVerticalScroll({ rowIdx, drawFlag: false });
       this.getBody().dataDraw('refreshBody-addItems');
     }
   }
@@ -945,7 +945,7 @@ export class GridMain {
     const rowIdx = this.cfg.dataManager.createItem(item, addOpts);
 
     if (rowIdx > -1) {
-      this.scroll.moveVerticalScroll({ rowIdx: rowIdx, drawFlag: false });
+      this.scroll.moveVerticalScroll({ rowIdx, drawFlag: false });
       this.getBody().dataDraw('refreshBody-addItems');
     }
   }

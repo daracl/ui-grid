@@ -1,9 +1,9 @@
-import { downloadExport } from '../downloadExport';
 import type { PdfCellBorders, PdfCellGradient, PdfHeaderCell } from '../pdf/PdfConverter';
 import type { ExcelTableData } from './ExcelData';
+import { downloadExport } from '../downloadExport';
+import { createChartDrawing } from './ExcelChartDrawing';
 import { columnName } from './ExcelData';
 import { createZip } from './ZipWriter';
-import { createChartDrawing } from './ExcelChartDrawing';
 
 export interface ExcelExportOptions {
   fileName?: string;
@@ -42,7 +42,7 @@ const xml = (value: string) =>
 function color(value: string | undefined, fallback: string): string {
   if (!value) return fallback;
   const hex = value.match(/^#([\da-f]{3}|[\da-f]{6})$/i);
-  if (hex) return 'FF' + (hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join('') : hex[1]).toUpperCase();
+  if (hex) return `FF${(hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join('') : hex[1]).toUpperCase()}`;
   const rgb = value.match(/^rgba?\(([^)]+)\)$/i);
   if (!rgb) return fallback;
   const parts = rgb[1].split(/[,\s/]+/).filter(Boolean);
@@ -54,14 +54,14 @@ function color(value: string | undefined, fallback: string): string {
   if (channels.length !== 3 || channels.some((channel) => !Number.isFinite(channel)) || !Number.isFinite(alpha))
     return fallback;
   return (
-    'FF'
-    + channels
-      .map((channel) =>
-        Math.round(channel * alpha + 255 * (1 - alpha))
-          .toString(16)
-          .padStart(2, '0'))
-      .join('')
-      .toUpperCase()
+    `FF${
+      channels
+        .map((channel) =>
+          Math.round(channel * alpha + 255 * (1 - alpha))
+            .toString(16)
+            .padStart(2, '0'))
+        .join('')
+        .toUpperCase()}`
   );
 }
 
@@ -135,23 +135,23 @@ export class ExcelConverter {
           : 0;
       const border = register(
         borders,
-        '<border>'
-        + (['left', 'right', 'top', 'bottom'] as const)
-          .map((side) => {
-            const value = sides[side];
-            if (!value || !Number.isFinite(value.width) || value.width <= 0) return `<${side}/>`;
-            const kind =
-              value.style === 'dashed' || value.style === 'dotted' || value.style === 'double'
-                ? value.style
-                : value.width >= 3
-                  ? 'thick'
-                  : value.width >= 2
-                    ? 'medium'
-                    : 'thin';
-            return `<${side} style="${kind}"><color rgb="${color(value.color, 'FFCDCDCD')}"/></${side}>`;
-          })
-          .join('')
-          + '<diagonal/></border>',
+        `<border>${
+          (['left', 'right', 'top', 'bottom'] as const)
+            .map((side) => {
+              const value = sides[side];
+              if (!value || !Number.isFinite(value.width) || value.width <= 0) return `<${side}/>`;
+              const kind =
+                value.style === 'dashed' || value.style === 'dotted' || value.style === 'double'
+                  ? value.style
+                  : value.width >= 3
+                    ? 'thick'
+                    : value.width >= 2
+                      ? 'medium'
+                      : 'thin';
+              return `<${side} style="${kind}"><color rgb="${color(value.color, 'FFCDCDCD')}"/></${side}>`;
+            })
+            .join('')
+        }<diagonal/></border>`,
       );
       const index = xfs.length;
       xfs.push(

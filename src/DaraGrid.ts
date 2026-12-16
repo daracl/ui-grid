@@ -1,47 +1,22 @@
-import { getGroupSummaryFields } from '@/util/groupSummaryUtils';
+import type { FieldItem } from '@t/GridField';
 import type { GridOptions } from '@t/GridOptions';
 
-import { HIDDEN_ELEMENT_SELECTOR, LINE_NUMBER_NAME, ROW_FIELD } from './constants';
-import type { BodyStyle, ThemeType } from './constantStyles';
-
-import type { FieldItem } from '@t/GridField';
 import type { Message } from '@t/Message';
 import type { PagingInfo } from '@t/PagingInfo';
-import { ALL_ICONS } from './constantIcons';
-import type { AddRowOptions, RowId, RowSelectOptions, SearchMode, ViewItem } from './types/Common';
-import { createHTMLElement } from './util/domUtils';
-import { getFieldRegion } from './util/gridUtils';
-import { getRowSpanMerges } from './util/rowSpanUtils';
-import { Language } from './util/Language';
-import { resolveClassName } from './util/styleUtils';
-import { isUndefined } from './util/utils';
-import { GridMain } from './view/GridMain';
-import { setDefaultOptions } from './defaultGridOption';
+
+import type { BodyStyle, ThemeType } from './constantStyles';
+import type { CsvExportOptions } from './export/csv/CsvConverter';
+import type { ExcelExportOptions } from './export/excel/ExcelConverter';
+import type { JsonExportOptions } from './export/json/JsonConverter';
 import type {
   PdfCellBorders,
   PdfCellChart,
   PdfExportOptions,
   PdfTableData,
 } from './export/pdf/PdfConverter';
-import { normalizePdfCellValue } from './export/pdf/PdfValue';
-import { loadPdfModule } from '@/export/pdf/loadPdfModule';
-import { GroupPdfRenderer } from './export/pdf/GroupPdfRenderer';
 import type { PdfRendererContext } from './export/pdf/PdfRenderer';
-import { SimplePdfRenderer } from './export/pdf/SimplePdfRenderer';
-import { createPdfHeaderRows } from './export/pdf/PdfHeader';
-import { BarRenderer } from './renderer/view/BarRenderer';
-import { SparklineRenderer } from './renderer/view/SparklineRenderer';
-import { SparklineRendererBar } from './renderer/view/SparklineRendererBar';
-import type { RefChartValue } from './types/RefValue';
-import type { ExcelExportOptions } from './export/excel/ExcelConverter';
-import { loadExcelModule } from '@/export/excel/loadExcelModule';
-import { TreeDataManager } from './service/TreeDataManager';
 import type { RemoteDataController } from './service/remote/RemoteDataController';
-import type { CsvExportOptions } from './export/csv/CsvConverter';
-import { loadCsvModule } from '@/export/csv/loadCsvModule';
-import { RendererFactory } from './view/builder/RendererFactory';
-import type { JsonExportOptions } from './export/json/JsonConverter';
-import { loadJsonModule } from '@/export/json/loadJsonModule';
+import type { AddRowOptions, RowId, RowSelectOptions, SearchMode, ViewItem } from './types/Common';
 import type {
   LoadOptions,
   LoadResult,
@@ -50,6 +25,31 @@ import type {
   RemoveSummary,
   SaveSummary,
 } from './types/DataSource';
+import type { RefChartValue } from './types/RefValue';
+import { loadCsvModule } from '@/export/csv/loadCsvModule';
+import { loadExcelModule } from '@/export/excel/loadExcelModule';
+import { loadJsonModule } from '@/export/json/loadJsonModule';
+import { loadPdfModule } from '@/export/pdf/loadPdfModule';
+import { getGroupSummaryFields } from '@/util/groupSummaryUtils';
+import { ALL_ICONS } from './constantIcons';
+import { HIDDEN_ELEMENT_SELECTOR, LINE_NUMBER_NAME, ROW_FIELD } from './constants';
+import { setDefaultOptions } from './defaultGridOption';
+import { GroupPdfRenderer } from './export/pdf/GroupPdfRenderer';
+import { createPdfHeaderRows } from './export/pdf/PdfHeader';
+import { normalizePdfCellValue } from './export/pdf/PdfValue';
+import { SimplePdfRenderer } from './export/pdf/SimplePdfRenderer';
+import { BarRenderer } from './renderer/view/BarRenderer';
+import { SparklineRenderer } from './renderer/view/SparklineRenderer';
+import { SparklineRendererBar } from './renderer/view/SparklineRendererBar';
+import { TreeDataManager } from './service/TreeDataManager';
+import { createHTMLElement } from './util/domUtils';
+import { getFieldRegion } from './util/gridUtils';
+import { Language } from './util/Language';
+import { getRowSpanMerges } from './util/rowSpanUtils';
+import { resolveClassName } from './util/styleUtils';
+import { isUndefined } from './util/utils';
+import { RendererFactory } from './view/builder/RendererFactory';
+import { GridMain } from './view/GridMain';
 
 declare const APP_VERSION: string;
 

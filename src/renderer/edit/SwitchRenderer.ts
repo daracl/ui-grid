@@ -1,12 +1,12 @@
-import { TEXT_ALIGN_STYLE } from '@/constantStyles';
-import { EditCellRenderer } from '@/renderer/EditCellRenderer';
-import type { GridOptions } from '@/types/GridOptions';
-import type { ValidResult } from '@/types/ValidResult';
-import { hasClass } from '@/util/domUtils';
-import { getCellInfo } from '@/util/gridUtils';
-import type { GridMain } from '@/view/GridMain';
 import type { CellInfo, Config } from '@t/GridConfig';
 import type { FieldItem } from '@t/GridField';
+import type { GridOptions } from '@/types/GridOptions';
+import type { ValidResult } from '@/types/ValidResult';
+import type { GridMain } from '@/view/GridMain';
+import { TEXT_ALIGN_STYLE } from '@/constantStyles';
+import { EditCellRenderer } from '@/renderer/EditCellRenderer';
+import { hasClass } from '@/util/domUtils';
+import { getCellInfo } from '@/util/gridUtils';
 
 /**
  * Switch renderer
@@ -61,7 +61,7 @@ export class SwitchRenderer extends EditCellRenderer {
 
     if (this.showLabel) {
       const labelElement = sliderElement.querySelector('.dg-slider-label');
-      if (labelElement) labelElement.textContent = (checked ? this.trueValue : this.falseValue) + '';
+      if (labelElement) labelElement.textContent = `${checked ? this.trueValue : this.falseValue}`;
     }
 
     sliderElement.classList.toggle('dg-checked', checked);

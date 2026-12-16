@@ -4,7 +4,6 @@
   -moz-opacity: $opacityNum;
   -khtml-opacity: $opacityNum;
   -ms-filter: 'progid:DXImageTransform.Microsoft.Alpha(Opacity=#{$perVal})';
-  // stylelint 자동 수정이 SCSS 변수 이름까지 소문자로 바꾸지 않게 한다
-  // stylelint-disable-next-line value-keyword-case
+  // stylelint-disable-next-line value-keyword-case -- 자동 수정이 SCSS 변수 이름까지 소문자로 바꾸지 않게 한다
   filter: alpha(opacity=$perVal);
 }

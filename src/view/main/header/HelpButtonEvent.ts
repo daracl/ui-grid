@@ -1,12 +1,12 @@
 import type { Config } from '@t/GridConfig';
 
+import type { Header } from './Header';
 import type { EventHandler } from '@/event/EventHandler';
 import type { HeaderOptions } from '@/types/GridOptions';
+import type { GridMain } from '@/view/GridMain';
 import { getLayerElement, innerLayerPosition } from '@/util/domUtils';
 import { isClickEvent, stopPreventCancel } from '@/util/eventUtils';
 import { intValue, isFunction, setSafeHtml } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
-import type { Header } from './Header';
 
 /**
  * help button event class
@@ -149,6 +149,6 @@ export class HelpButtonEvent implements EventHandler {
       field = cfg.currentFields[cell];
     }
 
-    return { c: cell, field: field };
+    return { c: cell, field };
   }
 }

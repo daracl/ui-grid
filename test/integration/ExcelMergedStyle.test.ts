@@ -1,5 +1,5 @@
-import { TextDecoder, TextEncoder } from 'util';
 import type { GridOptions } from '@/types/GridOptions';
+import { TextDecoder, TextEncoder } from 'util';
 
 /** Excel로 내보낼 때 병합(rowSpan)되는 셀의 스타일이 화면과 같은 기준(병합 영역 맨 위 셀)으로 만들어지는지 확인한다. */
 describe('Excel 내보내기: 병합 셀 스타일', () => {

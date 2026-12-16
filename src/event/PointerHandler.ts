@@ -1,6 +1,6 @@
-import type { Config } from '@/types/GridConfig';
 import type { PointerContext } from './PointerContext';
 import type { PointerSession } from './PointerSession';
+import type { Config } from '@/types/GridConfig';
 import type { GridOptions } from '@/types/GridOptions';
 
 export interface PointerHandler {

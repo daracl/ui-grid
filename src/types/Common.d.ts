@@ -1,4 +1,5 @@
 import type { SearchDirection } from '../constants';
+
 export interface OptionCallback {
   (...params: any[]): any;
 }

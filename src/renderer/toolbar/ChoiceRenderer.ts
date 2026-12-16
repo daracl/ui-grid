@@ -1,12 +1,12 @@
-import { SELECTED_STYLE_CLASS } from '@/constantStyles';
 import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
 import type { ValidResult } from '@/types/ValidResult';
+import type { GridMain } from '@/view/GridMain';
+import { SELECTED_STYLE_CLASS } from '@/constantStyles';
+import { createHTMLElement } from '@/util/domUtils';
 import { getListItemValue, valuesLabelKey, valuesValueKey } from '@/util/gridUtils';
 import { normalizeChoiceOptions, uniqueListItem } from '@/util/rendererUtils';
 import { intValue, isArray, isFunction, replaceXss, stringSplit } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
 import { ToolBarRenderer } from '../ToolBarRenderer';
-import { createHTMLElement } from '@/util/domUtils';
 
 /**
  * Selection renderer
@@ -100,7 +100,7 @@ export class ChoiceRenderer extends ToolBarRenderer {
         }
       } else {
         choiceElements.forEach((element) => {
-          if (element != choiceElement) {
+          if (element !== choiceElement) {
             element.classList.remove(SELECTED_STYLE_CLASS);
           }
         });
@@ -122,10 +122,11 @@ export class ChoiceRenderer extends ToolBarRenderer {
 
   public getValue() {
     const values = Array.from(
-      this.choiceContainer.querySelectorAll<HTMLElement>('.dg-choice-item.' + SELECTED_STYLE_CLASS),
+      this.choiceContainer.querySelectorAll<HTMLElement>(`.dg-choice-item.${SELECTED_STYLE_CLASS}`),
     ).map((ele) => {
       const index = ele.dataset.index;
       if (index) return this.listItems[intValue(index)][this.valueKey];
+      return undefined;
     });
 
     if (values.length < 1) {

@@ -1,12 +1,12 @@
 import type { FieldItem } from '@t/GridField';
 
+import type { BodyContext } from './BodyContext';
+import type { HorizontalRegion } from '@/constants';
+import type { BodyFieldTemplateInfo } from '@/types/Body';
+
 import { html } from '@/util/htmlTemplate';
 import { getRendererVariantClass, getWhiteSpaceInfo } from '@/util/styleUtils';
 import { camelToKebab } from '@/util/utils';
-
-import type { HorizontalRegion } from '@/constants';
-import type { BodyContext } from './BodyContext';
-import type { BodyFieldTemplateInfo } from '@/types/Body';
 
 /**
  * Body의 table / row DOM template 생성

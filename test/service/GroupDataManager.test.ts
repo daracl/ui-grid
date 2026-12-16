@@ -1,7 +1,7 @@
-import { GroupDataManager } from '@/service/GroupDataManager';
 import type { FieldItem } from '@/types/GridField';
 import type { GridOptions } from '@/types/GridOptions';
 import type { GridMain } from '@/view/GridMain';
+import { GroupDataManager } from '@/service/GroupDataManager';
 
 describe('GroupDataManager', () => {
   it.each([false, true])('controls group and grand summary rows independently (group: %s)', (group) => {

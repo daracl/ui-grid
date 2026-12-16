@@ -1,9 +1,9 @@
 import type { EventManager } from '@/event/EventManager';
-import { isString, stringSplit } from './utils';
-import { ALL_SELECT_VALUE } from '@/constants';
 import type { OptionCallback } from '@/types/Common';
-import { addClass, removeClass } from './styleUtils';
+import { ALL_SELECT_VALUE } from '@/constants';
 import { SELECTED_STYLE_CLASS } from '@/constantStyles';
+import { addClass, removeClass } from './styleUtils';
+import { isString, stringSplit } from './utils';
 
 /**
  * 선택형 컴포넌트(Select, Checkbox, Radio 등)에서 사용할 옵션을 정규화한다.

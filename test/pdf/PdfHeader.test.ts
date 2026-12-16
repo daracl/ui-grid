@@ -1,5 +1,5 @@
-import { createPdfHeaderRows } from '@/export/pdf/PdfHeader';
 import type { FieldItem } from '@/types/GridField';
+import { createPdfHeaderRows } from '@/export/pdf/PdfHeader';
 
 it('preserves merged header spans, visible order and line numbers for uneven trees', () => {
   const roots = [

@@ -1,10 +1,10 @@
+import type { Config } from '@t/GridConfig';
 import type { OptionCallback } from '@/types/Common';
 import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
+import type { GridMain } from '@/view/GridMain';
 import { createHTMLElement } from '@/util/domUtils';
 import { getRendererVariantClass, resolveClassName } from '@/util/styleUtils';
 import { isFunction } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
-import type { Config } from '@t/GridConfig';
 
 /**
  *
@@ -54,7 +54,7 @@ export abstract class ToolBarRenderer {
 
     let className = addClass;
     if (rendererVariant) {
-      className = addClass + ' ' + rendererVariant;
+      className = `${addClass} ${rendererVariant}`;
     }
 
     const classNames = resolveClassName(this.field.rendererClassName);
@@ -63,7 +63,7 @@ export abstract class ToolBarRenderer {
       return className;
     }
 
-    return className + ' ' + classNames.join(' ');
+    return `${className} ${classNames.join(' ')}`;
   }
 
   /**
@@ -81,13 +81,13 @@ export abstract class ToolBarRenderer {
 
   protected textRender(element: HTMLElement, type: string): HTMLInputElement {
     const attr = {
-      type: type,
+      type,
       autocomplete: 'off',
       placeholder: this.field.placeholder ?? '',
     };
     const editElement = createHTMLElement(
       'input',
-      this.getRendererClassName('dg-edit-' + type),
+      this.getRendererClassName(`dg-edit-${type}`),
       attr,
     ) as HTMLInputElement;
 
@@ -124,6 +124,7 @@ export abstract class ToolBarRenderer {
   }
 
   public changeValue(newValue: any) {
+    // eslint-disable-next-line eqeqeq -- 1 과 '1' 처럼 타입만 다른 값은 변경으로 보지 않는다
     if (this.beforeValue == newValue) return;
 
     this.beforeValue = newValue;
@@ -188,7 +189,7 @@ export abstract class ToolBarRenderer {
       this.fieldElement = this.gridMain
         .getToolbar()
         .getToolbarElement()
-        .querySelector('[data-uid="' + this.field.$uid + '"]') as HTMLElement;
+        .querySelector(`[data-uid="${this.field.$uid}"]`) as HTMLElement;
     }
     return this.fieldElement;
   }

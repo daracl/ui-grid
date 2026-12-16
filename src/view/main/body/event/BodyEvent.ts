@@ -1,5 +1,10 @@
-import { getCellInfo, isInputField, isMouseMoved } from '@/util/gridUtils';
+import type { Body } from '../Body';
 
+import type { DaraElement } from '@/element/DaraElement';
+import type { BasePointerHandler } from '@/event/PointerHandler';
+import type { PointerSession } from '@/event/PointerSession';
+import type { SelectionInfo } from '@/selection/selection';
+import type { GridMain } from '@/view/GridMain';
 import {
   LINE_NUMBER_NAME,
   MOUSE_MOVE_THRESHOLD,
@@ -9,20 +14,15 @@ import {
   ScrollDirectionYMap,
   SelectionModeMap,
 } from '@/constants';
-import type { DaraElement } from '@/element/DaraElement';
 import { ClickManager } from '@/event/ClickManager';
-import type { BasePointerHandler } from '@/event/PointerHandler';
-import type { PointerSession } from '@/event/PointerSession';
-import type { SelectionInfo } from '@/selection/selection';
 import { eventPosition, initPointerSession, isPrimaryPointer, stopPreventCancel } from '@/util/eventUtils';
-import type { GridMain } from '@/view/GridMain';
-import type { Body } from '../Body';
+import { getCellInfo, isInputField, isMouseMoved } from '@/util/gridUtils';
+import { addClass } from '@/util/styleUtils';
+import { removeClass } from '../../../../util/styleUtils';
 import { CellClickHandler } from './CellClickHandler';
 import { KeydownEvent } from './KeydownEvent';
 import { PasteEvent } from './PasteEventHandler';
 import { RowMoveHandler } from './RowMoveHandler';
-import { addClass } from '@/util/styleUtils';
-import { removeClass } from '../../../../util/styleUtils';
 
 /**
  * Body event class
@@ -114,7 +114,7 @@ export class BodyEvent {
         if (scroll.enabledHorizontal && Math.abs(dx) > Math.abs(dy)) {
           const upFlag = dx > 0;
           cancelAnimationFrame(animationId);
-          if ((upFlag && scroll.left != 0) || (!upFlag && scroll.left != scroll.hTrackWidth - scroll.hThumbWidth)) {
+          if ((upFlag && scroll.left !== 0) || (!upFlag && scroll.left !== scroll.hTrackWidth - scroll.hThumbWidth)) {
             stopPreventCancel(evt);
           } else {
             animationId = 0;
@@ -319,7 +319,7 @@ export class BodyEvent {
         }
 
         if (editable === true) {
-          if (clickManager.getClickCount() == 0) {
+          if (clickManager.getClickCount() === 0) {
             cfg.edit.enabled = false;
           }
         }

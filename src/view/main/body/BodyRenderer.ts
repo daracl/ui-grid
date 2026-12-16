@@ -1,12 +1,12 @@
 import type { CellInfo } from '@t/GridConfig';
 
-import { BodyCellStyleMap, ItemStatusMap, ROW_FIELD } from '@/constants';
-
 import type { BodyCell } from './BodyCell';
+
 import type { BodyContext } from './BodyContext';
 import type { BodyTemplate } from './BodyTemplate';
 import type { BodyFieldGroup, BodyMatchInfo } from '@/types/Body';
 import type { ViewItem } from '@/types/Common';
+import { BodyCellStyleMap, ItemStatusMap, ROW_FIELD } from '@/constants';
 
 /**
  * Body의 virtualized row / cell 렌더링을 담당

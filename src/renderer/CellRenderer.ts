@@ -1,10 +1,10 @@
-import type { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
-import { TEXT_ALIGN_STYLE } from '@/constantStyles';
+import type { FieldItem } from '@t/GridField';
 import type { CellInfo, Config } from '@/types/GridConfig';
 import type { GridOptions } from '@/types/GridOptions';
-import { isEmpty } from '@/util/utils';
+import type { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import type { GridMain } from '@/view/GridMain';
-import type { FieldItem } from '@t/GridField';
+import { TEXT_ALIGN_STYLE } from '@/constantStyles';
+import { isEmpty } from '@/util/utils';
 
 export abstract class CellRenderer {
   protected field;
@@ -90,7 +90,7 @@ export abstract class CellRenderer {
       const element = this.gridMain
         .element()
         .getElement()
-        .querySelector('.dg-body .dg-cell[data-cell-position$=",' + col + '"] > .dg-cell-renderer');
+        .querySelector(`.dg-body .dg-cell[data-cell-position$=",${col}"] > .dg-cell-renderer`);
       if (element) {
         const style = getComputedStyle(element);
         const font = [

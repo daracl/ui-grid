@@ -1,8 +1,7 @@
+import type { FieldItem } from '@/types/GridField';
 import type { GridOptions } from '@/types/GridOptions';
 import type { SummaryItem } from '@/types/Summary';
 import { formatValue } from './formatUtils';
-import type { FieldItem } from '@/types/GridField';
-import { calcSummary } from './mathUtils';
 
 /** field를 우선하고 기존 name 설정도 지원한다. */
 export function getSummaryField(summary: SummaryItem): string {
@@ -34,13 +33,26 @@ export function calculateGroupSummary(items: Record<string, any>[], summary: Sum
   const mode = summary.expression;
   if (!mode || !['sum', 'avg', 'min', 'max'].includes(mode))
     throw new Error(`Unsupported group summary expression: ${mode}`);
-  // 숫자 문자열은 허용하고 빈 값은 집계에서 제외한다.
-  const values = items.flatMap((item) => {
-    const value = item[getSummaryField(summary)];
-    if (value === null || value === undefined || value === '') return [];
+  // 숫자 문자열은 허용하고 빈 값은 집계에서 제외한다. 행마다 임시 객체를 만들지 않고 바로 누적한다.
+  const field = getSummaryField(summary);
+  let count = 0;
+  let result = mode === 'min' ? Infinity : mode === 'max' ? -Infinity : 0;
+  for (let i = 0; i < items.length; i++) {
+    const value = items[i][field];
+    if (value === null || value === undefined || value === '') continue;
     const number = Number(value);
-    return Number.isFinite(number) ? [{ [getSummaryField(summary)]: number }] : [];
-  });
-  const result = values.length ? calcSummary(values, mode, getSummaryField(summary)) : 0;
-  return typeof result === 'number' ? result : 0;
+    if (!Number.isFinite(number)) continue;
+
+    if (mode === 'min') {
+      if (number < result) result = number;
+    } else if (mode === 'max') {
+      if (number > result) result = number;
+    } else {
+      result += number;
+    }
+    count++;
+  }
+  if (count === 0) return 0;
+
+  return mode === 'avg' ? result / count : result;
 }

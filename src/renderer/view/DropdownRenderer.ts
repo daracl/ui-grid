@@ -1,13 +1,13 @@
+import type { CellInfo, Config } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
+import type { GridOptions } from '@/types/GridOptions';
+import type { RefOptionValue } from '@/types/RefValue';
+import type { GridMain } from '@/view/GridMain';
 import { TEXT_ALIGN_STYLE } from '@/constantStyles';
+import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
 import { getCellInfo, valuesLabelKey, valuesValueKey } from '@/util/gridUtils';
 import { getLabelsByValue, normalizeChoiceOptions } from '@/util/rendererUtils';
 import { isArray, isFunction } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
-import type { CellInfo, Config } from '@t/GridConfig';
-import type { FieldItem } from '@t/GridField';
-import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
-import type { GridOptions } from '@/types/GridOptions';
-import type { RefOptionValue } from '@/types/RefValue';
 import { isString } from '../../util/utils';
 
 /**
@@ -67,7 +67,7 @@ export class DropdownRenderer extends ViewCellRenderer {
 
       const text = document.createElement('div');
 
-      text.className = 'dg-cell-content-label ' + this.field.$alignStyle;
+      text.className = `dg-cell-content-label ${this.field.$alignStyle}`;
       const icon = document.createElement('div');
       icon.className = 'dg-cell-content-icon';
 

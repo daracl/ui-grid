@@ -1,5 +1,5 @@
-import { PointerStateMap } from '@/constants';
 import type { GridOptions } from '@/types/GridOptions';
+import { PointerStateMap } from '@/constants';
 
 /** 셀 드래그 선택 시 빈 영역/바깥 영역 이동 테스트 */
 describe('셀 드래그 선택', () => {

@@ -1,9 +1,10 @@
+import { loadExcelModule } from '@/export/excel/loadExcelModule';
+
 const mockExcelLoaded = jest.fn();
 jest.mock('@/export/excel/ExcelExport', () => {
   mockExcelLoaded();
   return { ExcelConverter: class {}, createExcelData: jest.fn() };
 });
-import { loadExcelModule } from '@/export/excel/loadExcelModule';
 
 it('loads Excel code only when requested and reuses it', async () => {
   Object.defineProperty(globalThis, 'APP_VERSION', { configurable: true, value: 'test' });

@@ -1,5 +1,18 @@
 import type { ScrollInfo } from '@t/GridConfig';
 
+import type { Body } from '../Body';
+
+import type { ScrollDirectionX, ScrollDirectionY } from '@/constants';
+import type { EventHandler } from '@/event/EventHandler';
+
+import type { SelectionInfo } from '@/selection/selection';
+import type { RowSpanRange } from '@/util/rowSpanUtils';
+import type { GridMain } from '@/view/GridMain';
+
+import { ScrollDirectionXMap, ScrollDirectionYMap } from '@/constants';
+
+import { DaraElement } from '@/element/DaraElement';
+import { eventCodeValue, isCtrlKey, isEsc, isSpacebar, stopPreventCancel } from '@/util/eventUtils';
 import {
   getCellInfo,
   getScrollDirectionCode,
@@ -8,21 +21,8 @@ import {
   isFixedRightPostion,
   isMultipleSelectionMode,
 } from '@/util/gridUtils';
-
-import type { ScrollDirectionX, ScrollDirectionY } from '@/constants';
-import { ScrollDirectionXMap, ScrollDirectionYMap } from '@/constants';
-
-import { DaraElement } from '@/element/DaraElement';
-import type { EventHandler } from '@/event/EventHandler';
-import type { SelectionInfo } from '@/selection/selection';
-
-import { eventCodeValue, isCtrlKey, isEsc, isSpacebar, stopPreventCancel } from '@/util/eventUtils';
-
-import type { RowSpanRange } from '@/util/rowSpanUtils';
 import { getCellRowSpanRange } from '@/util/rowSpanUtils';
 import { isFunction } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
-import type { Body } from '../Body';
 
 interface PendingVerticalScroll {
   rowIdx: number;
@@ -330,12 +330,10 @@ export class KeydownEvent implements EventHandler {
         if (!isFixedRightPostion(cfg, moveColIdx) && moveColIdx > scrollInfo.insideEndCol) {
           this.scheduleHorizontalScroll(moveColIdx, ScrollDirectionXMap.RIGHT);
         }
-
-        return;
+        break;
       }
 
       default:
-        return;
     }
   }
 

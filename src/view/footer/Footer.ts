@@ -1,13 +1,13 @@
 import type { Config, Selection } from '@t/GridConfig';
 import type { FooterOptions } from '@t/GridOptions';
 
-import { AlignStyleMap } from '@/constants';
-import type { DaraElement } from '@/element/DaraElement';
-import type { SelectionInfo } from '@/selection/selection';
-import { html } from '@/util/htmlTemplate';
-import { getPagingInfo } from '@/util/pagingUtil';
 import type { PagingInfo } from '@t/PagingInfo';
 import type { GridMain } from '../GridMain';
+import type { DaraElement } from '@/element/DaraElement';
+import type { SelectionInfo } from '@/selection/selection';
+import { AlignStyleMap } from '@/constants';
+import { html } from '@/util/htmlTemplate';
+import { getPagingInfo } from '@/util/pagingUtil';
 import { arrayCopy, intValue, isFunction, isString, isUndefined, replaceMesasgeFormat } from '@/util/utils';
 
 /**
@@ -232,11 +232,11 @@ export class Footer {
     }
 
     let currentPage = pagingInfo.page;
-    if (currentPage == 0) currentPage = 1;
+    if (currentPage === 0) currentPage = 1;
     const preP_is = pagingInfo.prePage_is;
     const currS = pagingInfo.currStartPage;
     let currE = pagingInfo.currEndPage;
-    if (currE == 0) currE = 1;
+    if (currE === 0) currE = 1;
     const nextO = 1 * currentPage + 1;
     const preO = currentPage - 1;
     const strHTML = [];
@@ -247,7 +247,7 @@ export class Footer {
       strHTML.push(' <li class="disabled page-icon"><a href="javascript:">&laquo;</a></li>');
     } else {
       strHTML.push(
-        ' <li><a href="javascript:" class="dg-page-num page-icon" data-page-no="' + preO + '">&laquo;</a></li>',
+        ` <li><a href="javascript:" class="dg-page-num page-icon" data-page-no="${preO}">&laquo;</a></li>`,
       );
     }
 
@@ -257,10 +257,10 @@ export class Footer {
 
     let no = 0;
     for (no = currS * 1; no <= currE * 1; no++) {
-      if (no == currentPage) {
-        strHTML.push(' <li class="active"><a href="javascript:">' + no + '</a></li>');
+      if (no === currentPage) {
+        strHTML.push(` <li class="active"><a href="javascript:">${no}</a></li>`);
       } else {
-        strHTML.push(' <li class="dg-page-num" data-page-no="' + no + '"><a href="javascript:" >' + no + '</a></li>');
+        strHTML.push(` <li class="dg-page-num" data-page-no="${no}"><a href="javascript:" >${no}</a></li>`);
       }
     }
 
@@ -272,7 +272,7 @@ export class Footer {
       );
     }
 
-    if (currentPage == currE) {
+    if (currentPage === currE) {
       strHTML.push(' <li class="disabled"><a href="javascript:">&raquo;</a></li>');
     } else {
       strHTML.push(` <li><a href="javascript:" class="dg-page-num page-icon" data-page-no="${nextO}">&raquo;</a></li>`);

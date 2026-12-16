@@ -1,11 +1,11 @@
+import type { HeaderEvent } from './HeaderEvent';
 import type { DaraElement } from '@/element/DaraElement';
 import type { PointerContext } from '@/event/PointerContext';
-import { BasePointerHandler } from '@/event/PointerHandler';
 import type { PointerSession } from '@/event/PointerSession';
 import type { HeaderResize } from '@/types/GridOptions';
+import { BasePointerHandler } from '@/event/PointerHandler';
 import { getMaxColumnSize, isFixedLeftPostion, isFixedRightPostion } from '@/util/gridUtils';
 import { isFunction } from '@/util/utils';
-import type { HeaderEvent } from './HeaderEvent';
 
 /**
  * ResizeHandler class
@@ -79,7 +79,7 @@ export class ResizeHandler extends BasePointerHandler {
 
     this.resizeMoveX = resizeMoveX;
 
-    this.resizerHelperElement.css({ left: moveLeftPosition + 'px' });
+    this.resizerHelperElement.css({ left: `${moveLeftPosition}px` });
   }
 
   onPointerUp(_session: PointerSession) {

@@ -1,12 +1,12 @@
 import type { SearchDirection } from '@/constants';
-import { ALL_SELECT_VALUE, SearchDirectionMap } from '@/constants';
 import type { SearchMode } from '@/types/Common';
+import type { GridMain } from '@/view/GridMain';
+import { ALL_SELECT_VALUE, SearchDirectionMap } from '@/constants';
 import { getLayerElement, hasClass, innerLayerPosition } from '@/util/domUtils';
 import { isEnter, isEsc, stopPreventCancel } from '@/util/eventUtils';
 import { html } from '@/util/htmlTemplate';
 import { toggleClass } from '@/util/styleUtils';
 import { merge, replaceXss } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
 import { DataSearch } from './DataSearch';
 
 /**
@@ -50,7 +50,7 @@ export class SimpleDataSearch extends DataSearch {
   createTemplate() {
     const searchOpts = this.searchOpts;
 
-    if (searchOpts.mode != 'full') {
+    if (searchOpts.mode !== 'full') {
       this.simpleTemplate();
     }
   }
@@ -164,11 +164,11 @@ export class SimpleDataSearch extends DataSearch {
 
       const activeFlag = !hasClass(evtElement, 'on');
 
-      if (dataSearchType == 'mc') {
+      if (dataSearchType === 'mc') {
         searchParameter.matchCase = activeFlag;
-      } else if (dataSearchType == 'mww') {
+      } else if (dataSearchType === 'mww') {
         searchParameter.matchWholeWord = activeFlag;
-      } else if (dataSearchType == 'regex') {
+      } else if (dataSearchType === 'regex') {
         searchParameter.useRegex = activeFlag;
       }
 
@@ -181,12 +181,12 @@ export class SimpleDataSearch extends DataSearch {
 
     const options = merge({}, this.defaultSearchOpts, opts);
 
-    if (options.searchFields == ALL_SELECT_VALUE) {
+    if (options.searchFields === ALL_SELECT_VALUE) {
       options.searchFields = this.allFieldNames;
     }
 
     this.searchTextElement.value = searchText;
-    if (searchText == '') {
+    if (searchText === '') {
       cfg.searchEnabled = false;
       this.setMatchCountText(true);
       this.gridMain.getBody().clearSearchHighlight();
@@ -219,7 +219,7 @@ export class SimpleDataSearch extends DataSearch {
       matchWholeWord: searchParameter.matchWholeWord,
       useRegex: searchParameter.useRegex,
       searchFields: searchField,
-      direction: direction,
+      direction,
     } as SearchMode);
   }
 
@@ -231,7 +231,7 @@ export class SimpleDataSearch extends DataSearch {
     const searchMatchInfo = this.cfg.searchMatchInfo;
 
     if (searchMatchInfo.matchCount > 0) {
-      this.matchCountElement.textContent = searchMatchInfo.currentMatchIndex + '/' + searchMatchInfo.matchCount;
+      this.matchCountElement.textContent = `${searchMatchInfo.currentMatchIndex}/${searchMatchInfo.matchCount}`;
     } else {
       this.matchCountElement.textContent = '0/0';
     }

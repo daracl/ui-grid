@@ -1,9 +1,9 @@
-import type { CellPositionInfo } from '@/types/GridConfig';
-import { isString } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
 import type { FieldItem } from '@t/GridField';
-import { SummaryRenderer } from '../SummaryRenderer';
+import type { CellPositionInfo } from '@/types/GridConfig';
 import type { SummaryItem } from '@/types/Summary';
+import type { GridMain } from '@/view/GridMain';
+import { isString } from '@/util/utils';
+import { SummaryRenderer } from '../SummaryRenderer';
 
 /**
  * text renderer

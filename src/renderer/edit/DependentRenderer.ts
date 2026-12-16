@@ -1,10 +1,10 @@
-﻿import { EditCellRenderer } from '../EditCellRenderer';
-import { RendererFactory } from '@/view/builder/RendererFactory';
-import type { GridMain } from '@/view/GridMain';
-import type { CellInfo } from '@t/GridConfig';
+﻿import type { CellInfo } from '@t/GridConfig';
 import type { FieldItem } from '@t/GridField';
 import type { EditRendererInfo } from '@t/RendererInfo';
+import type { GridMain } from '@/view/GridMain';
 import { EDIT_RENDERER } from '@/constantRenders';
+import { RendererFactory } from '@/view/builder/RendererFactory';
+import { EditCellRenderer } from '../EditCellRenderer';
 
 /** 같은 행의 값으로 편집기를 선택한다. */
 export class DependentRenderer extends EditCellRenderer {
@@ -20,11 +20,11 @@ export class DependentRenderer extends EditCellRenderer {
     const configs = [...(field.editRenderer.cases ?? []).map((entry) => entry.renderer), this.fallback];
     for (const config of configs) {
       if (!config || config.type === 'dependent' || !Object.prototype.hasOwnProperty.call(EDIT_RENDERER, config.type)) {
-        throw new Error('Invalid dependent renderer type: ' + config?.type);
+        throw new Error(`Invalid dependent renderer type: ${config?.type}`);
       }
       // 상시 표시형 및 미완성 custom 편집기는 셀 DOM과 이벤트 계약이 다르다.
       if (['checkbox', 'switch', 'range', 'custom'].includes(config.type)) {
-        throw new Error('Unsupported dependent renderer type: ' + config.type);
+        throw new Error(`Unsupported dependent renderer type: ${config.type}`);
       }
     }
   }

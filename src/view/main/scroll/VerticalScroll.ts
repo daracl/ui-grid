@@ -1,13 +1,13 @@
-import { SCROLL_INSET, SCROLL_THUMB_MIN_SIZE, ScrollDirectionYMap } from '@/constants';
-import type { DaraElement } from '@/element/DaraElement';
-import { eqAttributeValue } from '@/util/domUtils';
-import { eventPosition, isClickEvent, stopPreventCancel } from '@/util/eventUtils';
-import { isFunction, isNumber, isString } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
 import type { Config, ScrollInfo } from '@t/GridConfig';
 import type { ScrollOptions } from '@t/GridOptions';
 import type { Scroll } from './Scroll';
+import type { DaraElement } from '@/element/DaraElement';
 import type { ScrollMoveOptions } from '@/types/Scroll';
+import type { GridMain } from '@/view/GridMain';
+import { SCROLL_INSET, SCROLL_THUMB_MIN_SIZE, ScrollDirectionYMap } from '@/constants';
+import { eqAttributeValue } from '@/util/domUtils';
+import { eventPosition, isClickEvent, stopPreventCancel } from '@/util/eventUtils';
+import { isFunction, isNumber, isString } from '@/util/utils';
 
 /**
  * vertical event
@@ -190,12 +190,12 @@ export class VerticalScroll {
     );
 
     eventManager.on({ el: verticalTrackElement, type: 'mouseup touchend mouseleave' }, (e: Event) => {
-      if (bgMoveMode == 0) return;
+      if (bgMoveMode === 0) return;
       this.stopRepeat(verticalScrollTimer);
 
       stopPreventCancel(e);
 
-      if (bgMoveMode == 1) {
+      if (bgMoveMode === 1) {
         this.moveVerticalScroll({
           position: this.getVerticalBgMovePostion(cfg, startEventY, oneRowMove, upFlag, bgMoveRow),
         });
@@ -232,7 +232,7 @@ export class VerticalScroll {
     );
 
     eventManager.on({ el: scrollButtonElements, type: 'mouseup touchend mouseleave' }, (e: Event) => {
-      if (buttonMoveMode == 1) {
+      if (buttonMoveMode === 1) {
         const mode = eqAttributeValue(e.currentTarget as HTMLElement, 'data-dg-mode', 'up');
         this.moveVerticalScroll({ direction: mode ? ScrollDirectionYMap.UP : ScrollDirectionYMap.DOWN });
       }
@@ -393,7 +393,7 @@ export class VerticalScroll {
       topVal = moveObj.rowIdx * scroll.oneRowMove;
     } else if (isString(moveObj.direction)) {
       const speed = moveObj.speed || 1;
-      topVal = scroll.top + (moveObj.direction == ScrollDirectionYMap.UP ? -1 : 1) * speed * scroll.oneRowMove;
+      topVal = scroll.top + (moveObj.direction === ScrollDirectionYMap.UP ? -1 : 1) * speed * scroll.oneRowMove;
     }
 
     this.moveVerticalScrollPosition(topVal, moveObj.drawFlag);
@@ -415,7 +415,7 @@ export class VerticalScroll {
       topVal = 0;
     }
 
-    if (scroll.top == topVal) {
+    if (scroll.top === topVal) {
       // 이미 끝에 있어도 스크롤 입력이 오면 infinite 다음 페이지 조회를 다시 시도한다(조회 실패 후 재시도).
       if (drawFlag !== false) this.gridMain.checkLoadMore(true);
       return;
@@ -434,7 +434,7 @@ export class VerticalScroll {
 
     this.setVerticalPosition(scroll, topVal);
 
-    if (drawFlag === false || scroll.startIdx == beforeStartIdx) return;
+    if (drawFlag === false || scroll.startIdx === beforeStartIdx) return;
 
     this.scheduleBodyDraw();
   }
@@ -488,7 +488,7 @@ export class VerticalScroll {
 
     if (this.lastThumbTop !== roundedTop) {
       this.lastThumbTop = roundedTop;
-      this.verticalThumbElement.css({ top: topVal + 'px' });
+      this.verticalThumbElement.css({ top: `${topVal}px` });
     }
 
     let startIdx = 0;

@@ -1,11 +1,11 @@
+import type { CellInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
 import { ROW_FIELD } from '@/constants';
 import { SELECTED_STYLE_CLASS, TEXT_ALIGN_STYLE } from '@/constantStyles';
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
 import { createHTMLElement } from '@/util/domUtils';
 import { getCellInfo } from '@/util/gridUtils';
-import type { GridMain } from '@/view/GridMain';
-import type { CellInfo } from '@t/GridConfig';
-import type { FieldItem } from '@t/GridField';
 
 /**
  * Aside RowCheck Renderer
@@ -33,7 +33,7 @@ export class AsideRowCheckRenderer extends ViewCellRenderer {
     if (!choiceElement) {
       choiceElement = createHTMLElement('div', 'dg-choice', '');
 
-      const itemElement = createHTMLElement('div', 'dg-choice-item ' + (isMulti ? 'dg-checkbox' : 'dg-radio'), {
+      const itemElement = createHTMLElement('div', `dg-choice-item ${isMulti ? 'dg-checkbox' : 'dg-radio'}`, {
         role: 'presentation',
       });
       itemElement.appendChild(createHTMLElement('div', 'dg-indicator ', ''));

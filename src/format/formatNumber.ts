@@ -39,7 +39,7 @@ export function formatNumber(value: number, format: string): string {
 
     result = useComma ? addComma(intPart) : intPart;
     if (trimmedDec.length > 0) {
-      result += '.' + trimmedDec;
+      result += `.${trimmedDec}`;
     }
   } else {
     const rounded = Math.round(value).toString();

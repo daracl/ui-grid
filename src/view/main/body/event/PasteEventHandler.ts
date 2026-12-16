@@ -1,13 +1,13 @@
 import type { Selection } from '@t/GridConfig';
 
-import { parseClipboard } from '@/util/gridUtils';
-
-import { DaraElement } from '@/element/DaraElement';
 import type { EventHandler } from '@/event/EventHandler';
+
 import type { SelectionInfo } from '@/selection/selection';
-import { isFunction } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
 import type { ViewItem } from '@/types/Common';
+import type { GridMain } from '@/view/GridMain';
+import { DaraElement } from '@/element/DaraElement';
+import { parseClipboard } from '@/util/gridUtils';
+import { isFunction } from '@/util/utils';
 
 /**
  * paste event class

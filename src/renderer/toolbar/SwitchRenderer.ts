@@ -77,7 +77,7 @@ export class SwitchRenderer extends ToolBarRenderer {
     }
 
     if (this.showLabel) {
-      this.labelElement.textContent = (checked ? this.trueValue : this.falseValue) + '';
+      this.labelElement.textContent = `${checked ? this.trueValue : this.falseValue}`;
     }
 
     this.checked = checked;

@@ -1,6 +1,6 @@
-import { validator } from '@/rule/validator';
-import type { FieldItem } from '@/types/GridField';
 import type { Config } from '@/types/GridConfig';
+import type { FieldItem } from '@/types/GridField';
+import { validator } from '@/rule/validator';
 
 describe('감사: 필드 값 일치 검증', () => {
   const cfg = {

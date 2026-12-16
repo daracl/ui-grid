@@ -1,5 +1,5 @@
-import type { RegexpType } from '@/constants';
 import type { OptionCallback, ValuesInfo } from '@t/Common';
+import type { RegexpType } from '@/constants';
 import type { ExportFileOptions } from '@/export/exportGridFile';
 
 /**

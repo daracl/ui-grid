@@ -1,13 +1,13 @@
-import type { DaraElement } from '@/element/DaraElement';
-import { isShiftKey, stopPreventCancel } from '@/util/eventUtils';
-import type { GridMain } from '@/view/GridMain';
-import type { GridOptions } from '@t/GridOptions';
 import type { ScrollInfo } from '@t/GridConfig';
+import type { GridOptions } from '@t/GridOptions';
+import type { ScrollDirectionX, ScrollDirectionY } from '@/constants';
+import type { DaraElement } from '@/element/DaraElement';
+import type { ScrollMoveOptions } from '@/types/Scroll';
+import type { GridMain } from '@/view/GridMain';
+import { ScrollDirectionXMap, ScrollDirectionYMap } from '@/constants';
+import { isShiftKey, stopPreventCancel } from '@/util/eventUtils';
 import { HorizontalScroll } from './HorizontalScroll';
 import { VerticalScroll } from './VerticalScroll';
-import type { ScrollMoveOptions } from '@/types/Scroll';
-import type { ScrollDirectionX, ScrollDirectionY } from '@/constants';
-import { ScrollDirectionXMap, ScrollDirectionYMap } from '@/constants';
 
 export class Scroll {
   public destroy(): void {

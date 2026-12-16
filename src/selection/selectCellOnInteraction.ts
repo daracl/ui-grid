@@ -1,8 +1,8 @@
-import { ScrollDirectionXMap } from '@/constants';
 import type { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
+import type { GridMain } from '@/view/GridMain';
+import { ScrollDirectionXMap } from '@/constants';
 import { isCtrlKey, isShiftKey } from '@/util/eventUtils';
 import { isFixedLeftPostion, isFixedRightPostion, isRowSelectionMode } from '@/util/gridUtils';
-import type { GridMain } from '@/view/GridMain';
 
 /** 일반 셀과 렌더러의 선택 규칙을 공유한다. */
 export function selectCellOnInteraction(
@@ -16,7 +16,7 @@ export function selectCellOnInteraction(
   const cfg = gridMain.config();
   const selectionInfo = gridMain.selectionInfo;
 
-  if (!(cellInfo.field.renderer.type == 'dropdown' && cellInfo.c == +cfg.activeComponent)) {
+  if (!(cellInfo.field.renderer.type === 'dropdown' && cellInfo.c === +cfg.activeComponent)) {
     gridMain.hideLayer();
   }
 
@@ -38,10 +38,10 @@ export function selectCellOnInteraction(
     cellIdx,
     cfg,
     cellElement,
-    multipleFlag && keyMode == 2,
+    multipleFlag && keyMode === 2,
   );
 
-  if ((multipleFlag && keyMode != 2) || !multipleFlag) {
+  if ((multipleFlag && keyMode !== 2) || !multipleFlag) {
     gridMain.selectionInfo.removeStartAnchorCell();
   }
 
@@ -65,7 +65,7 @@ export function selectCellOnInteraction(
       false,
       true,
     );
-  } else if (multipleFlag && keyMode == 1) {
+  } else if (multipleFlag && keyMode === 1) {
     // ctrl key
 
     selectionInfo.setSelectionRangeInfo(

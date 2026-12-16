@@ -1,7 +1,8 @@
 /** @jest-environment node */
+
+import type { FieldItem } from '@/types/GridField';
 import { CsvConverter } from '@/export/csv/CsvConverter';
 import { createCsvData } from '@/export/csv/CsvExport';
-import type { FieldItem } from '@/types/GridField';
 
 describe('CSV export', () => {
   const converter = new CsvConverter();

@@ -1,12 +1,12 @@
-import type { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
-import { getRendererVariantClass, getWhiteSpaceInfo, resolveClassName } from '@/util/styleUtils';
-import type { FieldItem } from '@t/GridField';
-
-import type { RefValue } from '@/types/RefValue';
-import { formatValue } from '@/util/formatUtils';
-import { isFunction, isString } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
 import type { CellInfo, Config } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
+import type { RefValue } from '@/types/RefValue';
+
+import type { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
+import type { GridMain } from '@/view/GridMain';
+import { formatValue } from '@/util/formatUtils';
+import { getRendererVariantClass, getWhiteSpaceInfo, resolveClassName } from '@/util/styleUtils';
+import { isFunction, isString } from '@/util/utils';
 import { isBlank } from '../util/utils';
 import { CellRenderer } from './CellRenderer';
 
@@ -50,7 +50,7 @@ export abstract class ViewCellRenderer extends CellRenderer {
         : this.cfg.fixedRightIndex > 0 && col >= this.cfg.fixedRightIndex
           ? 'right'
           : 'center';
-    const region = root.querySelector('.dg-body > .dg-region[data-region="' + regionName + '"]');
+    const region = root.querySelector(`.dg-body > .dg-region[data-region="${regionName}"]`);
     if (!region) return super.measureContentWidth(this.cfg, item, rowIndex, measurement);
 
     const table = document.createElement('table');
@@ -72,7 +72,7 @@ export abstract class ViewCellRenderer extends CellRenderer {
     element.className = [
       'dg-cell-renderer',
       'dg-ellipsis',
-      'dg-' + this.field.renderer.type,
+      `dg-${this.field.renderer.type}`,
       this.field.$alignStyle,
       whiteSpace.className,
       getRendererVariantClass(this.field.renderer),

@@ -1,5 +1,12 @@
+import type {
+  AddHistoryChange,
+  HistoryChange,
+  HistoryEntry,
+  HistorySelection,
+  RemoveHistoryChange,
+  UpdateHistoryChange,
+} from './HistoryManager';
 import type { ItemStatus } from '@/constants';
-import { ItemStatusMap, ROW_FIELD, ROW_KEY_PREFIX } from '@/constants';
 import type {
   AddRowOptions,
   CURRENT_MATCH_INFO,
@@ -12,25 +19,18 @@ import type {
   ViewItem,
 } from '@/types/Common';
 import type { Selection, SelectionRange } from '@/types/GridConfig';
+import type { FieldItem } from '@/types/GridField';
 import type { GridOptions, SortOption } from '@/types/GridOptions';
 import type { FieldSortInfo } from '@/types/Header';
-import { compareCachedValue, getSortValues, isArray, isSameValue, multiSort } from '@/util/utils';
 import type { GridMain } from '@/view/GridMain';
+import { ItemStatusMap, ROW_FIELD, ROW_KEY_PREFIX } from '@/constants';
+import { getScrollDirectionCode } from '@/util/gridUtils';
+import { filterInputRows } from '@/util/rowInputUtils';
+import { compareCachedValue, getSortValues, isArray, isSameValue, multiSort } from '@/util/utils';
 import { merge } from '../util/utils';
-import type { FieldItem } from '@/types/GridField';
-import type {
-  AddHistoryChange,
-  HistoryChange,
-  HistoryEntry,
-  HistorySelection,
-  RemoveHistoryChange,
-  UpdateHistoryChange,
-} from './HistoryManager';
 import {
   HistoryManager,
 } from './HistoryManager';
-import { getScrollDirectionCode } from '@/util/gridUtils';
-import { filterInputRows } from '@/util/rowInputUtils';
 
 /** 저장 요청 시점의 행 스냅샷 */
 export interface ChangeSnapshotEntry {
@@ -190,21 +190,69 @@ export abstract class DataManager {
       return { row, changes, keys };
     });
 
-    let changedRows = 0;
+    const changedList: { row: Record<string, any>; keys: string[] }[] = [];
     for (const { row, changes, keys } of updates) {
-      let changed = false;
+      const changedKeys: string[] = [];
       for (const key of keys) {
         if (isSameValue(row[key], changes[key])) continue;
         row[key] = changes[key];
-        changed = true;
+        changedKeys.push(key);
       }
-      if (changed) changedRows++;
+      if (changedKeys.length > 0) changedList.push({ row, keys: changedKeys });
     }
-    if (changedRows > 0) {
-      this.refreshViewAfterMutation();
+    if (changedList.length > 0) {
+      if (!this.applyIncrementalUpdate(changedList)) this.refreshViewAfterMutation();
       this.gridMain.refreshBody(true, 'updateItems');
     }
-    return changedRows;
+    return changedList.length;
+  }
+
+  /**
+   * 정렬이 켜져 있을 때 소량의 행 수정을 전체 재정렬 없이 반영한다.
+   *
+   * 정렬 기준 값이 바뀌지 않았으면 순서를 그대로 두고, 바뀐 행이 적으면 그 행만 빼서 제자리에 다시 끼운다.
+   * 조건은 applyIncrementalMutation 과 같다(목록형, 검색·페이징·사용자 정렬 함수 없음).
+   *
+   * @param changedList 값이 바뀐 행과 바뀐 필드 이름
+   * @returns 반영했으면 true, 전체 갱신이 필요하면 false
+   */
+  private applyIncrementalUpdate(changedList: { row: Record<string, any>; keys: string[] }[]): boolean {
+    const orders = this.sortOrders;
+    const sortOpts = this.sortOpts;
+    const footer = this.opts.footer;
+
+    if (
+      this.type !== 'list'
+      || orders.length === 0
+      || !sortOpts
+      || sortOpts.customSorting
+      || this.cfg.searchEnabled
+      || (footer?.enabled && footer.paging?.enabled)
+    ) {
+      return false;
+    }
+
+    // getValue 로 정렬하는 컬럼은 다른 필드 값에 따라 달라질 수 있어 수정된 행을 모두 다시 배치한다.
+    const isComputed = orders.some((order) => order.isValue || order.field?.getValue);
+    const sortNames = new Set(orders.map((order) => order.name));
+    const movedIds = new Set<RowId>();
+    for (const { row, keys } of changedList) {
+      if (isComputed || keys.some((key) => sortNames.has(key))) movedIds.add(row[ROW_FIELD.ID]);
+    }
+
+    if (movedIds.size === 0) {
+      // 순서가 그대로이므로 목록은 두고, 목록 갱신 때 함께 하던 처리만 한다.
+      this.searchDirty = true;
+      this.gridMain.getSummary()?.drawData();
+
+      return true;
+    }
+    if (movedIds.size > INCREMENTAL_ADD_LIMIT) return false;
+
+    const moved = this.getPagingViewItems().filter((viewItem) => movedIds.has(viewItem.id));
+    if (moved.length !== movedIds.size) return false;
+
+    return this.applyIncrementalMutation(moved, movedIds);
   }
 
   /**
@@ -223,7 +271,7 @@ export abstract class DataManager {
         type: 'update',
         rowId: item[ROW_FIELD.ID],
         fieldName: ROW_FIELD.CUD,
-        beforeValue: beforeValue,
+        beforeValue,
         afterValue: ItemStatusMap.DELETE,
         beforeStatus: beforeValue,
         afterStatus: ItemStatusMap.DELETE,
@@ -268,7 +316,7 @@ export abstract class DataManager {
 
     for (const viewItem of originalItems) {
       const item = this.getRowItem(viewItem.id);
-      if (item[ROW_FIELD.CUD] == ItemStatusMap.READ) {
+      if (item[ROW_FIELD.CUD] === ItemStatusMap.READ) {
         continue;
       }
 
@@ -564,13 +612,13 @@ export abstract class DataManager {
   }
 
   /** 전체 행이 원래 순서로 정렬 입력이 되는 경우에만 캐시를 사용·저장한다. 검색·사용자 정렬 함수·페이징과는 함께 쓰지 않는다. */
-  private isFullSortCacheable(sortOpts: SortOption): boolean {
+  private isFullSortCacheable(sortOpts: SortOption, allowSearch = false): boolean {
     const footer = this.opts.footer;
 
     return (
       this.type === 'list'
       && !sortOpts.customSorting
-      && !this.cfg.searchEnabled
+      && (allowSearch || !this.cfg.searchEnabled)
       && !(footer?.enabled && footer.paging?.enabled)
     );
   }
@@ -606,10 +654,56 @@ export abstract class DataManager {
    * 값을 다시 읽어 비교하므로 셀 수정·행 추가·삭제로 달라졌으면 캐시를 쓰지 않고 새로 정렬한다.
    */
   private reuseFullSort(sortInfos: FieldSortInfo[], sortOpts: SortOption): ViewItem[] | null {
-    const cache = this.fullSortCache;
-    if (!cache || !this.isFullSortCacheable(sortOpts)) return null;
-    if (cache.signature !== this.getSortSignature(sortInfos, sortOpts)) return null;
+    if (!this.fullSortCache || !this.isFullSortCacheable(sortOpts)) return null;
     if (!this.isOriginalOrder(this.getPagingViewItems())) return null;
+
+    const cache = this.getValidFullSortCache(sortInfos, sortOpts);
+    if (!cache) return null;
+
+    // 사용자가 정렬 값을 다시 읽은 것과 같은 상태가 되도록 캐시한 값을 행에 되돌려 둔다.
+    cache.items.forEach((viewItem, i) => {
+      viewItem.sortValues = cache.values[i];
+    });
+
+    return cache.items.slice();
+  }
+
+  /**
+   * 검색 결과처럼 전체 행의 일부(원래 순서)를 정렬할 때, 전체 정렬 캐시가 유효하면 캐시에서 해당 행만 골라 돌려준다.
+   * 안정 정렬이므로 전체를 정렬한 뒤 고른 결과와 일부만 정렬한 결과는 같다.
+   *
+   * @param source 정렬할 행. 원래 순서여야 한다
+   * @param sortInfos 정렬 기준
+   * @param sortOpts 정렬 옵션
+   * @returns 정렬된 행. 캐시를 쓸 수 없으면 null
+   */
+  protected reuseFullSortSubset(source: ViewItem[], sortInfos: FieldSortInfo[], sortOpts: SortOption): ViewItem[] | null {
+    if (!this.fullSortCache || !this.isFullSortCacheable(sortOpts, true)) return null;
+
+    // 같은 값의 순서가 원래 순서를 따르도록, 입력이 원래 순서일 때만 쓴다.
+    for (let i = 1; i < source.length; i++) {
+      if (source[i - 1].sortOrder >= source[i].sortOrder) return null;
+    }
+
+    const cache = this.getValidFullSortCache(sortInfos, sortOpts);
+    if (!cache) return null;
+
+    const members = new Set(source);
+    const result: ViewItem[] = [];
+    cache.items.forEach((viewItem, i) => {
+      if (!members.has(viewItem)) return;
+      viewItem.sortValues = cache.values[i];
+      result.push(viewItem);
+    });
+
+    return result.length === source.length ? result : null;
+  }
+
+  /** 정렬 기준이 같고 행 구성과 정렬 기준 값이 정렬 당시와 같을 때만 캐시를 돌려준다. */
+  private getValidFullSortCache(sortInfos: FieldSortInfo[], sortOpts: SortOption) {
+    const cache = this.fullSortCache;
+    if (!cache) return null;
+    if (cache.signature !== this.getSortSignature(sortInfos, sortOpts)) return null;
     if (cache.items.length !== this.originalViewItems.length) return null;
 
     const members = new Set(this.originalViewItems);
@@ -624,12 +718,7 @@ export abstract class DataManager {
       }
     }
 
-    // 사용자가 정렬 값을 다시 읽은 것과 같은 상태가 되도록 캐시한 값을 행에 되돌려 둔다.
-    cache.items.forEach((viewItem, i) => {
-      viewItem.sortValues = cache.values[i];
-    });
-
-    return cache.items.slice();
+    return cache;
   }
 
   /**
@@ -726,6 +815,17 @@ export abstract class DataManager {
   abstract getSortData(sortOrders: FieldSortInfo[], options: SortOption): ViewItem[];
 
   protected filterInputItems(items: any[], append = false, childrenField?: string, treeIdField?: string): any[] {
+    // 목록형은 행 맵의 키가 곧 행 ID이므로 기존 행 전체를 훑지 않고 맵으로 중복을 확인한다.
+    if (append && !treeIdField) {
+      const rowMap = this.rowMap;
+      return filterInputRows(
+        items,
+        [this.rowIdField],
+        { hasId: (id) => rowMap.has(id), hasRow: (item) => rowMap.get(item[ROW_FIELD.ID]) === item },
+        childrenField,
+      );
+    }
+
     return filterInputRows(
       items,
       [...new Set([this.rowIdField, ...(treeIdField ? [treeIdField] : [])])],
@@ -742,7 +842,7 @@ export abstract class DataManager {
       item[rowIdField] = rowId;
     }
 
-    if (this.rowIdField != ROW_FIELD.ID) {
+    if (this.rowIdField !== ROW_FIELD.ID) {
       item[ROW_FIELD.ID] = rowId;
     }
 
@@ -812,7 +912,7 @@ export abstract class DataManager {
     dataInfo.rowLength = viewItemIds.length;
     dataInfo.lastRow = dataInfo.rowLength > 0 ? dataInfo.rowLength - 1 : 0;
 
-    if (this.beforeDataRowLength != -1 && this.beforeDataRowLength !== dataInfo.rowLength) {
+    if (this.beforeDataRowLength !== -1 && this.beforeDataRowLength !== dataInfo.rowLength) {
       this.gridMain.selectionInfo.initSelection();
       this.gridMain.calcBody();
       this.gridMain.refreshBody(false, 'setViewItems');
@@ -1371,17 +1471,16 @@ export abstract class DataManager {
       'matchWholeRegex',
     ];
 
-    let isSameSearchOpts = this.beforeKeyword == keyword;
+    let isSameSearchOpts = this.beforeKeyword === keyword;
 
     if (this.beforeSearchMode) {
       for (const key of keys) {
         if (key === 'searchFields') {
-          const optsSearchFields = options.searchFields;
-          const beforeOptsSearchFields = this.beforeSearchMode.searchFields;
-          if (
-            (isArray(optsSearchFields) && JSON.stringify(optsSearchFields) != JSON.stringify(beforeOptsSearchFields))
-            || (!isArray(optsSearchFields) && optsSearchFields != beforeOptsSearchFields)
-          ) {
+          // 'name' 과 ['name'] 은 같은 조건이므로 양쪽을 배열로 맞춘 뒤 비교한다
+          const toFieldList = (fields?: SearchMode['searchFields']) => (fields === undefined || isArray(fields) ? fields : [fields]);
+          const optsSearchFields = toFieldList(options.searchFields);
+          const beforeOptsSearchFields = toFieldList(this.beforeSearchMode.searchFields);
+          if (JSON.stringify(optsSearchFields) !== JSON.stringify(beforeOptsSearchFields)) {
             isSameSearchOpts = false;
             break;
           }
@@ -1407,7 +1506,7 @@ export abstract class DataManager {
     let searchItems;
     let isNewSearch = false;
 
-    if (!this.searchDirty && this.beforeKeyword == keyword && isSameSearchOpts) {
+    if (!this.searchDirty && this.beforeKeyword === keyword && isSameSearchOpts) {
       searchMatchInfo = this.cfg.searchMatchInfo;
       searchItems = this.getViewItems();
     } else {
@@ -1478,7 +1577,7 @@ export abstract class DataManager {
       if (matchFieldInfo) {
         const colSeq = matchFieldInfo.$colSeq;
 
-        if (matchFieldInfo.$panel == 'center' && (colSeq < insideStartCol || insideEndCol < colSeq)) {
+        if (matchFieldInfo.$panel === 'center' && (colSeq < insideStartCol || insideEndCol < colSeq)) {
           this.gridMain.getScroll().moveHorizontalScroll({ colIdx: colSeq, drawFlag: false });
         }
       }

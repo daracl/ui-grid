@@ -1,12 +1,13 @@
-import { normalizeCssLength } from '@daracl/core/utils';
-export { normalizeCssLength };
-
 import type { OptionCallback } from '@/types/Common';
+
+import type { FieldItem } from '@/types/GridField';
+import type { RendererInfo } from '@/types/RendererInfo';
+import { normalizeCssLength } from '@daracl/core/utils';
+import { RENDERER_VARIANTS, WHITE_SPACE } from '@/constantStyles';
 import { $getElements } from './domUtils';
 import { isFunction } from './utils';
-import type { FieldItem } from '@/types/GridField';
-import { RENDERER_VARIANTS, WHITE_SPACE } from '@/constantStyles';
-import type { RendererInfo } from '@/types/RendererInfo';
+
+export { normalizeCssLength };
 
 /**
  * @method addStyleTag
@@ -138,7 +139,7 @@ export const resolveClassName = (className: string | OptionCallback | undefined,
   if (isFunction<OptionCallback>(className)) {
     reval = className(params);
   } else {
-    reval = className + '';
+    reval = `${className}`;
   }
 
   return styleClassSplit(reval);

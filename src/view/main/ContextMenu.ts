@@ -1,6 +1,8 @@
+import type { ExportFileOptions } from '@/export/exportGridFile';
+import type { ContextMenuItem, ContextMenuOptions } from '@/types/ContenxtMenu';
 import { HIDDEN_ELEMENT_SELECTOR } from '@/constants';
 import { DaraElement } from '@/element/DaraElement';
-import type { ContextMenuItem, ContextMenuOptions } from '@/types/ContenxtMenu';
+import { exportGridFile } from '@/export/exportGridFile';
 import { getBrowserSize, getElementRect, hasClass, outerLayerPosition } from '@/util/domUtils';
 import { eventPosition, stopPreventCancel } from '@/util/eventUtils';
 import { getCellInfo } from '@/util/gridUtils';
@@ -8,8 +10,6 @@ import { html } from '@/util/htmlTemplate';
 import { addClass, removeClass, resolveClassName } from '@/util/styleUtils';
 import { isFunction, isUndefined, replaceXss } from '@/util/utils';
 import { GridMain } from '../GridMain';
-import type { ExportFileOptions } from '@/export/exportGridFile';
-import { exportGridFile } from '@/export/exportGridFile';
 
 const CONTEXT_MENU_ON = 'dg-on';
 /**
@@ -100,7 +100,7 @@ export class ContextMenu {
 
       this.gridMain.hideLayer();
 
-      removeClass(this.contextElement.finds('.dg-submenu-item.' + CONTEXT_MENU_ON), CONTEXT_MENU_ON);
+      removeClass(this.contextElement.finds(`.dg-submenu-item.${CONTEXT_MENU_ON}`), CONTEXT_MENU_ON);
 
       if (isDisableItemKeyFn) {
         const disableItem = contextOpts.disableItem(contextOpts.items);
@@ -110,7 +110,7 @@ export class ContextMenu {
           if (disableItemLen > 0) {
             for (let i = 0; i < disableItemLen; i++) {
               item = disableItem[i];
-              addClass(this.contextElement.find('[context-key="' + item.depth + '_' + item.key + '"]'), 'disabled');
+              addClass(this.contextElement.find(`[context-key="${item.depth}_${item.key}"]`), 'disabled');
             }
           }
         }
@@ -139,7 +139,7 @@ export class ContextMenu {
 
       const position = outerLayerPosition(orginContextElement, evtPosition);
 
-      this.contextElement.css({ top: position.top + 'px', left: position.left + 'px' });
+      this.contextElement.css({ top: `${position.top}px`, left: `${position.left}px` });
     });
     this.initItemClickEvent();
     this.initSubmenuEvent();
@@ -253,12 +253,12 @@ export class ContextMenu {
       clearTimeout(submenuTimer);
 
       if (!hasClass(itemElement, 'dg-submenu-item')) {
-        removeClass(parentElement.querySelectorAll(':scope >.dg-contextmenu-item.' + CONTEXT_MENU_ON), CONTEXT_MENU_ON);
+        removeClass(parentElement.querySelectorAll(`:scope >.dg-contextmenu-item.${CONTEXT_MENU_ON}`), CONTEXT_MENU_ON);
         return;
       }
 
       if (!hasClass(itemElement, CONTEXT_MENU_ON)) {
-        removeClass(parentElement.querySelectorAll(':scope >.dg-contextmenu-item.' + CONTEXT_MENU_ON), CONTEXT_MENU_ON);
+        removeClass(parentElement.querySelectorAll(`:scope >.dg-contextmenu-item.${CONTEXT_MENU_ON}`), CONTEXT_MENU_ON);
       }
 
       submenuTimer = setTimeout(() => {
@@ -325,7 +325,7 @@ export class ContextMenu {
       classNames =
         replaceXss(resolveClassName(item.itemClass, { item }).join(' ')) + (item.disabled === true ? ' disabled' : '');
 
-      itemKey = (id === 'top' ? '' : id + '_') + depth + '_' + (item.key || '');
+      itemKey = `${(id === 'top' ? '' : `${id}_`) + depth}_${item.key || ''}`;
 
       if (item.divider === true) {
         htmlTemplate.push('<li><a class="dg-divider" tabindex="-1"></a></li>');

@@ -1,5 +1,5 @@
-import type { PagingParam } from '@/types/GridOptions';
 import type { PagingInfo } from '@t/PagingInfo';
+import type { PagingParam } from '@/types/GridOptions';
 
 /**
  *  페이징 파라미터를 페이징 정보로 변환
@@ -45,7 +45,7 @@ export const getPagingInfo = (totalCount: number, page: number, pageSize: number
     } as PagingInfo;
   }
 
-  const totalPages = totalCount % pageSize == 0 ? totalCount / pageSize : Math.floor(totalCount / pageSize) + 1;
+  const totalPages = totalCount % pageSize === 0 ? totalCount / pageSize : Math.floor(totalCount / pageSize) + 1;
 
   if (totalPages < page) {
     page = totalPages;
@@ -60,7 +60,7 @@ export const getPagingInfo = (totalCount: number, page: number, pageSize: number
   } else {
     let halfUnitPage = unitPage;
 
-    if (page == unitPage || (page > unitPage && totalPages - (page - 1) >= unitPage)) {
+    if (page === unitPage || (page > unitPage && totalPages - (page - 1) >= unitPage)) {
       halfUnitPage = Math.floor(unitPage / 2);
     }
 
@@ -84,29 +84,29 @@ export const getPagingInfo = (totalCount: number, page: number, pageSize: number
 
   let prePage = 0;
   let prePage_is = false;
-  if (currStartPage != 1) {
+  if (currStartPage !== 1) {
     prePage_is = true;
     prePage = currStartPage - 1;
   }
 
   let nextPage = 0;
   let nextPage_is = false;
-  if (currEndPage != totalPages) {
+  if (currEndPage !== totalPages) {
     nextPage_is = true;
     nextPage = currEndPage + 1;
   }
 
   return {
-    page: page,
-    unitPage: unitPage,
-    prePage: prePage,
-    prePage_is: prePage_is,
-    nextPage: nextPage,
-    nextPage_is: nextPage_is,
-    currStartPage: currStartPage,
-    currEndPage: currEndPage,
-    pageSize: pageSize,
-    totalCount: totalCount,
-    totalPages: totalPages,
+    page,
+    unitPage,
+    prePage,
+    prePage_is,
+    nextPage,
+    nextPage_is,
+    currStartPage,
+    currEndPage,
+    pageSize,
+    totalCount,
+    totalPages,
   };
 };

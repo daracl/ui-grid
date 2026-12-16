@@ -1,59 +1,60 @@
-import {
-  arrayCopy as coreArrayCopy,
-  isNil as coreIsNil,
-  isFunction,
-  deepCopy,
-  debounce as coreDebounce,
-  xss as replaceXss,
-  unXss as unReplace,
-  isUndefined,
-  isArray,
-  removeItem,
-  isVisible,
-  isSameValue,
-  getHashCode,
-  templateToElement,
-  camelToUnderscore,
-  camelToKebab,
-  stringSplit,
-  addValueIfMissing,
-  trim,
-  isBlank,
-  isString,
-  isDate,
-  writeClipboard,
-  sanitizeHtml,
-  isSafeUrl,
-  joinUrl,
-} from '@daracl/core/utils';
-export {
-  isFunction,
-  deepCopy,
-  replaceXss,
-  unReplace,
-  isUndefined,
-  isArray,
-  removeItem,
-  isVisible,
-  isSameValue,
-  getHashCode,
-  templateToElement,
-  camelToUnderscore,
-  camelToKebab,
-  stringSplit,
-  addValueIfMissing,
-  trim,
-  isBlank,
-  isString,
-  sanitizeHtml,
-  isSafeUrl,
-  joinUrl,
-};
+import type { FieldItem } from '@t/GridField';
 
 import type { DataManager } from '@/service/DataManager';
 import type { ViewItem } from '@/types/Common';
 import type { FieldSortInfo } from '@/types/Header';
-import type { FieldItem } from '@t/GridField';
+import {
+  addValueIfMissing,
+  camelToKebab,
+  camelToUnderscore,
+  arrayCopy as coreArrayCopy,
+  debounce as coreDebounce,
+  isNil as coreIsNil,
+  deepCopy,
+  getHashCode,
+  isArray,
+  isBlank,
+  isDate,
+  isFunction,
+  isSafeUrl,
+  isSameValue,
+  isString,
+  isUndefined,
+  isVisible,
+  joinUrl,
+  removeItem,
+  xss as replaceXss,
+  sanitizeHtml,
+  stringSplit,
+  templateToElement,
+  trim,
+  unXss as unReplace,
+  writeClipboard,
+} from '@daracl/core/utils';
+
+export {
+  addValueIfMissing,
+  camelToKebab,
+  camelToUnderscore,
+  deepCopy,
+  getHashCode,
+  isArray,
+  isBlank,
+  isFunction,
+  isSafeUrl,
+  isSameValue,
+  isString,
+  isUndefined,
+  isVisible,
+  joinUrl,
+  removeItem,
+  replaceXss,
+  sanitizeHtml,
+  stringSplit,
+  templateToElement,
+  trim,
+  unReplace,
+};
 
 export const hasOwnProp = (obj: any, key: string): boolean => {
   return Object.prototype.hasOwnProperty.call(obj, key);
@@ -127,9 +128,11 @@ export const replaceMesasgeFormat = (pTmplate: string, data: any) => {
 
       switch (operator) {
         case '==':
+          // eslint-disable-next-line eqeqeq -- 템플릿 데이터가 숫자 문자열일 수 있어 느슨하게 비교한다
           result = left == right;
           break;
         case '!=':
+          // eslint-disable-next-line eqeqeq -- 템플릿 데이터가 숫자 문자열일 수 있어 느슨하게 비교한다
           result = left != right;
           break;
         case '>':

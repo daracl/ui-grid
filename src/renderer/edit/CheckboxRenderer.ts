@@ -1,12 +1,12 @@
-import { SELECTED_STYLE_CLASS, TEXT_ALIGN_STYLE } from '@/constantStyles';
-import type { ValidResult } from '@/types/ValidResult';
-import { getCellInfo } from '@/util/gridUtils';
-import type { GridMain } from '@/view/GridMain';
 import type { CellInfo, Config } from '@t/GridConfig';
 import type { FieldItem } from '@t/GridField';
-import { EditCellRenderer } from '@/renderer/EditCellRenderer';
 import type { GridOptions } from '@/types/GridOptions';
+import type { ValidResult } from '@/types/ValidResult';
+import type { GridMain } from '@/view/GridMain';
+import { SELECTED_STYLE_CLASS, TEXT_ALIGN_STYLE } from '@/constantStyles';
+import { EditCellRenderer } from '@/renderer/EditCellRenderer';
 import { createHTMLElement } from '@/util/domUtils';
+import { getCellInfo } from '@/util/gridUtils';
 
 /**
  * checkbox renderer

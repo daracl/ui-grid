@@ -1,5 +1,5 @@
-import type { GridOptions } from '@/types/GridOptions';
 import type { GridMain } from '../GridMain';
+import type { GridOptions } from '@/types/GridOptions';
 import { DimensionCalculator } from './DimensionCalculator';
 import { FieldBuilder } from './FieldBuilder';
 import { FieldWidthCalculator } from './FieldWidthCalculator';

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COL, cell, collectErrors, columnTexts, createGrid, headerCell } from './helpers';
+import { cell, COL, collectErrors, columnTexts, createGrid, headerCell } from './helpers';
 
 test.describe('그리드 기본 동작', () => {
   test('헤더와 행을 그린다', async ({ page }) => {

@@ -1,6 +1,6 @@
 {
   "name": "@daracl/grid",
-  "version": "0.0.48",
+  "version": "0.0.49",
   "description": "Daracl Grid",
   "author": {
     "name": "daracl",
@@ -50,7 +50,7 @@
   ],
   "devDependencies": {
     "@daracl/datetimepicker": "^0.0.20",
-    "@daracl/lint-config": "0.0.6",
+    "@daracl/lint-config": "0.0.7",
     "@playwright/test": "^1.55.1",
     "@types/jest": "^29.5.14",
     "@types/node": "^20.1.0",

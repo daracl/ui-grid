@@ -1,10 +1,10 @@
+import type { Header } from './Header';
 import type { EventHandler } from '@/event/EventHandler';
 import type { FieldSortInfo } from '@/types/Header';
+import type { GridMain } from '@/view/GridMain';
 import { addAttr, removeAttr } from '@/util/domUtils';
 import { isClickEvent, isShiftKey, stopPreventCancel } from '@/util/eventUtils';
 import { intValue } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
-import type { Header } from './Header';
 
 /**
  * sort button event class
@@ -130,13 +130,13 @@ export class SortButtonEvent implements EventHandler {
           }
         } else {
           addAttr(currentElement, { 'data-dg-sort': 'asc' });
-          sortOrders.push({ name: sortName, field: sortField, ascOrder: true, sortCell: sortCell });
+          sortOrders.push({ name: sortName, field: sortField, ascOrder: true, sortCell });
         }
 
         if (sortOrders.length > 0) {
-          if (beforeSortOrderLength >= 1 && beforeSortOrderLength != sortOrders.length) {
+          if (beforeSortOrderLength >= 1 && beforeSortOrderLength !== sortOrders.length) {
             sortOrders.forEach((item: FieldSortInfo, index: number) => {
-              headerCellElements[item.sortCell].querySelector('.dg-sort-num')?.replaceChildren(index + 1 + '');
+              headerCellElements[item.sortCell].querySelector('.dg-sort-num')?.replaceChildren(`${index + 1}`);
             });
           }
         }

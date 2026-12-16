@@ -1,6 +1,7 @@
-import { ALL_SELECT_VALUE, FIELD_LAYER_CLASS } from '@/constants';
 import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
 import type { ValidResult } from '@/types/ValidResult';
+import type { GridMain } from '@/view/GridMain';
+import { ALL_SELECT_VALUE, FIELD_LAYER_CLASS } from '@/constants';
 import { createHTMLElement, getElementRect, getLayerElement, innerLayerPosition } from '@/util/domUtils';
 import { getListItemValue, valuesLabelKey, valuesValueKey } from '@/util/gridUtils';
 import {
@@ -12,7 +13,6 @@ import {
   updateSelectValues,
 } from '@/util/rendererUtils';
 import { arrayEquals, isArray, isFunction, replaceXss, stringSplit } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 
 /**
@@ -93,7 +93,7 @@ export class DropdownRenderer extends ToolBarRenderer {
     controlElement.appendChild(buttonElement);
     this.selectLabelElement = text;
 
-    const dropdownElement = getLayerElement('div', 'dg-dropdown-menu dg-toolbar ' + FIELD_LAYER_CLASS, this.field.$uid);
+    const dropdownElement = getLayerElement('div', `dg-dropdown-menu dg-toolbar ${FIELD_LAYER_CLASS}`, this.field.$uid);
     this.rendererContainer.appendChild(dropdownElement);
     this.dropdownElement = dropdownElement;
 
@@ -155,7 +155,7 @@ export class DropdownRenderer extends ToolBarRenderer {
 
     const list = this.listItems;
 
-    if (this.useIncludeAllOption && list.filter((item) => item[this.valueKey] == ALL_SELECT_VALUE).length < 1) {
+    if (this.useIncludeAllOption && list.filter((item) => item[this.valueKey] === ALL_SELECT_VALUE).length < 1) {
       const allItem: any = {};
       allItem[this.valueKey] = ALL_SELECT_VALUE;
       allItem[this.labelKey] = this.language.getMessage('select.all');

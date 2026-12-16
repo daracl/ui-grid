@@ -1,4 +1,3 @@
-import { Ajax } from '@daracl/core';
 import type {
   DataSourceOperation,
   DataSourceOptions,
@@ -9,6 +8,7 @@ import type {
   HttpRequest,
   ResponseInfo,
 } from '@/types/DataSource';
+import { Ajax } from '@daracl/core';
 import { joinUrl } from '@/util/utils';
 import { DataSourceError, toDataSourceError } from './DataSourceError';
 

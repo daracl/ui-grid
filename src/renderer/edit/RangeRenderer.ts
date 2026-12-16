@@ -1,7 +1,7 @@
-import { EditCellRenderer } from '@/renderer/EditCellRenderer';
+import type { CellInfo } from '@t/GridConfig';
 import type { FieldItem } from '@t/GridField';
 import type { GridMain } from '@/view/GridMain';
-import type { CellInfo } from '@t/GridConfig';
+import { EditCellRenderer } from '@/renderer/EditCellRenderer';
 
 /**
  * range renderer

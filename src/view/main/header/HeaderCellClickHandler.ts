@@ -1,14 +1,14 @@
+import type { HeaderEvent } from './HeaderEvent';
 import type { ScrollDirectionX } from '@/constants';
-import { ScrollDirectionXMap, SelectionModeMap } from '@/constants';
 import type { PointerContext } from '@/event/PointerContext';
-import { BasePointerHandler } from '@/event/PointerHandler';
 import type { PointerSession } from '@/event/PointerSession';
 import type { SelectionInfo } from '@/selection/selection';
 import type { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
+import { ScrollDirectionXMap, SelectionModeMap } from '@/constants';
+import { BasePointerHandler } from '@/event/PointerHandler';
 import { getElementRect, hasClass } from '@/util/domUtils';
 import { isCtrlKey, isShiftKey } from '@/util/eventUtils';
 import { dragHorizontalMovePosition, isMultipleCellSelectionMode } from '@/util/gridUtils';
-import type { HeaderEvent } from './HeaderEvent';
 
 /**
  * HeaderCellClickHandler class
@@ -236,7 +236,7 @@ export class HeaderCellClickHandler extends BasePointerHandler {
 
   onClick(session: PointerSession): void {
     const cfg = this.cfg;
-    let initFlag = cfg.selection.id == '';
+    let initFlag = cfg.selection.id === '';
     const startCellIdx = this.startCellIdx;
     const range: any = {
       type: 'column',

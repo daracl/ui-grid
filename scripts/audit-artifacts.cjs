@@ -1,9 +1,10 @@
+const assert = require('node:assert/strict');
 // 브라우저 감사에서 내려받은 파일을 다시 읽어 구조와 데이터를 확인한다.
 const fs = require('node:fs');
 const path = require('node:path');
-const assert = require('node:assert/strict');
 const { crc32, inflateSync } = require('node:zlib');
 const { JSDOM } = require('jsdom');
+
 const root = path.resolve(__dirname, '..', '.tmp', 'audit-browser');
 const expected = '한글,"따옴표"\n줄바꿈';
 const json = JSON.parse(fs.readFileSync(path.join(root, 'audit.json'), 'utf8'));

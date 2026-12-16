@@ -1,7 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { readFileSync } from 'node:fs';
 import { uitestMockApi } from './uitest/mockApi.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -189,7 +189,7 @@ export function aggressiveHtmlMinify() {
         // html minify
         const minified = minifyHtmlContent(template);
 
-        result += minified + '`';
+        result += `${minified}\``;
 
         cursor = i + 1;
       }

@@ -1,7 +1,7 @@
+import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
 import { exportGridFile } from '@/export/exportGridFile';
 import { createHTMLElement, getIcon } from '@/util/domUtils';
 import { GridMain } from '@/view/GridMain';
-import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
 import { DropdownRenderer } from './DropdownRenderer';
 
 /** 형식을 선택한 뒤 별도 버튼으로 다운로드하는 툴바 렌더러. */
@@ -29,7 +29,7 @@ export class ExportFileRenderer extends DropdownRenderer {
     const text = createHTMLElement('span', 'dg-button-label');
     text.textContent = label;
     if (this.field.renderer.icon || this.field.renderer.iconStyle) {
-      const icon = createHTMLElement('span', 'dg-icon ' + (this.field.renderer.iconStyle ?? ''));
+      const icon = createHTMLElement('span', `dg-icon ${this.field.renderer.iconStyle ?? ''}`);
       if (this.field.renderer.icon) icon.innerHTML = getIcon(this.field.renderer.icon);
       button.appendChild(icon);
     }

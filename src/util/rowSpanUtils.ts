@@ -1,5 +1,5 @@
-import type { RowId, ViewItem } from '@/types/Common';
 import type { Config } from '@t/GridConfig';
+import type { RowId, ViewItem } from '@/types/Common';
 
 type GetRowItem = (rowId: RowId) => any;
 

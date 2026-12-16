@@ -1,13 +1,13 @@
-import { DEFAULT_ROW_CHECK_WIDTH, LINE_NUMBER_NAME, ROW_CHECK_NAME, ROW_DRAG_HANDLE_NAME } from '@/constants';
-import { TEXT_ALIGN_STYLE } from '@/constantStyles';
+import type { GridMain } from '../GridMain';
+import type { RendererFactory } from './RendererFactory';
 import type { FieldHeaderGroupInfo } from '@/types/GridConfig';
 import type { FieldItem } from '@/types/GridField';
 import type { GridOptions } from '@/types/GridOptions';
+import { DEFAULT_ROW_CHECK_WIDTH, LINE_NUMBER_NAME, ROW_CHECK_NAME, ROW_DRAG_HANDLE_NAME } from '@/constants';
+import { TEXT_ALIGN_STYLE } from '@/constantStyles';
+import { defaultFieldGroupInfo } from '@/defaultGridConfig';
 import { getTextWidth, heightOptionValue } from '@/util/gridUtils';
 import { deepCopy, isArray, isNumber, isUndefined, merge } from '@/util/utils';
-import type { GridMain } from '../GridMain';
-import type { RendererFactory } from './RendererFactory';
-import { defaultFieldGroupInfo } from '@/defaultGridConfig';
 
 export class FieldBuilder {
   private readonly cellMinWidth: number;
@@ -202,7 +202,7 @@ export class FieldBuilder {
 
     // Right Fixed
     if (fixedRightIndex > 0 && fixedRightIndex <= field.$resizeIdx) {
-      if (field.$colspan == 1) {
+      if (field.$colspan === 1) {
         fieldGroupInfo.right[depth].push(field);
       } else {
         let rightColspan = field.$colspan;

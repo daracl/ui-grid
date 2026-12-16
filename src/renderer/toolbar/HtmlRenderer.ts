@@ -1,6 +1,6 @@
 import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
-import { isFunction, setSafeHtml } from '@/util/utils';
 import type { GridMain } from '@/view/GridMain';
+import { isFunction, setSafeHtml } from '@/util/utils';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 
 /**

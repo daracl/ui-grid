@@ -26,9 +26,10 @@ export async function createGrid(page: Page, buildOptions: () => Record<string, 
     ({ items, source }) => {
       const w = window as any;
       // 직렬화해 넘긴 함수 본문을 브라우저에서 되살린다(테스트 코드에서만 쓴다)
+      // eslint-disable-next-line no-new-func -- 테스트가 넘긴 옵션 함수만 실행한다
       const options = new Function(`return (${source})()`)();
       w.grid = w.Daracl.grid.create(document.getElementById('grid'), {
-        rowId: 'id',
+        rowIdField: 'id',
         aside: { lineNumber: { enabled: true } },
         fields: [
           { name: 'name', label: '이름', width: 150 },

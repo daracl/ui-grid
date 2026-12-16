@@ -108,7 +108,7 @@ export class Header {
 
     const classList = checkEle?.classList;
     if (!classList) return;
-    if (mode == 'partial') {
+    if (mode === 'partial') {
       classList.remove(SELECTED_STYLE_CLASS);
       if (!classList.contains(CHECK_INDETERMINATE)) classList.add(CHECK_INDETERMINATE);
     } else {
@@ -137,9 +137,9 @@ export class Header {
    */
   public setGridPanelWidth(mainLeftWidth: number, mainCenterWidth: number, mainRightWidth: number) {
     if (!this.enabled) return;
-    this.leftElement.css({ width: mainLeftWidth + 'px' });
-    this.centerElement.css({ 'margin-left': mainLeftWidth + 'px', width: mainCenterWidth + 'px' });
-    this.rightElement.css({ width: mainRightWidth + 'px' });
+    this.leftElement.css({ width: `${mainLeftWidth}px` });
+    this.centerElement.css({ 'margin-left': `${mainLeftWidth}px`, width: `${mainCenterWidth}px` });
+    this.rightElement.css({ width: `${mainRightWidth}px` });
   }
 
   public setCenterElementStyle(styleCss: any) {
@@ -222,10 +222,10 @@ export class Header {
     let headerGroups, leafGroup;
     const currentFields = cfg.currentFields;
 
-    if (type == 'left') {
+    if (type === 'left') {
       headerGroups = cfg.fieldHeaderGroup.left;
       leafGroup = cfg.fieldHeaderGroup.leafLeft;
-    } else if (type == 'right') {
+    } else if (type === 'right') {
       headerGroups = cfg.fieldHeaderGroup.right;
       leafGroup = cfg.fieldHeaderGroup.leafRight;
     } else {
@@ -279,7 +279,7 @@ export class Header {
             : '';
 
         const label =
-          headerItem.$isAside && headerItem.name == ROW_CHECK_NAME && cfg.isRowAllowMultiSelect
+          headerItem.$isAside && headerItem.name === ROW_CHECK_NAME && cfg.isRowAllowMultiSelect
             ? html`<div class="dg-choice">
                 <div class="dg-choice-item dg-checkbox dg-all">
                   <div class="dg-indicator"></div>
@@ -288,7 +288,7 @@ export class Header {
               </div>`
             : `<div class="centered">${replaceXss(String(headerItem.label ?? ''))}</div>`;
 
-        const searchHtml = headerItem.$isAside && headerItem.name == LINE_NUMBER_NAME ? searchIcon : '';
+        const searchHtml = headerItem.$isAside && headerItem.name === LINE_NUMBER_NAME ? searchIcon : '';
 
         const labelHtml = html` ${helpIcon}
           <div class="dg-label-wrapper">

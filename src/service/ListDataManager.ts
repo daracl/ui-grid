@@ -1,5 +1,3 @@
-import { ItemStatusMap, ROW_FIELD, SearchDirectionMap } from '@/constants';
-import { DataManager } from '@/service/DataManager';
 import type {
   AddRowOptions,
   CURRENT_MATCH_INFO,
@@ -12,10 +10,12 @@ import type {
 } from '@/types/Common';
 import type { GridOptions, PagingParam, SortOption } from '@/types/GridOptions';
 import type { FieldSortInfo } from '@/types/Header';
+import type { GridMain } from '@/view/GridMain';
+import { ItemStatusMap, ROW_FIELD, SearchDirectionMap } from '@/constants';
+import { DataManager } from '@/service/DataManager';
 import { getPagingParamToPagingInfo } from '@/util/pagingUtil';
 import { gridDataSearch } from '@/util/searchUtils';
 import { arrayCopy } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
 
 export class ListDataManager extends DataManager {
   private pagingViewItems: ViewItem[] = [];
@@ -134,7 +134,10 @@ export class ListDataManager extends DataManager {
   }
 
   public getSortData(sortOrders: FieldSortInfo[], sortOpts: SortOption): ViewItem[] {
-    const sortData = this.sortItems(this.getPagingViewItems(), sortOrders, sortOpts);
+    const source = this.getPagingViewItems();
+    // 검색 결과는 전체 정렬 캐시에서 골라 쓸 수 있으면 다시 정렬하지 않는다.
+    const sortData = (this.cfg.searchEnabled ? this.reuseFullSortSubset(source, sortOrders, sortOpts) : null)
+      ?? this.sortItems(source, sortOrders, sortOpts);
     if (!this.cfg.searchEnabled) {
       return sortData;
     }
@@ -158,12 +161,12 @@ export class ListDataManager extends DataManager {
         offset += matchViewItem.matchedFields?.length ?? 0;
       }
 
-      if (matchRowIndex != -1) {
+      if (matchRowIndex !== -1) {
         continue;
       }
 
-      // matchId가 ''이면 현재 일치 행이 없다는 뜻이다. 느슨한 비교에서 ID 0이 ''와 같다고 판단되지 않게 건너뛴다.
-      if (matchId !== '' && id == matchId) {
+      // matchId가 ''이면 현재 일치 행이 없다는 뜻이다.
+      if (matchId !== '' && id === matchId) {
         matchRowIndex = i;
       }
     }
@@ -309,7 +312,7 @@ export class ListDataManager extends DataManager {
     const removedIds: RowId[] = [];
     const remainingViewItems: ViewItem[] = [];
 
-    if (this.opts.deleteMode == 'soft') {
+    if (this.opts.deleteMode === 'soft') {
       return this.removeSoftItem(ids);
     } else {
       const ownsHistory = !this.getHistoryManager().isRecording();

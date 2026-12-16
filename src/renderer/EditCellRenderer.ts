@@ -1,12 +1,12 @@
 import type { FieldItem } from '@t/GridField';
 
+import type { ValidResult } from '@t/ValidResult';
+import type { GridMain } from '@/view/GridMain';
 import { FIELD_LAYER_CLASS, ROW_FIELD } from '@/constants';
 import { getElementRect, getLayerElement } from '@/util/domUtils';
-import { merge } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
-import type { ValidResult } from '@t/ValidResult';
-import { CellRenderer } from './CellRenderer';
 import { isFieldEditable } from '@/util/gridUtils';
+import { merge } from '@/util/utils';
+import { CellRenderer } from './CellRenderer';
 
 export abstract class EditCellRenderer extends CellRenderer {
   protected readonly rendererContainer: HTMLElement;
@@ -97,7 +97,7 @@ export abstract class EditCellRenderer extends CellRenderer {
 
     if (field.editRenderer.change) {
       const changeInfo: any = {
-        field: field,
+        field,
         evt: e,
         item: merge({}, item),
         // oldValue: field.$value,
@@ -127,7 +127,7 @@ export abstract class EditCellRenderer extends CellRenderer {
       return this.validatorElement;
     }
 
-    const div = getLayerElement('div', 'dg-validator-message ' + FIELD_LAYER_CLASS, 'validator');
+    const div = getLayerElement('div', `dg-validator-message ${FIELD_LAYER_CLASS}`, 'validator');
 
     this.validatorElement = div;
 

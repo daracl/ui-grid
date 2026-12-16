@@ -1,19 +1,20 @@
-import { selectCellOnInteraction } from '@/selection/selectCellOnInteraction';
+import type { BodyEvent } from './BodyEvent';
 import type {
   ScrollDirectionX,
   ScrollDirectionY,
 } from '@/constants';
+import type { PointerContext } from '@/event/PointerContext';
+import type { PointerSession } from '@/event/PointerSession';
+import type { SelectionInfo } from '@/selection/selection';
+import type { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
 import {
   LINE_NUMBER_NAME,
   ScrollDirectionXMap,
   ScrollDirectionYMap,
   SelectionModeMap,
 } from '@/constants';
-import type { PointerContext } from '@/event/PointerContext';
 import { BasePointerHandler } from '@/event/PointerHandler';
-import type { PointerSession } from '@/event/PointerSession';
-import type { SelectionInfo } from '@/selection/selection';
-import type { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
+import { selectCellOnInteraction } from '@/selection/selectCellOnInteraction';
 import { getElementRect } from '@/util/domUtils';
 import {
   dragHorizontalMovePosition,
@@ -22,7 +23,6 @@ import {
   isMultipleSelectionMode,
 } from '@/util/gridUtils';
 import * as utils from '@/util/utils';
-import type { BodyEvent } from './BodyEvent';
 
 /**
  * CellClickHandler class
@@ -105,7 +105,7 @@ export class CellClickHandler extends BasePointerHandler {
       this.cfg.searchMatchInfo.rowIndex = this.startCellInfo.rowIndex;
     }
 
-    if (this.multipleFlag && session.cellInfo?.field.name == LINE_NUMBER_NAME) {
+    if (this.multipleFlag && session.cellInfo?.field.name === LINE_NUMBER_NAME) {
       this.currentSelectionMode = SelectionModeMap.multiRow;
     }
   }
@@ -301,7 +301,7 @@ export class CellClickHandler extends BasePointerHandler {
   onClick(session: PointerSession): void {
     const isGroupRow = !!this.startCellInfo?.viewItem?.groupRowType;
 
-    if (this.selectionMode != SelectionModeMap.none) {
+    if (this.selectionMode !== SelectionModeMap.none) {
       this.setCellClick(
         session.event,
         this.startCellInfo,
@@ -332,8 +332,6 @@ export class CellClickHandler extends BasePointerHandler {
       setTimeout(() => {
         field.$editRenderer.render(cellInfo, session.cellEl!);
       }, 10);
-
-      return;
     }
   }
 

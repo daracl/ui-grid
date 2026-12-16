@@ -85,7 +85,7 @@ export class DaraElement {
   }
 
   setHeight(height: number) {
-    this.element.style.height = height + 'px';
+    this.element.style.height = `${height}px`;
   }
 
   /**

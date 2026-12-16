@@ -1,8 +1,8 @@
-import type { SummaryItem } from '@/types/Summary';
+import type { PdfCellBorders, PdfCellChart, PdfCellGradient, PdfTableData } from './PdfConverter';
 import type { RowId, ViewItem } from '@/types/Common';
 import type { FieldItem } from '@/types/GridField';
+import type { SummaryItem } from '@/types/Summary';
 import { TEXT_ALIGN_STYLE } from '@/constantStyles';
-import type { PdfCellBorders, PdfCellChart, PdfCellGradient, PdfTableData } from './PdfConverter';
 import { getExportCellValues } from '../exportCellValues';
 
 export interface PdfCellStyles {

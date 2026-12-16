@@ -1,10 +1,10 @@
+import type { AnyKeyMap, SearchFields, SearchMatchInfo, ViewItem } from './Common';
+import type { FieldItem } from './GridField';
+import type { FieldSortInfo } from './Header';
+import type { PagingInfo } from './PagingInfo';
 import type { DaraElement } from '@/element/DaraElement';
 import type { EventManager } from '@/event/EventManager';
 import type { DataManager } from '@/service/DataManager';
-import type { FieldSortInfo } from './Header';
-import type { AnyKeyMap, SearchFields, SearchMatchInfo, ViewItem } from './Common';
-import type { FieldItem } from './GridField';
-import type { PagingInfo } from './PagingInfo';
 
 /**
  * grid config info

@@ -1,11 +1,11 @@
-import { ItemStatusMap, ROW_FIELD, ROW_KEY_PREFIX } from '@/constants';
 import type { CURRENT_MATCH_INFO, RowId, ViewItem } from '@/types/Common';
 import type { FieldItem } from '@/types/GridField';
 import type { GridOptions, SortOption } from '@/types/GridOptions';
 import type { FieldSortInfo } from '@/types/Header';
 import type { GridMain } from '@/view/GridMain';
+import { ItemStatusMap, ROW_FIELD, ROW_KEY_PREFIX } from '@/constants';
+import { calculateGroupSummary, getGroupSummaries, getGroupSummaryFields, getSummaryField } from '@/util/groupSummaryUtils';
 import { ListDataManager } from './ListDataManager';
-import { getSummaryField, calculateGroupSummary, getGroupSummaries, getGroupSummaryFields } from '@/util/groupSummaryUtils';
 
 export class GroupDataManager extends ListDataManager {
   private readonly groupRows = new Map<RowId, any>();

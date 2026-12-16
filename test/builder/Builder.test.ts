@@ -1,6 +1,6 @@
-import { DEFAULT_LINE_NUMBER_WIDTH, FOOTER_HEIGHT, LINE_NUMBER_NAME, ROW_CHECK_NAME, TOOLBAR_HEIGHT } from '@/constants';
 import type { GridOptions } from '@/types/GridOptions';
 import type { GridMain } from '@/view/GridMain';
+import { DEFAULT_LINE_NUMBER_WIDTH, FOOTER_HEIGHT, LINE_NUMBER_NAME, ROW_CHECK_NAME, TOOLBAR_HEIGHT } from '@/constants';
 
 /**
  * view/builder 계층(FieldBuilder · FieldWidthCalculator · DimensionCalculator · RendererFactory)이

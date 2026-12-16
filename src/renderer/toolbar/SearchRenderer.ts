@@ -1,7 +1,7 @@
 import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
 import type { GridMain } from '@/view/GridMain';
-import { ToolBarRenderer } from '../ToolBarRenderer';
 import { createHTMLElement, getIcon } from '@/util/domUtils';
+import { ToolBarRenderer } from '../ToolBarRenderer';
 
 /**
  * search renderer

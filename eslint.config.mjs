@@ -41,7 +41,11 @@ export default daracl(
   {
     files: ['test/**/*.{js,ts}'],
     languageOptions: { globals: { ...globals.jest, ...globals.node, ...globals.browser } },
-    rules: { '@typescript-eslint/no-require-imports': 'off' },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+      // new String('') 같은 래퍼 객체를 일부러 넘겨 판별 함수를 검사한다
+      'no-new-wrappers': 'off',
+    },
   },
   // Playwright page.evaluate() 안에서 브라우저 코드를 실행한다
   {

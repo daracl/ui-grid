@@ -1,10 +1,10 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
 // 실행: node scripts/audit-browser.cjs .tmp/build-<검증 빌드 번호>
 // 설치된 Edge로 실제 배포 번들을 검사한다. 결과는 .tmp/audit-browser에 저장한다.
 const { chromium } = require('@playwright/test');
-const http = require('node:http');
-const fs = require('node:fs');
-const path = require('node:path');
-const assert = require('node:assert/strict');
 
 async function run() {
   const root = path.resolve(__dirname, '..');

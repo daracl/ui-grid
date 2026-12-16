@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import test from 'node:test';
 import { buildFiles } from './build-files.mjs';
 
 test('선언·지연 로딩 파일·폰트와 라이선스를 복사하고 production 파일을 보존한다', () => {

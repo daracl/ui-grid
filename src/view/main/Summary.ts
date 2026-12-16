@@ -1,16 +1,16 @@
-import { getSummaryField } from '@/util/groupSummaryUtils';
 import type { CellPositionInfo, Config, SummaryConfig } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 
-import { TEXT_ALIGN_STYLE } from '@/constantStyles';
+import type { GridMain } from '../GridMain';
 import type { DaraElement } from '@/element/DaraElement';
-import { SummaryTextRenderer } from '@/renderer/summary/SummaryTextRenderer';
 import type { SummaryRenderer } from '@/renderer/SummaryRenderer';
 import type { SummaryOptions } from '@/types/Summary';
+import { TEXT_ALIGN_STYLE } from '@/constantStyles';
+import { SummaryTextRenderer } from '@/renderer/summary/SummaryTextRenderer';
+import { getSummaryField } from '@/util/groupSummaryUtils';
 import { html } from '@/util/htmlTemplate';
 import { getWhiteSpaceInfo } from '@/util/styleUtils';
 import { merge } from '@/util/utils';
-import type { FieldItem } from '@t/GridField';
-import type { GridMain } from '../GridMain';
 
 /**
  * Summary class
@@ -34,6 +34,9 @@ export class Summary {
   private rightElement: DaraElement;
 
   private allSummaryRenders: SummaryRenderer[][];
+
+  // 요약을 한 번 그리는 동안 여러 항목이 같이 쓰는 행 목록
+  private drawRows?: { raw?: Record<string, any>[]; copied?: Record<string, any>[] };
 
   constructor(gridMain: GridMain) {
     this.gridMain = gridMain;
@@ -99,9 +102,9 @@ export class Summary {
   public setGridPanelWidth(mainLeftWidth: number, mainCenterWidth: number, mainRightWidth: number) {
     if (!this.isEnabled()) return;
 
-    this.leftElement.css({ width: mainLeftWidth + 'px' });
-    this.centerElement.css({ 'margin-left': mainLeftWidth + 'px', width: mainCenterWidth + 'px' });
-    this.rightElement.css({ width: mainRightWidth + 'px' });
+    this.leftElement.css({ width: `${mainLeftWidth}px` });
+    this.centerElement.css({ 'margin-left': `${mainLeftWidth}px`, width: `${mainCenterWidth}px` });
+    this.rightElement.css({ width: `${mainRightWidth}px` });
   }
 
   public setCenterElementStyle(styleCss: any) {
@@ -110,28 +113,53 @@ export class Summary {
     this.centerElement.css(styleCss);
   }
 
+  /**
+   * 요약 계산에 쓸 현재 표시 대상 행 목록을 돌려준다.
+   * 요약을 한 번 그리는 동안에는 항목 수와 관계없이 목록을 한 번만 만든다.
+   *
+   * @param copied true 면 내부 필드를 뺀 얕은 복사본(사용자 함수 전달용), false 면 원본 행(읽기 전용)
+   * @returns 행 목록
+   */
+  public getRowItems(copied: boolean): Record<string, any>[] {
+    const dataManager = this.cfg.dataManager;
+    const cache = this.drawRows;
+
+    if (copied) {
+      if (!cache) return dataManager.getAllRowItems();
+      return (cache.copied ??= dataManager.getAllRowItems());
+    }
+
+    if (!cache) return dataManager.convertViewItemsToRowItems();
+    return (cache.raw ??= dataManager.convertViewItemsToRowItems());
+  }
+
   public drawData() {
     if (!this.isEnabled()) return;
 
     const summaryItems = this.allSummaryRenders;
     const summaryElement = this.summaryElement;
 
-    for (let rowIdx = 0; rowIdx < summaryItems.length; rowIdx++) {
-      for (const renderer of summaryItems[rowIdx]) {
-        const col = renderer.getCol();
+    this.drawRows = {};
+    try {
+      for (let rowIdx = 0; rowIdx < summaryItems.length; rowIdx++) {
+        for (const renderer of summaryItems[rowIdx]) {
+          const col = renderer.getCol();
 
-        if (col) {
-          const cellElement = summaryElement.find(`[data-cell-position="${rowIdx},${col}"]`) as HTMLElement;
+          if (col) {
+            const cellElement = summaryElement.find(`[data-cell-position="${rowIdx},${col}"]`) as HTMLElement;
 
-          if (cellElement.firstElementChild) {
-            const cellInfo = {
-              r: rowIdx,
-              c: col,
-            } as CellPositionInfo;
-            renderer.render(cellInfo, cellElement);
+            if (cellElement.firstElementChild) {
+              const cellInfo = {
+                r: rowIdx,
+                c: col,
+              } as CellPositionInfo;
+              renderer.render(cellInfo, cellElement);
+            }
           }
         }
       }
+    } finally {
+      this.drawRows = undefined;
     }
   }
 
@@ -187,9 +215,9 @@ export class Summary {
 
     let leafFields;
     let startGroupIdx = 0;
-    if (type == 'left') {
+    if (type === 'left') {
       leafFields = cfg.fieldHeaderGroup.leafLeft;
-    } else if (type == 'right') {
+    } else if (type === 'right') {
       startGroupIdx = cfg.fixedRightIndex;
       leafFields = cfg.fieldHeaderGroup.leafRight;
     } else {
@@ -215,7 +243,7 @@ export class Summary {
         </thead>
         <tbody></tbody>
       </table>
-      ${type == 'center' ? '' : '<div class="dg-fixed-column-line"></div>'}`;
+      ${type === 'center' ? '' : '<div class="dg-fixed-column-line"></div>'}`;
   }
 
   /**

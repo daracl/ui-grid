@@ -1,8 +1,8 @@
-import { PointerStateMap } from '@/constants';
 import type { ClickManager } from '@/event/ClickManager';
 import type { PointerPosition, PointerSession } from '@/event/PointerSession';
 import type { EventElementType } from '@/types/Event';
 import type { CellInfo, HeaderCellInfo } from '@/types/GridConfig';
+import { PointerStateMap } from '@/constants';
 
 /**
  * shift key check
@@ -176,7 +176,7 @@ export function initPointerSession(
     startTime: Date.now(),
     lastClickTime: 0,
     cellEl: el ?? targetElement,
-    clickManager: clickManager,
+    clickManager,
   };
 }
 

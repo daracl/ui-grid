@@ -1,7 +1,7 @@
-import type { HorizontalRegion } from '@/constants';
-import type { ToolBarRenderer } from '@/renderer/ToolBarRenderer';
 import type { OptionCallback } from './Common';
 import type { EditRendererInfo } from './RendererInfo';
+import type { HorizontalRegion } from '@/constants';
+import type { ToolBarRenderer } from '@/renderer/ToolBarRenderer';
 
 /**
  * ToolbarLayout info

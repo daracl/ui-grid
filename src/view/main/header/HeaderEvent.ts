@@ -1,21 +1,21 @@
 import type { HeaderOptions } from '@t/GridOptions';
 
-import { MOUSE_MOVE_THRESHOLD, PointerStateMap } from '@/constants';
+import type { Header } from './Header';
 import type { DaraElement } from '@/element/DaraElement';
-import { ClickManager } from '@/event/ClickManager';
 import type { BasePointerHandler } from '@/event/PointerHandler';
 import type { PointerSession } from '@/event/PointerSession';
 import type { Config } from '@/types/GridConfig';
+import type { GridMain } from '@/view/GridMain';
+import { MOUSE_MOVE_THRESHOLD, PointerStateMap } from '@/constants';
+import { SELECTED_STYLE_CLASS } from '@/constantStyles';
+import { ClickManager } from '@/event/ClickManager';
+import { hasClass } from '@/util/domUtils';
 import { eventPosition, initPointerSession, isPrimaryPointer, stopPreventCancel } from '@/util/eventUtils';
 import { getHeaderCellInfo, getHeaderResizeCellInfo, isMouseMoved, isSingleSelectionMode } from '@/util/gridUtils';
-import type { GridMain } from '@/view/GridMain';
-import type { Header } from './Header';
 import { HeaderCellClickHandler } from './HeaderCellClickHandler';
 import { HelpButtonEvent } from './HelpButtonEvent';
 import { ResizeHandler } from './ResizeHandler';
 import { SortButtonEvent } from './SortButtonEvent';
-import { hasClass } from '@/util/domUtils';
-import { SELECTED_STYLE_CLASS } from '@/constantStyles';
 
 /**
  * Header class

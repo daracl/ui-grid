@@ -1,6 +1,6 @@
-import { ALL_SELECT_VALUE, MATCH_WHOLE_REGEX } from '@/constants';
-import type { DataManager } from '@/service/DataManager';
 import type { MatchedField, SearchFields, SearchMode, SearchResult, ViewItem } from '@t/Common';
+import type { DataManager } from '@/service/DataManager';
+import { ALL_SELECT_VALUE, MATCH_WHOLE_REGEX } from '@/constants';
 import { arrayCopy, hasOwnProp } from './utils';
 
 const MAX_REGEX_PATTERN_LENGTH = 200;
@@ -104,7 +104,7 @@ export function gridDataSearch(
     }
   }
 
-  return { isOriginal: false, matchCount: matchCount, items: results };
+  return { isOriginal: false, matchCount, items: results };
 }
 
 function getSearchFields(searchList: ViewItem[], dataManager: DataManager, searchFields: SearchFields): string[] {

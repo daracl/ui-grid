@@ -1,7 +1,7 @@
 import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
 import type { GridMain } from '@/view/GridMain';
-import { ToolBarRenderer } from '../ToolBarRenderer';
 import { isFunction, isSafeUrl } from '@/util/utils';
+import { ToolBarRenderer } from '../ToolBarRenderer';
 
 /**
  * link renderer

@@ -1,7 +1,7 @@
 import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
+import type { GridMain } from '@/view/GridMain';
 import { createHTMLElement, getIcon } from '@/util/domUtils';
 import { isPrimaryPointer, stopPreventCancel } from '@/util/eventUtils';
-import type { GridMain } from '@/view/GridMain';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 
 /**
@@ -25,7 +25,7 @@ export class ButtonRenderer extends ToolBarRenderer {
       iconElement.innerHTML = getIcon(this.field.renderer.icon);
       btnElement.appendChild(iconElement);
     } else if (this.field.renderer.iconStyle) {
-      const iconElement = createHTMLElement('span', 'dg-icon ' + this.field.renderer.iconStyle);
+      const iconElement = createHTMLElement('span', `dg-icon ${this.field.renderer.iconStyle}`);
       btnElement.appendChild(iconElement);
     }
 

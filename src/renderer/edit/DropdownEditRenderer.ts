@@ -1,5 +1,9 @@
-import { ALL_SELECT_VALUE, FIELD_LAYER_CLASS } from '@/constants';
+import type { CellInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 import type { ValidResult } from '@/types/ValidResult';
+import type { GridMain } from '@/view/GridMain';
+import { ALL_SELECT_VALUE, FIELD_LAYER_CLASS } from '@/constants';
+import { EditCellRenderer } from '@/renderer/EditCellRenderer';
 import { getElementRect, getLayerElement, innerLayerPosition } from '@/util/domUtils';
 import { getListItemValue, valuesLabelKey, valuesValueKey } from '@/util/gridUtils';
 import {
@@ -8,12 +12,8 @@ import {
   updateDropdownSelection,
   updateSelectValues,
 } from '@/util/rendererUtils';
-import { isArray, isFunction, replaceXss } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
-import type { CellInfo } from '@t/GridConfig';
-import type { FieldItem } from '@t/GridField';
-import { EditCellRenderer } from '@/renderer/EditCellRenderer';
 import { getRendererVariantClass } from '@/util/styleUtils';
+import { isArray, isFunction, replaceXss } from '@/util/utils';
 
 /**
  * dropdown edit renderer
@@ -60,8 +60,8 @@ export class DropdownEditRenderer extends EditCellRenderer {
   }
 
   public render(cellInfo: CellInfo, cellElement: HTMLElement): void {
-    if (this.currentEditRow == cellInfo.rowIndex) {
-      if (window.getComputedStyle(this.dropdownElement).display == 'block') {
+    if (this.currentEditRow === cellInfo.rowIndex) {
+      if (window.getComputedStyle(this.dropdownElement).display === 'block') {
         this.dropdownElement.style.display = 'none';
         return;
       }
@@ -98,7 +98,7 @@ export class DropdownEditRenderer extends EditCellRenderer {
 
       this.listItems = listItems;
 
-      if (this.useIncludeAllOption && listItems.filter((item) => item[valueKey] == ALL_SELECT_VALUE).length < 1) {
+      if (this.useIncludeAllOption && listItems.filter((item) => item[valueKey] === ALL_SELECT_VALUE).length < 1) {
         const allItem: any = {};
         allItem[this.valueKey] = ALL_SELECT_VALUE;
         allItem[this.labelKey] = this.language.getMessage('select.all');

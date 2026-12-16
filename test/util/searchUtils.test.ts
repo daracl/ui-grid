@@ -1,7 +1,7 @@
-import { gridDataSearch } from '../../src/util/searchUtils';
-import { ROW_FIELD } from '../../src/constants';
-import type { ViewItem } from '../../src/types/Common';
 import type { DataManager } from '../../src/service/DataManager';
+import type { ViewItem } from '../../src/types/Common';
+import { ROW_FIELD } from '../../src/constants';
+import { gridDataSearch } from '../../src/util/searchUtils';
 import { merge } from '../../src/util/utils';
 
 /*
@@ -190,7 +190,7 @@ function searchExecute(employeeList: any[], keyword: string, opts: any) {
   const allFieldNames: string[] = [];
 
   for (const key in employeeList[0]) {
-    allFieldNames.push(key + '');
+    allFieldNames.push(`${key}`);
   }
 
   opts = merge(

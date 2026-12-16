@@ -1,11 +1,11 @@
+import type { BodyContext } from './BodyContext';
+import type { BodyRenderer } from './BodyRenderer';
 import type { RowId } from '@/types/Common';
+import type { CellInfo } from '@/types/GridConfig';
+
 import { BodyCellStyleMap, ROW_CHECK_NAME } from '@/constants';
 import { getCheckboxMode } from '@/util/gridUtils';
 import { copyStringToClipboard, isArray } from '@/util/utils';
-
-import type { BodyContext } from './BodyContext';
-import type { BodyRenderer } from './BodyRenderer';
-import type { CellInfo } from '@/types/GridConfig';
 
 /**
  * Body Row Check / Selection 관리

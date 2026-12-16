@@ -1,13 +1,13 @@
-import { selectCellOnInteraction } from '@/selection/selectCellOnInteraction';
-import { isMultipleSelectionMode } from '@/util/gridUtils';
-import type { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
-import { viewRendererClickEvent } from '@/event/renderEvents';
-import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
-import { isSafeUrl } from '@/util/utils';
-import type { RefOptionValue } from '@/types/RefValue';
-import type { GridMain } from '@/view/GridMain';
 import type { CellInfo, Config } from '@t/GridConfig';
 import type { FieldItem } from '@t/GridField';
+import type { RefOptionValue } from '@/types/RefValue';
+import type { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
+import type { GridMain } from '@/view/GridMain';
+import { viewRendererClickEvent } from '@/event/renderEvents';
+import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
+import { selectCellOnInteraction } from '@/selection/selectCellOnInteraction';
+import { isMultipleSelectionMode } from '@/util/gridUtils';
+import { isSafeUrl } from '@/util/utils';
 
 /**
  * link renderer

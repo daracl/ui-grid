@@ -1,7 +1,8 @@
 /** @jest-environment node */
+
+import type { FieldItem } from '@/types/GridField';
 import { JsonConverter } from '@/export/json/JsonConverter';
 import { createJsonData } from '@/export/json/JsonExport';
-import type { FieldItem } from '@/types/GridField';
 
 describe('JSON 내보내기', () => {
   const converter = new JsonConverter();

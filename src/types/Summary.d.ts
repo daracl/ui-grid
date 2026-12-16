@@ -1,6 +1,6 @@
-import type { VerticalPosition } from '@/constants';
 import type { DisplayFormatOptions, OptionCallback } from './Common';
 import type { FieldItem } from './GridField';
+import type { VerticalPosition } from '@/constants';
 
 export interface SummaryOptions {
   /**

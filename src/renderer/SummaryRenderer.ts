@@ -1,12 +1,12 @@
-import { TEXT_ALIGN_STYLE } from '@/constantStyles';
+import type { CellPositionInfo, Config } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 import type { SummaryItem } from '@/types/Summary';
+import type { GridMain } from '@/view/GridMain';
+import { TEXT_ALIGN_STYLE } from '@/constantStyles';
 import { formatValue } from '@/util/formatUtils';
 import { calculateGroupSummary } from '@/util/groupSummaryUtils';
 import { resolveClassName } from '@/util/styleUtils';
 import { isFunction } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
-import type { Config, CellPositionInfo } from '@t/GridConfig';
-import type { FieldItem } from '@t/GridField';
 
 /**
  * summary Render
@@ -72,11 +72,10 @@ export abstract class SummaryRenderer {
   public getValue(): any {
     const summaryItem = this.summaryItem;
     const displayFormat = summaryItem.displayFormat ?? this.field?.displayFormat;
-    const dataManager = this.cfg.dataManager;
-
-    const items = dataManager.getAllRowItems();
-
     const expression = summaryItem.expression;
+
+    // 사용자 함수에는 복사본을 넘기고, 내장 집계와 건수 확인은 복사 없이 원본 행을 읽는다
+    const items = this.gridMain.getSummary().getRowItems(isFunction(expression));
 
     const summaryValue: any = { formatValue: '' };
 

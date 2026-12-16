@@ -1,10 +1,10 @@
+import type { FieldItem } from '@/types/GridField';
+import type { SummaryItem } from '@/types/Summary';
+import type { GridMain } from '@/view/GridMain';
+import { GroupPdfRenderer } from '@/export/pdf/GroupPdfRenderer';
+import { SummaryTextRenderer } from '@/renderer/summary/SummaryTextRenderer';
 import { calculateGroupSummary, getGroupSummaries } from '@/util/groupSummaryUtils';
 import { calcSummary } from '@/util/mathUtils';
-import { SummaryTextRenderer } from '@/renderer/summary/SummaryTextRenderer';
-import { GroupPdfRenderer } from '@/export/pdf/GroupPdfRenderer';
-import type { SummaryItem } from '@/types/Summary';
-import type { FieldItem } from '@/types/GridField';
-import type { GridMain } from '@/view/GridMain';
 
 it('calculates numeric expressions, counts rows and handles missing group settings', () => {
   const rows = [{ value: 10 }, { value: '20' }, { value: null }, { value: '' }, { value: Infinity }, { value: 'invalid' }];
@@ -25,6 +25,7 @@ it('shares field resolution, numeric calculations and formatting across summary 
   const main = {
     i18n: () => ({}),
     config: () => ({ dataManager: { getAllRowItems: () => rows } }),
+    getSummary: () => ({ getRowItems: () => rows }),
   } as unknown as GridMain;
   const summary: SummaryItem = {
     field: 'amount',

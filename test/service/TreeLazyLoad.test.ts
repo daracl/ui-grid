@@ -1,5 +1,5 @@
-import { ItemStatusMap, ROW_FIELD } from '@/constants';
 import type { GridOptions } from '@/types/GridOptions';
+import { ItemStatusMap, ROW_FIELD } from '@/constants';
 
 /** 트리 노드를 펼칠 때 하위 노드를 지연 로딩하는 동작을 확인한다. */
 describe('트리 지연 로딩(lazyLoad)', () => {

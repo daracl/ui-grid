@@ -1,6 +1,13 @@
+import type { BodyEvent } from './BodyEvent';
 import type {
   MovePosition,
 } from '@/constants';
+import type { PointerContext } from '@/event/PointerContext';
+import type { PointerSession } from '@/event/PointerSession';
+import type { ViewItem } from '@/types/Common';
+import type { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
+import type { RowMoveOptions } from '@/types/GridOptions';
+import type { Language } from '@/util/Language';
 import {
   HIDDEN_ELEMENT_SELECTOR,
   MovePositionMap,
@@ -8,16 +15,9 @@ import {
   ROW_DRAG_HANDLE_NAME,
   ROW_FIELD,
 } from '@/constants';
-import type { PointerContext } from '@/event/PointerContext';
-import type { PointerSession } from '@/event/PointerSession';
-import type { ViewItem } from '@/types/Common';
-import type { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
-import type { RowMoveOptions } from '@/types/GridOptions';
 import { getElementRect } from '@/util/domUtils';
 import { dragVerticalMovePosition, isCellSelectionMode, isRowSelectionMode, isSequential } from '@/util/gridUtils';
-import type { Language } from '@/util/Language';
 import { setSafeHtml } from '@/util/utils';
-import type { BodyEvent } from './BodyEvent';
 import { CellClickHandler } from './CellClickHandler';
 
 /**
@@ -136,9 +136,9 @@ export class RowMoveHandler extends CellClickHandler {
         const lastCol = colLength - 1;
         for (const [, range] of allRange) {
           const { minIdx, maxIdx } = range;
-          if (range.minCol == startCol && lastCol == range.maxCol) {
+          if (range.minCol === startCol && lastCol === range.maxCol) {
             for (let idx = minIdx; idx <= maxIdx; idx++) {
-              if (range.mode == 'remove') {
+              if (range.mode === 'remove') {
                 const removeIdx = moveRowIndexs.indexOf(idx);
 
                 if (removeIdx !== -1) {
@@ -160,7 +160,7 @@ export class RowMoveHandler extends CellClickHandler {
 
           for (let idx = minIdx; idx <= maxIdx; idx++) {
             if (this.selectionInfo.isCellSelection(range, idx, col)) {
-              if (range.mode == 'remove') {
+              if (range.mode === 'remove') {
                 const removeIdx = moveRowIndexs.indexOf(idx);
 
                 if (removeIdx !== -1) {
@@ -202,7 +202,7 @@ export class RowMoveHandler extends CellClickHandler {
       moveItems.push(moveStartItem.item);
     }
 
-    if (rowMoveOptions?.dragStart?.({ moveItems: moveItems }) === false) {
+    if (rowMoveOptions?.dragStart?.({ moveItems }) === false) {
       return false;
     }
 
@@ -238,7 +238,7 @@ export class RowMoveHandler extends CellClickHandler {
 
   /** move 중 */
   onPointerMove(session: PointerSession) {
-    if (session.state != PointerStateMap.DRAGGING) return;
+    if (session.state !== PointerStateMap.DRAGGING) return;
     const cfg = this.cfg;
     const bounds = this.gridBounds;
     const { x, y } = session.currentPos;
@@ -326,8 +326,8 @@ export class RowMoveHandler extends CellClickHandler {
     if (
       this.rowMoveOptions.dragOver?.({
         moveItems: this.moveViewItems,
-        dropItemIdx: dropItemIdx,
-        position: position,
+        dropItemIdx,
+        position,
       }) === false
     ) {
       this.preventDrop();
@@ -372,9 +372,9 @@ export class RowMoveHandler extends CellClickHandler {
 
     if (
       rowMoveOptions?.drop?.({
-        moveItems: moveItems,
-        dropItemIdx: position == MovePositionMap.AFTER ? dropRowIdx - 1 : dropRowIdx,
-        position: position,
+        moveItems,
+        dropItemIdx: position === MovePositionMap.AFTER ? dropRowIdx - 1 : dropRowIdx,
+        position,
       }) === false
     ) {
       return;
@@ -412,8 +412,8 @@ export class RowMoveHandler extends CellClickHandler {
 
     const moveRange: any = {
       startIdx: dropRowIdx,
-      startCol: startCol,
-      endCol: endCol,
+      startCol,
+      endCol,
       endIdx: dropRowIdx + moveRowIndexs.length - 1,
     };
 
@@ -426,6 +426,6 @@ export class RowMoveHandler extends CellClickHandler {
     );
 
     this.context.gridMain.getBody().dataDraw('dragmove_redraw');
-    rowMoveOptions?.dragEnd?.({ moveItems: moveItems, dropItemIdx: dropRowIdx, position: position });
+    rowMoveOptions?.dragEnd?.({ moveItems, dropItemIdx: dropRowIdx, position });
   }
 }

@@ -1,8 +1,8 @@
-import { ItemStatusMap, ROW_FIELD } from '@/constants';
-import { TEXT_ALIGN_STYLE } from '@/constantStyles';
-import type { GridMain } from '@/view/GridMain';
 import type { CellInfo } from '@t/GridConfig';
 import type { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import { ItemStatusMap, ROW_FIELD } from '@/constants';
+import { TEXT_ALIGN_STYLE } from '@/constantStyles';
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
 
 /**
@@ -21,17 +21,17 @@ export class AsideModifyInfoRenderer extends ViewCellRenderer {
     const item = cellInfo.item;
 
     const cudValue = item[ROW_FIELD.CUD];
-    if (cudValue == ItemStatusMap.CREATE) {
+    if (cudValue === ItemStatusMap.CREATE) {
       element.textContent = 'C';
       return;
     }
 
-    if (cudValue == ItemStatusMap.MODIFY) {
+    if (cudValue === ItemStatusMap.MODIFY) {
       element.textContent = 'M';
       return;
     }
 
-    if (cudValue == ItemStatusMap.DELETE) {
+    if (cudValue === ItemStatusMap.DELETE) {
       element.textContent = 'D';
       return;
     }

@@ -1,8 +1,8 @@
-import { ItemStatusMap, ROW_FIELD } from '@/constants';
-import { DataSourceError } from '@/service/remote/DataSourceError';
 import type { ChangeSet, DataSourceOptions, HttpRequest, LoadResult } from '@/types/DataSource';
 import type { GridOptions } from '@/types/GridOptions';
 import type { GridMain } from '@/view/GridMain';
+import { ItemStatusMap, ROW_FIELD } from '@/constants';
+import { DataSourceError } from '@/service/remote/DataSourceError';
 
 type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void; reject: (error: unknown) => void };
 
@@ -899,7 +899,7 @@ describe('RemoteDataController (dataSource)', () => {
             seen.push([info.status, info.ok, response]);
             if (!info.ok && info.status === 401) throw new DataSourceError('HTTP', response.message, info.status, response);
             if (!info.ok && info.status === 403) throw info.error; // 기본 오류 그대로
-            throw new Error('서버 오류: ' + response.message);
+            throw new Error(`서버 오류: ${response.message}`);
           },
         });
 
@@ -1003,7 +1003,7 @@ describe('RemoteDataController (dataSource)', () => {
       const httpError = (status: number, body: unknown, extra: Record<string, unknown> = {}) => ({
         type: 'http',
         status,
-        statusText: 'ST' + status,
+        statusText: `ST${status}`,
         responseText: typeof body === 'string' ? body : JSON.stringify(body),
         ...extra,
       });
@@ -1108,7 +1108,7 @@ describe('RemoteDataController (dataSource)', () => {
           save: { url: '/s' },
           request,
           errorFilter: (error, operation, info) => {
-            throw new DataSourceError('HTTP', operation + ': ' + (info.data as { message: string }).message, error.status);
+            throw new DataSourceError('HTTP', `${operation}: ${(info.data as { message: string }).message}`, error.status);
           },
         });
         await grid.load();

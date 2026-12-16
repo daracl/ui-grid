@@ -1,8 +1,8 @@
-import type { TextAlignType, WhiteSpaceType } from '@/constantStyles';
-import type { EditCellRenderer } from '@/renderer/EditCellRenderer';
-import type { CellRenderer } from '@/renderer/CellRenderer';
 import type { DisplayFormatOptions, OptionCallback } from './Common';
 import type { EditRendererInfo, ViewRendererInfo } from './RendererInfo';
+import type { TextAlignType, WhiteSpaceType } from '@/constantStyles';
+import type { CellRenderer } from '@/renderer/CellRenderer';
+import type { EditCellRenderer } from '@/renderer/EditCellRenderer';
 
 /**
  * Field info

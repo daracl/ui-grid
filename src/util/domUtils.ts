@@ -1,11 +1,12 @@
-import { hasClass, getBrowserSize, getScrollPosition, outerLayerPosition } from '@daracl/core/utils';
-export { hasClass, getBrowserSize, getScrollPosition, outerLayerPosition };
+import { getBrowserSize, getScrollPosition, hasClass, outerLayerPosition } from '@daracl/core/utils';
 
 import { ALL_ICONS } from '@/constantIcons';
 import { LAYER_ATTR_NAME } from '@/constants';
 
+export { getBrowserSize, getScrollPosition, hasClass, outerLayerPosition };
+
 export function eqAttributeValue(element: HTMLElement, attr: string, value: string) {
-  return element.getAttribute(attr) == value;
+  return element.getAttribute(attr) === value;
 }
 
 /**
@@ -179,7 +180,7 @@ export function innerLayerPosition(
   }
 
   return {
-    top: top,
+    top,
     left: elementRect.left - rendererContainer.left,
     height: layerHeight,
     width: elementRect.width,

@@ -1,7 +1,7 @@
-import { ALL_SELECT_VALUE } from '@/constants';
 import type { SearchMode } from '@/types/Common';
-import { merge } from '@/util/utils';
 import type { GridMain } from '@/view/GridMain';
+import { ALL_SELECT_VALUE } from '@/constants';
+import { merge } from '@/util/utils';
 import { DataSearch } from './DataSearch';
 
 /**
@@ -24,11 +24,11 @@ export class ApiDataSearch extends DataSearch {
 
     const options = merge({}, this.defaultSearchOpts, opts);
 
-    if (options.searchFields == ALL_SELECT_VALUE) {
+    if (options.searchFields === ALL_SELECT_VALUE) {
       options.searchFields = this.allFieldNames;
     }
 
-    if (searchText == '') {
+    if (searchText === '') {
       cfg.searchEnabled = false;
       this.setMatchCountText(true);
       this.gridMain.getBody().clearSearchHighlight();
@@ -46,6 +46,6 @@ export class ApiDataSearch extends DataSearch {
   }
 
   setMatchCountText(_clear = false) {
-    return;
+
   }
 }

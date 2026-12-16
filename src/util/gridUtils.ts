@@ -1,15 +1,16 @@
-import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
-import { isMouseMoved, parseClipboard } from '@daracl/core/utils';
-export { isMouseMoved, parseClipboard };
-
-import type { ScrollDirectionY } from '@/constants';
-import { ItemStatusMap, ROW_FIELD, ScrollDirectionXMap, SelectionModeMap } from '@/constants';
 import type { CellInfo, Config, HeaderCellInfo, ScrollInfo } from '@t/GridConfig';
 import type { FieldItem } from '@t/GridField';
+
 import type { GridOptions } from '@t/GridOptions';
 import type { EditRendererInfo } from '@t/RendererInfo';
+import type { ScrollDirectionY } from '@/constants';
+import { isMouseMoved, parseClipboard } from '@daracl/core/utils';
+import { ItemStatusMap, ROW_FIELD, ScrollDirectionXMap, SelectionModeMap } from '@/constants';
+import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import { ScrollDirectionYMap } from '../constants';
 import { intValue, isArray, isNumber, isString, stringSplit } from './utils';
+
+export { isMouseMoved, parseClipboard };
 
 /**
  * 왼쪽 고정 컬럼 여부 체크.
@@ -54,15 +55,15 @@ export const getFieldRegion = (cfg: Config, field: FieldItem): 'left' | 'center'
  * @type {string} selection mode
  */
 export const isMultipleSelectionMode = (selectionMode: string): boolean => {
-  return selectionMode == SelectionModeMap.multiRow || selectionMode == SelectionModeMap.multiCell;
+  return selectionMode === SelectionModeMap.multiRow || selectionMode === SelectionModeMap.multiCell;
 };
 
 export const isSingleSelectionMode = (selectionMode: string): boolean => {
-  return selectionMode == SelectionModeMap.cell || selectionMode == SelectionModeMap.row;
+  return selectionMode === SelectionModeMap.cell || selectionMode === SelectionModeMap.row;
 };
 
 export const isMultipleCellSelectionMode = (selectionMode: string): boolean => {
-  return selectionMode == SelectionModeMap.multiCell;
+  return selectionMode === SelectionModeMap.multiCell;
 };
 
 /**
@@ -72,7 +73,7 @@ export const isMultipleCellSelectionMode = (selectionMode: string): boolean => {
  * @returns {boolean}
  */
 export const isRowSelectionMode = (selectionMode: string): boolean => {
-  return selectionMode == SelectionModeMap.multiRow || selectionMode == SelectionModeMap.row;
+  return selectionMode === SelectionModeMap.multiRow || selectionMode === SelectionModeMap.row;
 };
 
 /**
@@ -81,7 +82,7 @@ export const isRowSelectionMode = (selectionMode: string): boolean => {
  * @returns boolean cell selection 여부
  */
 export const isCellSelectionMode = (selectionMode: string): boolean => {
-  return selectionMode == SelectionModeMap.multiCell || selectionMode == SelectionModeMap.cell;
+  return selectionMode === SelectionModeMap.multiCell || selectionMode === SelectionModeMap.cell;
 };
 
 /**
@@ -99,10 +100,10 @@ export const getCellInfo = (cfg: Config, cellElement: HTMLElement): CellInfo => 
   return {
     r: posInfo.r,
     c: col,
-    rowIndex: rowIndex,
+    rowIndex,
     field: cfg.currentFields[posInfo.c],
     item: cfg.dataManager.getRowItem(viewItem.id),
-    viewItem: viewItem,
+    viewItem,
   };
 };
 
@@ -418,10 +419,10 @@ export const dragHorizontalMovePosition = (
   }
 
   if (
-    (scrollDirectionX === ScrollDirectionXMap.LEFT && (isFixedLeftPostion(cfg, startCol) || cfg.scroll.left == 0))
+    (scrollDirectionX === ScrollDirectionXMap.LEFT && (isFixedLeftPostion(cfg, startCol) || cfg.scroll.left === 0))
     || (scrollDirectionX === ScrollDirectionXMap.RIGHT
       && (isFixedRightPostion(cfg, startCol)
-        || totalCells - (fixedRightIndex > 0 ? totalCells - fixedRightIndex : 0) - 1 == cfg.scroll.insideEndCol))
+        || totalCells - (fixedRightIndex > 0 ? totalCells - fixedRightIndex : 0) - 1 === cfg.scroll.insideEndCol))
   ) {
     scrollDirectionX = null;
   }
@@ -463,13 +464,13 @@ export const createNewItems = (fields: FieldItem[], createCount = 1): any[] => {
  * @returns "all" (전체 선택), "partial" (일부 선택), "none" (선택 없음)
  */
 export const getCheckboxMode = (checkLength: number, itemLength: number) => {
-  if (checkLength == 0) return 'none';
-  if (checkLength == itemLength) return 'all';
+  if (checkLength === 0) return 'none';
+  if (checkLength === itemLength) return 'all';
   return 'partial';
 };
 
 export const isImageType = (type: string) => {
-  return type == 'image';
+  return type === 'image';
 };
 
 /**

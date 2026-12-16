@@ -3,21 +3,32 @@ import type { RowId } from '@/types/Common';
 const isRow = (item: any): item is Record<string, any> =>
   item !== null && typeof item === 'object' && !Array.isArray(item);
 
+/** 기존 행을 매번 훑지 않고 이미 있는 행·ID인지 바로 확인하는 조회 함수 */
+export interface ExistingRowLookup {
+  hasRow: (item: any) => boolean;
+  hasId: (id: RowId) => boolean;
+}
+
 /** 잘못된 행만 제외한다. ID는 첫 행/기존 행 우선이며 누락 ID는 초기화 단계에서 생성한다. */
 export function filterInputRows(
   items: any[],
   idFields: string[],
-  existing: Iterable<any> = [],
+  existing: Iterable<any> | ExistingRowLookup = [],
   childrenField?: string,
 ): any[] {
   if (!Array.isArray(items)) throw new TypeError('items must be an array');
   const ids = idFields.map(() => new Set<RowId>());
   const seen = new Set<any>();
-  for (const item of existing) {
-    seen.add(item);
-    idFields.forEach((field, index) => {
-      if (item[field] != null) ids[index].add(item[field]);
-    });
+  // 조회 함수를 받으면 기존 행 전체로 집합을 만들지 않는다. ID 필드가 하나일 때만 쓴다.
+  const lookup = Symbol.iterator in existing ? undefined : existing;
+  if (lookup && idFields.length !== 1) throw new Error('ExistingRowLookup supports a single id field');
+  if (!lookup) {
+    for (const item of existing as Iterable<any>) {
+      seen.add(item);
+      idFields.forEach((field, index) => {
+        if (item[field] != null) ids[index].add(item[field]);
+      });
+    }
   }
 
   // 중첩 입력을 변경하기 전에 순환에 참여하는 객체를 찾는다. 깊이에 비례한 호출 스택을 사용하지 않는다.
@@ -90,9 +101,10 @@ export function filterInputRows(
         id != null
         && ((typeof id !== 'string' && typeof id !== 'number')
           || (typeof id === 'number' && !Number.isFinite(id))
-          || ids[index].has(id)),
+          || ids[index].has(id)
+          || lookup?.hasId(id)),
     );
-    const accepted = !seen.has(item) && !cyclic.has(item) && !invalid;
+    const accepted = !seen.has(item) && !lookup?.hasRow(item) && !cyclic.has(item) && !invalid;
     let childTarget = target;
     if (accepted) {
       values.forEach((id, index) => {

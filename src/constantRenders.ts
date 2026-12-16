@@ -1,8 +1,8 @@
 import * as EditCellRenderer from './renderer/edit';
 
-import * as ViewCellRenderer from './renderer/view';
-
 import * as ToolbarRenderer from './renderer/toolbar';
+
+import * as ViewCellRenderer from './renderer/view';
 
 export const ASIDE_RENDERER: any = {
   lineNumber: ViewCellRenderer.AsideLineNumberRenderer,

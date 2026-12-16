@@ -1,7 +1,7 @@
-import type { BodyStyle, ThemeType } from '@/constantStyles';
-import { BODY_STYLE, GRID_THEME } from '@/constantStyles';
-import type { DaraElement } from '@/element/DaraElement';
 import type { Config } from '@t/GridConfig';
+import type { BodyStyle, ThemeType } from '@/constantStyles';
+import type { DaraElement } from '@/element/DaraElement';
+import { BODY_STYLE, GRID_THEME } from '@/constantStyles';
 
 /**
  * 그리드 테마를 적용한다.
@@ -47,7 +47,7 @@ export function applyBodyStyle(layoutElement: DaraElement, styleName: BodyStyle)
     .filter((value) => value !== styleName)
     .map((value) => `dg-style-${value}`);
 
-  const newStyle = 'dg-style-' + BODY_STYLE[styleName];
+  const newStyle = `dg-style-${BODY_STYLE[styleName]}`;
 
   layoutElement.removeClass(...otherStyles);
   if (!layoutElement.hasClass(newStyle)) {

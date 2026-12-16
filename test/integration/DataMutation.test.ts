@@ -1,7 +1,7 @@
-import { ItemStatusMap, ROW_FIELD } from '@/constants';
-import type { CustomSortingCallback, GridOptions } from '@/types/GridOptions';
 import type { SearchMode } from '@/types/Common';
+import type { CustomSortingCallback, GridOptions } from '@/types/GridOptions';
 import type { GridMain } from '@/view/GridMain';
+import { ItemStatusMap, ROW_FIELD } from '@/constants';
 
 describe('데이터 변경과 공개 조회·정렬 계약', () => {
   let DaraGrid: typeof import('@/DaraGrid').DaraGrid;
@@ -279,6 +279,126 @@ describe('데이터 변경과 공개 조회·정렬 계약', () => {
     expect(grid.getItems().map((item) => item.id)).toEqual(['a', 'b']);
     grid.search('A', { searchFields: ['category'], hideNonMatched: false } as SearchMode);
     expect(grid.getItems()).toHaveLength(3);
+  });
+
+  it('요약은 한 번 그릴 때 행 목록을 한 번만 복사하고 변경을 반영한다', () => {
+    const seen: Record<string, unknown>[][] = [];
+    const callback = (rows: Record<string, unknown>[]) => {
+      seen.push(rows);
+      return rows.length;
+    };
+    const { grid, manager, main, element } = create({
+      summary: {
+        items: [[
+          { name: 'category', expression: callback },
+          { name: 'amount', expression: 'sum' },
+        ]],
+      },
+    });
+    const texts = () => Array.from(element.querySelectorAll('.dg-summary [data-cell-position]'), (el) => el.textContent?.trim());
+    expect(texts()).toEqual(expect.arrayContaining(['3', '10']));
+    // 사용자 함수는 내부 필드를 뺀 복사본을 받는다
+    expect(Object.keys(seen[0][0]).some((key) => key.startsWith('_dg'))).toBe(false);
+    expect(seen[0][0]).not.toBe(grid.getItemById('a'));
+
+    const copy = jest.spyOn(manager, 'getAllRowItems');
+    main.getSummary().drawData();
+    expect(copy).toHaveBeenCalledTimes(1);
+
+    grid.updateItems([{ id: 'a', amount: 15 }]);
+    grid.addItems([{ id: 'd', category: 'C', amount: 1 }]);
+    expect(texts()).toEqual(expect.arrayContaining(['4', '21']));
+  });
+
+  it('정렬 중 소량 수정과 검색은 전체를 다시 정렬하지 않고도 정렬 결과를 유지한다', () => {
+    const { grid, manager, main } = create();
+    const field = main.config().currentFields.find((field) => field.name === 'amount')!;
+    manager.dataSort(
+      [{ name: 'amount', field, ascOrder: true, sortCell: field.$colSeq }],
+      grid.getOptions().header.sort,
+    );
+    const ids = () => grid.getItems().map((item) => item.id);
+    expect(ids()).toEqual(['c', 'b', 'a']);
+
+    const sortItems = jest.spyOn(manager as never, 'sortItems');
+    // 정렬 키가 아닌 필드만 바뀌면 순서를 그대로 둔다
+    grid.updateItems([{ id: 'a', category: 'Z' }]);
+    expect(ids()).toEqual(['c', 'b', 'a']);
+    // 정렬 키가 바뀐 행만 다시 배치한다
+    grid.updateItems([{ id: 'a', amount: 1 }]);
+    expect(ids()).toEqual(['a', 'c', 'b']);
+    // 같은 값은 원래 순서(b, c)를 따른다
+    grid.updateItems([{ id: 'b', amount: 2 }]);
+    expect(ids()).toEqual(['a', 'b', 'c']);
+    grid.updateItems([{ id: 'a', amount: 9 }, { id: 'c', amount: 0 }]);
+    expect(ids()).toEqual(['c', 'b', 'a']);
+
+    // 검색 결과도 정렬 순서를 유지한다
+    grid.search('A', { searchFields: ['category'], hideNonMatched: true } as SearchMode);
+    expect(ids()).toEqual(['b']);
+    grid.updateItems([{ id: 'a', category: 'A' }]);
+    expect(ids()).toEqual(['b', 'a']);
+    grid.search('', {} as SearchMode);
+    expect(ids()).toEqual(['c', 'b', 'a']);
+    expect(sortItems).not.toHaveBeenCalled();
+
+    // 다시 정렬한 결과와 같다
+    manager.dataSort(
+      [{ name: 'amount', field, ascOrder: true, sortCell: field.$colSeq }],
+      grid.getOptions().header.sort,
+    );
+    expect(ids()).toEqual(['c', 'b', 'a']);
+  });
+
+  it('정렬 중 무작위 추가·수정·삭제·검색 결과가 처음부터 정렬한 결과와 같다', () => {
+    let seed = 7;
+    const random = (max: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed % max;
+    };
+    const row = (id: number) => ({ id, category: random(2) ? 'A' : 'B', amount: random(5) });
+    const { grid, manager, main } = create({ items: Array.from({ length: 60 }, (_, i) => row(i)) });
+    const field = main.config().currentFields.find((field) => field.name === 'amount')!;
+    manager.dataSort(
+      [{ name: 'amount', field, ascOrder: false, sortCell: field.$colSeq }],
+      grid.getOptions().header.sort,
+    );
+
+    let nextId = 1000;
+    let keyword = '';
+    for (let step = 0; step < 120; step++) {
+      const all = grid.getAllItems();
+      const target = all[random(all.length)].id;
+      const action = random(6);
+      if (action === 0) grid.addItems([row(nextId++)]);
+      else if (action === 1) grid.removeItems([target]);
+      else if (action === 2) grid.updateItems([{ id: target, amount: random(5) }]);
+      else if (action === 3) grid.updateItems([{ id: target, category: random(2) ? 'A' : 'B' }]);
+      else if (action === 4) grid.updateItems(all.slice(0, 3).map((item) => ({ id: item.id, amount: random(5), category: 'A' })));
+      else {
+        keyword = keyword ? '' : 'A';
+        grid.search(keyword, { searchFields: ['category'], hideNonMatched: true } as SearchMode);
+      }
+
+      // 원래 순서의 전체 행을 검색 조건으로 거른 뒤 안정 정렬한 결과와 비교한다
+      const expected = grid.getAllItems()
+        .filter((item) => !keyword || item.category === 'A')
+        .sort((a, b) => b.amount - a.amount)
+        .map((item) => item.id);
+      expect(grid.getItems().map((item) => item.id)).toEqual(expected);
+    }
+  });
+
+  it('searchFields 를 문자열로 주든 배열로 주든 같은 조건으로 본다', () => {
+    const { grid, manager } = create();
+    const getSearchData = jest.spyOn(manager as never, 'getSearchData');
+    grid.search('A', { searchFields: ['category'] } as SearchMode);
+    expect(getSearchData).toHaveBeenCalledTimes(1);
+    grid.search('A', { searchFields: 'category' } as SearchMode);
+    grid.search('A', { searchFields: ['category'] } as SearchMode);
+    expect(getSearchData).toHaveBeenCalledTimes(1);
+    grid.search('A', { searchFields: 'amount' } as SearchMode);
+    expect(getSearchData).toHaveBeenCalledTimes(2);
   });
 
   it.each([false, true])('페이징 개수·필터·정렬과 전체 조회를 함께 유지한다 (그룹: %s)', (grouped) => {

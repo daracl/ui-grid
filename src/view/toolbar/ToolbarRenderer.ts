@@ -1,14 +1,14 @@
-import { TOOLBAR_RENDERER } from '@/constantRenders';
-import { DEFAULT_EDIT_RENDERER_INFO, DEFAULT_TOOLBAR_FIELD_INFO } from '@/defaultGridOption';
-
 import type { ToolbarOptions } from '@/types/GridOptions';
 import type { ResolvedToolbarFieldItem, ResolvedToolbarLayout, ToolbarFieldItem } from '@/types/Toolbar';
 
-import { normalizeCssLength } from '@/util/styleUtils';
-import { isArray, isNumber, merge, replaceXss } from '@/util/utils';
-import { createHTMLElement } from '@/util/domUtils';
-
 import type { GridMain } from '@/view/GridMain';
+import { TOOLBAR_RENDERER } from '@/constantRenders';
+
+import { DEFAULT_EDIT_RENDERER_INFO, DEFAULT_TOOLBAR_FIELD_INFO } from '@/defaultGridOption';
+import { createHTMLElement } from '@/util/domUtils';
+import { normalizeCssLength } from '@/util/styleUtils';
+
+import { isArray, isNumber, merge, replaceXss } from '@/util/utils';
 
 export class ToolbarRenderer {
   private readonly gridMain: GridMain;

@@ -1,11 +1,11 @@
 import type { CellInfo } from '@t/GridConfig';
 import type { FieldItem } from '@t/GridField';
-import { BodyCellStyleMap, ROW_FIELD } from '@/constants';
-import { removeClass, resolveClassName } from '@/util/styleUtils';
-import { isFixedLeftPostion, isFixedRightPostion } from '@/util/gridUtils';
-
 import type { BodyContext } from './BodyContext';
 import type { BodyMatchInfo } from '@/types/Body';
+import { BodyCellStyleMap, ROW_FIELD } from '@/constants';
+
+import { isFixedLeftPostion, isFixedRightPostion } from '@/util/gridUtils';
+import { removeClass, resolveClassName } from '@/util/styleUtils';
 
 const CELL_HIGHLIGHT_CLASS = 'dg-search-highlight';
 const CELL_MATCH_CLASS = 'dg-search-match';
@@ -30,7 +30,7 @@ export class BodyCell {
 
   /** 시작 Cell Element 반환 */
   public getStartCellElement() {
-    return this.context.bodyElement.find('.dg-cell.' + BodyCellStyleMap.START_CELL);
+    return this.context.bodyElement.find(`.dg-cell.${BodyCellStyleMap.START_CELL}`);
   }
 
   /**
@@ -41,15 +41,15 @@ export class BodyCell {
    * @param rightWidth Right 영역 너비
    */
   public setGridPanelWidth(leftWidth: number, centerWidth: number, rightWidth: number): void {
-    this.context.leftElement.css({ width: leftWidth + 'px' });
+    this.context.leftElement.css({ width: `${leftWidth}px` });
 
     this.context.centerElement.css({
-      'margin-left': leftWidth + 'px',
-      width: centerWidth + 'px',
+      'margin-left': `${leftWidth}px`,
+      width: `${centerWidth}px`,
     });
 
     this.context.rightElement.css({
-      width: rightWidth + 'px',
+      width: `${rightWidth}px`,
     });
   }
 
@@ -155,7 +155,7 @@ export class BodyCell {
   public clearSearchHighlight(): void {
     const bodyElement = this.context.bodyElement;
 
-    removeClass(bodyElement.finds('.dg-cell.' + CELL_HIGHLIGHT_CLASS), CELL_HIGHLIGHT_CLASS, CELL_MATCH_CLASS);
+    removeClass(bodyElement.finds(`.dg-cell.${CELL_HIGHLIGHT_CLASS}`), CELL_HIGHLIGHT_CLASS, CELL_MATCH_CLASS);
   }
 
   /**

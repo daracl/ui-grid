@@ -1,7 +1,7 @@
 import type { FieldItem } from '@/types/GridField';
+import type { RefOptionValue } from '@/types/RefValue';
 import { DropdownRenderer } from '@/renderer/view/DropdownRenderer';
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
-import type { RefOptionValue } from '@/types/RefValue';
 import { normalizeExportValue } from './exportValue';
 
 /** 그리드 렌더러의 표시 포맷·라벨·마스킹을 내보내기에 공통 적용한다. */

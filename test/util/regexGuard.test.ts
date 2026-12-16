@@ -41,7 +41,7 @@ describe('정규식 검색 ReDoS 방어', () => {
 
   it('우회 형태의 위험한 패턴도 검색이 멈추지 않고 일반 텍스트 검색으로 처리된다', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const text = 'a'.repeat(30) + '!';
+    const text = `${'a'.repeat(30)}!`;
     const dm = { getRowItem: (id: number) => ({ id, text }) } as never;
 
     for (const pattern of ['(a+(b)?)+$', '((a+))+$', '((a|aa))+$']) {

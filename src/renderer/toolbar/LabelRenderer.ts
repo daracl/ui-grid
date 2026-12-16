@@ -1,9 +1,9 @@
+import type { OptionCallback } from '@/types/Common';
 import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
 import type { GridMain } from '@/view/GridMain';
-import { ToolBarRenderer } from '../ToolBarRenderer';
 import { createHTMLElement } from '@/util/domUtils';
 import { isFunction } from '@/util/utils';
-import type { OptionCallback } from '@/types/Common';
+import { ToolBarRenderer } from '../ToolBarRenderer';
 
 /**
  * label renderer

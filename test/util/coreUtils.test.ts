@@ -1,8 +1,8 @@
 import * as core from '@daracl/core/utils';
-import * as utils from '../../src/util/utils';
 import * as dom from '../../src/util/domUtils';
 import { parseClipboard } from '../../src/util/gridUtils';
 import { normalizeCssLength } from '../../src/util/styleUtils';
+import * as utils from '../../src/util/utils';
 
 describe('core 공통 유틸 연결과 기존 계약', () => {
   it('공백과 원시 문자열 판별을 core에 위임한다', () => {

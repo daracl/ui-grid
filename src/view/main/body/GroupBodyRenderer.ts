@@ -1,8 +1,8 @@
-import { getGroupSummaryFields, getGroupSummaries, getSummaryField, formatSummaryValue } from '@/util/groupSummaryUtils';
-import { BodyCellStyleMap, LINE_NUMBER_NAME } from '@/constants';
-import type { ViewItem } from '@/types/Common';
 import type { CellInfo } from '@t/GridConfig';
+import type { ViewItem } from '@/types/Common';
+import { BodyCellStyleMap, LINE_NUMBER_NAME } from '@/constants';
 import { getFieldRegion } from '@/util/gridUtils';
+import { formatSummaryValue, getGroupSummaries, getGroupSummaryFields, getSummaryField } from '@/util/groupSummaryUtils';
 import { getRowSpanEnd, getRowSpanKeys } from '@/util/rowSpanUtils';
 import { BodyRenderer } from './BodyRenderer';
 

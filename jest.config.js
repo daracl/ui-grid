@@ -1,4 +1,5 @@
 const { installedCoreSource } = require('./scripts/link-core.cjs');
+
 const core = installedCoreSource();
 
 module.exports = {

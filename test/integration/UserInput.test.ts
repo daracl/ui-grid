@@ -1,5 +1,5 @@
-import { ItemStatusMap, PointerStateMap, ROW_FIELD } from '@/constants';
 import type { GridOptions } from '@/types/GridOptions';
+import { ItemStatusMap, PointerStateMap, ROW_FIELD } from '@/constants';
 
 /** 키보드·붙여넣기·행 이동 등 사용자 입력 경로 테스트 */
 describe('사용자 입력', () => {

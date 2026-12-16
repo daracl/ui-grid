@@ -1,14 +1,14 @@
-import { SCROLL_INSET, SCROLL_THUMB_MIN_SIZE, ScrollDirectionXMap } from '@/constants';
+import type { Config } from '@t/GridConfig';
+import type { ScrollOptions } from '@t/GridOptions';
+import type { Scroll } from './Scroll';
 import type { DaraElement } from '@/element/DaraElement';
+import type { ScrollMoveOptions } from '@/types/Scroll';
+import type { GridMain } from '@/view/GridMain';
+import { SCROLL_INSET, SCROLL_THUMB_MIN_SIZE, ScrollDirectionXMap } from '@/constants';
 import { eqAttributeValue } from '@/util/domUtils';
 import { eventPosition, isClickEvent, stopPreventCancel } from '@/util/eventUtils';
 import { getCenterContentLeft, getHorizontalScrollPosition } from '@/util/gridUtils';
 import { isFunction, isNumber, isString } from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
-import type { Config } from '@t/GridConfig';
-import type { ScrollOptions } from '@t/GridOptions';
-import type { Scroll } from './Scroll';
-import type { ScrollMoveOptions } from '@/types/Scroll';
 
 /**
  * horizontal scroll event
@@ -104,8 +104,8 @@ export class HorizontalScroll {
     let thumbWidth = (hTrackWidth * ((hTrackWidth / totalColWidth) * 100)) / 100;
     thumbWidth = Math.max(thumbWidth, SCROLL_THUMB_MIN_SIZE);
 
-    this.horizontalElement.css({ width: hWidth + 'px' });
-    this.horizontalThumbElement.css({ width: thumbWidth + 'px' });
+    this.horizontalElement.css({ width: `${hWidth}px` });
+    this.horizontalThumbElement.css({ width: `${thumbWidth}px` });
 
     scroll.oneColMove = totalColWidth / cfg.dataInfo.colLength;
     scroll.hWidth = hWidth;
@@ -255,11 +255,11 @@ export class HorizontalScroll {
     );
 
     eventManager.on({ el: horizontalTrackElement, type: 'mouseup touchend touchcancel mouseleave' }, (e: Event) => {
-      if (bgMoveMode == 0) return;
+      if (bgMoveMode === 0) return;
 
       stopPreventCancel(e);
       this.stopRepeat(horizontalScrollTimer);
-      if (bgMoveMode == 1) {
+      if (bgMoveMode === 1) {
         this.moveHorizontalScroll({
           position: this.getHorizontalBgMovePostion(cfg, startEventX, oneColMove, leftFlag, bgMoveCol),
         });
@@ -304,7 +304,7 @@ export class HorizontalScroll {
     );
 
     eventManager.on({ el: scrollButtonElements, type: 'mouseup touchend touchcancel mouseleave' }, (e: Event) => {
-      if (buttonMoveMode == 1) {
+      if (buttonMoveMode === 1) {
         const mode = eqAttributeValue(e.currentTarget as HTMLElement, 'data-dg-mode', 'left');
         this.moveHorizontalScroll({ direction: mode ? ScrollDirectionXMap.LEFT : ScrollDirectionXMap.RIGHT });
       }
@@ -376,7 +376,7 @@ export class HorizontalScroll {
         leftVal += cfg.currentFields[i].$width;
       }
 
-      if (moveObj.direction == 'R') {
+      if (moveObj.direction === 'R') {
         leftVal = leftVal + cfg.currentFields[colIdx].$width;
       }
 
@@ -384,7 +384,7 @@ export class HorizontalScroll {
     } else if (isString(moveObj.direction)) {
       const speed = moveObj.speed || 1;
       leftVal =
-        cfg.scroll.left + (moveObj.direction == ScrollDirectionXMap.LEFT ? -1 : 1) * speed * cfg.scroll.oneColMove;
+        cfg.scroll.left + (moveObj.direction === ScrollDirectionXMap.LEFT ? -1 : 1) * speed * cfg.scroll.oneColMove;
     }
 
     this.moveHorizontalScrollPosition(leftVal, moveObj.drawFlag);
@@ -407,7 +407,7 @@ export class HorizontalScroll {
       leftVal = 0;
     }
 
-    if (scroll.left == leftVal) {
+    if (scroll.left === leftVal) {
       return;
     }
 
@@ -449,9 +449,9 @@ export class HorizontalScroll {
     cfg.scroll.centerLeftPosition = centerLeftPosition;
     this.calcViewCol(cfg, centerLeftPosition);
 
-    this.horizontalThumbElement.css({ left: scroll.left + 'px' });
+    this.horizontalThumbElement.css({ left: `${scroll.left}px` });
 
-    const leftCss = { left: '-' + centerLeftPosition + 'px' };
+    const leftCss = { left: `-${centerLeftPosition}px` };
 
     this.gridMain.getHeader().setCenterElementStyle(leftCss);
     this.gridMain.getBody().setCenterElementStyle(leftCss);
@@ -507,7 +507,7 @@ export class HorizontalScroll {
     scroll.startCol = cfg.fixedLeftIndex + Math.max(startCol, 0);
     scroll.endCol = cfg.fixedLeftIndex + Math.min(endCol, fields.length);
 
-    const colValue = getHorizontalScrollPosition(cfg, itemLeftVal, 'R') != scroll.left ? -1 : 0;
+    const colValue = getHorizontalScrollPosition(cfg, itemLeftVal, 'R') !== scroll.left ? -1 : 0;
     // 화면에 다 보이는 col size
     scroll.insideEndCol = scroll.endCol + colValue;
   }

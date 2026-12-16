@@ -1,10 +1,10 @@
-// 실행: node scripts/audit-boundaries.cjs .tmp/build-<검증 빌드 번호>
-// 정책 결정이 필요한 입력의 실제 결과와 ESM/CJS 소비 동작을 기록한다.
-const { JSDOM } = require('jsdom');
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const assert = require('node:assert/strict');
+// 실행: node scripts/audit-boundaries.cjs .tmp/build-<검증 빌드 번호>
+// 정책 결정이 필요한 입력의 실제 결과와 ESM/CJS 소비 동작을 기록한다.
+const { JSDOM } = require('jsdom');
 
 async function run() {
   const build = path.resolve(process.argv[2] || 'dist');

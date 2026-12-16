@@ -1,10 +1,10 @@
-import { ALL_SELECT_VALUE, ROW_FIELD } from '@/constants';
-import { EventManager } from '@/event/EventManager';
-import type { DataManager } from '@/service/DataManager';
-import { isPlainObject } from '@/util/utils';
 import type { FieldItem } from '@t/GridField';
 import type { GridOptions, PagingParam } from '@t/GridOptions';
 import type { Config, EditInfo, FieldHeaderGroupInfo, ScrollInfo, Selection, SelectionRange } from './types/GridConfig';
+import type { DataManager } from '@/service/DataManager';
+import { ALL_SELECT_VALUE, ROW_FIELD } from '@/constants';
+import { EventManager } from '@/event/EventManager';
+import { isPlainObject } from '@/util/utils';
 import { getPagingParamToPagingInfo } from './util/pagingUtil';
 
 /**
@@ -24,7 +24,7 @@ export function initConfig(opts: GridOptions): Config {
   }
 
   return {
-    rowIdField: rowIdField,
+    rowIdField,
     dataManager: {} as DataManager,
     eventManager: new EventManager(),
     theme: '',

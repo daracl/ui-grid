@@ -1,9 +1,9 @@
-import { DEFAULT_LINE_NUMBER_WIDTH, FOOTER_HEIGHT, LINE_NUMBER_NAME, TOOLBAR_HEIGHT } from '@/constants';
-import type { GridOptions } from '@/types/GridOptions';
-import { getTextWidth, heightOptionValue } from '@/util/gridUtils';
-import { isNumber, isUndefined } from '@/util/utils';
 import type { GridMain } from '../GridMain';
 import type { FieldWidthCalculator } from './FieldWidthCalculator';
+import type { GridOptions } from '@/types/GridOptions';
+import { DEFAULT_LINE_NUMBER_WIDTH, FOOTER_HEIGHT, LINE_NUMBER_NAME, TOOLBAR_HEIGHT } from '@/constants';
+import { getTextWidth, heightOptionValue } from '@/util/gridUtils';
+import { isNumber, isUndefined } from '@/util/utils';
 
 const DEFAULT_SUMMARY_HEIGHT = 28;
 const SUMMARY_BORDER_MAX = 2;

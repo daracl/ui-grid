@@ -3,8 +3,8 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import { inflateSync } from 'zlib';
-import { normalizePdfColor, PdfConverter } from '@/export/pdf/PdfConverter';
 import PDFDocument from 'pdfkit';
+import { normalizePdfColor, PdfConverter } from '@/export/pdf/PdfConverter';
 
 describe('PdfConverter', () => {
   it('loads and caches font files separately by URL and retries failed requests', async () => {

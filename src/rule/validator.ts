@@ -1,7 +1,7 @@
+import type { Config } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 import type { ValidResult } from '@t/ValidResult';
 import { regexpValidator } from './regexpValidator';
-import type { FieldItem } from '@t/GridField';
-import type { Config } from '@t/GridConfig';
 
 /**
  *  validator  ,  regexp 체크 .
@@ -39,6 +39,7 @@ export const validator = (
 
     if (
       gridConfig.allFieldMap.has(diffFieldName)
+      // eslint-disable-next-line eqeqeq -- 숫자 필드와 문자열 입력값을 같은 값으로 비교한다
       && value == gridConfig.allFieldMap.get(diffFieldName)?.$renderer.getValue(rowItem)
     ) {
       result.message = editRenderer.different.message;
@@ -51,6 +52,7 @@ export const validator = (
 
     if (
       gridConfig.allFieldMap.has(diffFieldName)
+      // eslint-disable-next-line eqeqeq -- 숫자 필드와 문자열 입력값을 같은 값으로 비교한다
       && value != gridConfig.allFieldMap.get(diffFieldName)?.$renderer.getValue(rowItem)
     ) {
       result.message = editRenderer.identical.message;

@@ -1,8 +1,7 @@
 import type { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
-import type { Config } from '@/types/GridConfig';
+import type { CellInfo, Config } from '@/types/GridConfig';
 import { stopPreventCancel } from '@/util/eventUtils';
 import { getCellInfo } from '@/util/gridUtils';
-import type { CellInfo } from '@/types/GridConfig';
 
 /**
  * click event

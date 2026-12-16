@@ -1,15 +1,15 @@
-import { getGroupSummaryFields } from '@/util/groupSummaryUtils';
+import type { Config, Selection, SelectionRange } from '@t/GridConfig';
+import type { GridOptions } from '@t/GridOptions';
+import type { RowId } from '@/types/Common';
+import type { GridMain } from '@/view/GridMain';
 import { BodyCellStyleMap, SelectionModeMap } from '@/constants';
 import { hasClass } from '@/util/domUtils';
 import { isShiftKey } from '@/util/eventUtils';
 import { escapeCellValue, isMultipleSelectionMode, isRowSelectionMode } from '@/util/gridUtils';
+import { getGroupSummaryFields } from '@/util/groupSummaryUtils';
 import { removeClass } from '@/util/styleUtils';
 import * as utils from '@/util/utils';
-import type { GridMain } from '@/view/GridMain';
-import type { Config, Selection, SelectionRange } from '@t/GridConfig';
-import type { GridOptions } from '@t/GridOptions';
 import { initSelectionInfo } from '../defaultGridConfig';
-import type { RowId } from '@/types/Common';
 
 export class SelectionInfo {
   private readonly gridMain: GridMain;
@@ -262,9 +262,9 @@ export class SelectionInfo {
 
     const newRange = changeSelection.range;
     let mode = '';
-    if (!utils.isEmpty(newRange.startCol) && newRange.modifierKey != 2) {
+    if (!utils.isEmpty(newRange.startCol) && newRange.modifierKey !== 2) {
       let selectionFlag = false;
-      if (newRange.type == 'column') {
+      if (newRange.type === 'column') {
         selectionFlag = this.isColumnSelection(newRange);
       } else {
         selectionFlag = this.isSelection(newRange.startIdx, newRange.startCol);
@@ -310,7 +310,7 @@ export class SelectionInfo {
   public clearAnchorCell() {
     const bodyElement = this.gridMain.getBody().getBodyElement();
     this.removeStartAnchorCell();
-    removeClass(bodyElement.finds('.dg-cell.' + BodyCellStyleMap.SELECTION), BodyCellStyleMap.SELECTION);
+    removeClass(bodyElement.finds(`.dg-cell.${BodyCellStyleMap.SELECTION}`), BodyCellStyleMap.SELECTION);
   }
 
   public selectAnchorCell() {
@@ -507,7 +507,7 @@ export class SelectionInfo {
     const reversedRanges = this.reversedAllRanges;
     for (const range of reversedRanges) {
       if (this.isCellSelectionRange(range, rowIdx, col)) {
-        return range.mode != 'remove';
+        return range.mode !== 'remove';
       }
     }
 
@@ -526,7 +526,7 @@ export class SelectionInfo {
     const { startIdx, startCol, endIdx, endCol } = chackRange;
     for (const range of reversedRanges) {
       if (this.isCellSelectionRange(range, startIdx, startCol) && this.isCellSelectionRange(range, endIdx, endCol)) {
-        return range.mode != 'remove';
+        return range.mode !== 'remove';
       }
     }
     return false;
@@ -553,7 +553,7 @@ export class SelectionInfo {
    * @returns {boolean} 여부
    */
   public isCellSelection(range: SelectionRange, rowIdx: number, col: number): boolean {
-    return range.minIdx <= rowIdx && rowIdx <= range.maxIdx && range.minCol == col && col == range.maxCol;
+    return range.minIdx <= rowIdx && rowIdx <= range.maxIdx && range.minCol === col && col === range.maxCol;
   }
 
   /**
@@ -657,7 +657,7 @@ export class SelectionInfo {
   ) {
     const classList = cellElement.classList;
 
-    if (startIdx == rowIdx && startCol == col) {
+    if (startIdx === rowIdx && startCol === col) {
       classList.add(BodyCellStyleMap.START_CELL);
     }
 
@@ -699,8 +699,8 @@ export class SelectionInfo {
     }
 
     return {
-      startRow: startRow,
-      endRow: endRow,
+      startRow,
+      endRow,
       startCol: rangeInfo.minCol,
       endCol: rangeInfo.maxCol,
     };
@@ -728,7 +728,7 @@ export class SelectionInfo {
     if (isRowSelectionMode(selectionMode)) {
       startCol = cfg.dataInfo.startCol;
       endCol = cfg.dataInfo.colLength - 1;
-    } else if (selectionMode == SelectionModeMap.multiCell) {
+    } else if (selectionMode === SelectionModeMap.multiCell) {
       if (isMouseDown) {
         startCol = -1;
       } else if (hasClass(cellElement, 'dg-line-number')) {
@@ -739,7 +739,7 @@ export class SelectionInfo {
       }
     }
 
-    return { startCol: startCol, endCol: endCol };
+    return { startCol, endCol };
   }
 
   /**
@@ -762,10 +762,10 @@ export class SelectionInfo {
 
     const multipleFlag = isMultipleSelectionMode(this.options.selectionMode);
 
-    if (multipleFlag && evtCode != 'Tab' && isShiftKey(evt)) {
+    if (multipleFlag && evtCode !== 'Tab' && isShiftKey(evt)) {
       this.setSelectionRangeInfo(
         {
-          range: { endIdx: endIdx, endCol: endCol },
+          range: { endIdx, endCol },
           startCell: { startIdx: endIdx, startCol: moveCol },
         } as any,
         false,
@@ -774,7 +774,7 @@ export class SelectionInfo {
     } else {
       this.setSelectionRangeInfo(
         {
-          range: { startIdx: endIdx, endIdx: endIdx, startCol: startCol, endCol: endCol },
+          range: { startIdx: endIdx, endIdx, startCol, endCol },
           startCell: { startIdx: endIdx, startCol: moveCol },
         } as any,
         true,
@@ -795,7 +795,7 @@ export class SelectionInfo {
       return type + ++this.serialNumber;
     }
 
-    return 'auto' + ++this.serialNumber;
+    return `auto${++this.serialNumber}`;
   }
 
   /**

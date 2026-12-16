@@ -1,7 +1,7 @@
-import { RULES } from '@/constants';
 import type { Message } from '@t/Message';
 import type { ValidResult } from '@t/ValidResult';
 import type { FieldItem } from '../types/GridField';
+import { RULES } from '@/constants';
 import { merge } from './utils';
 
 let localeMessage: Message = {
@@ -117,7 +117,7 @@ export class Language {
 
       const rendererType = field.editRenderer?.type;
 
-      if (rendererType == 'number' || rendererType == 'range') {
+      if (rendererType === 'number' || rendererType === 'range') {
         messageFormat = (this.lang.number as any)[constraint];
         messageFormats.push(messageFormat);
       } else {

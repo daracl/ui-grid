@@ -1,5 +1,6 @@
 import type { EventElementType, EventOptions } from '@/types/Event';
 import { getEventTargets } from '@/util/eventUtils';
+
 type EventStore = Record<string, { listener: EventListener; capture: boolean }[] | undefined>;
 
 export class EventManager {

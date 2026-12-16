@@ -1,6 +1,7 @@
-import type { EditRendererInfo, ViewRendererInfo } from '@/types/RendererInfo';
 import type { FieldItem } from '@t/GridField';
 import type { GridOptions } from '@t/GridOptions';
+import type { ToolbarFieldItem } from './types/Toolbar';
+import type { EditRendererInfo, ViewRendererInfo } from '@/types/RendererInfo';
 import { EDIT_RENDERER, VIEW_RENDERER } from './constantRenders';
 import {
   DEFAULT_LINE_NUMBER_WIDTH,
@@ -11,16 +12,15 @@ import {
   TOOLBAR_HEIGHT,
 } from './constants';
 import { BODY_STYLE } from './constantStyles';
-import type { ToolbarFieldItem } from './types/Toolbar';
 import { isRowSelectionMode } from './util/gridUtils';
 import { isNumber, merge } from './util/utils';
 
 export function initGridOptions(options: GridOptions): GridOptions {
   const opts = merge({}, DEFAULT_OPTIONS, options) as GridOptions;
 
-  if (opts.height != 'auto' && !isNumber(opts.height)) throw new Error('invalid height : ' + opts.height);
+  if (opts.height !== 'auto' && !isNumber(opts.height)) throw new Error(`invalid height : ${opts.height}`);
 
-  if (opts.width != 'auto' && !isNumber(opts.width)) throw new Error('invalid width : ' + opts.width);
+  if (opts.width !== 'auto' && !isNumber(opts.width)) throw new Error(`invalid width : ${opts.width}`);
 
   if (opts.tree && (opts.groupingFields?.length || opts.rowSpanFields?.length)) {
     throw new Error('tree cannot be used together with groupingFields or rowSpanFields');

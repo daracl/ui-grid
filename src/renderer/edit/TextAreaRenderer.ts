@@ -1,10 +1,10 @@
-import { FIELD_LAYER_CLASS } from '@/constants';
-import { getLayerElement } from '@/util/domUtils';
-import type { GridMain } from '@/view/GridMain';
 import type { CellInfo } from '@t/GridConfig';
 import type { FieldItem } from '@t/GridField';
-import { TextAbstractRenderer } from './TextAbstractRenderer';
 import type { EditRendererInfo } from '@/types/RendererInfo';
+import type { GridMain } from '@/view/GridMain';
+import { FIELD_LAYER_CLASS } from '@/constants';
+import { getLayerElement } from '@/util/domUtils';
+import { TextAbstractRenderer } from './TextAbstractRenderer';
 
 /**
  * textarea renderer
@@ -33,8 +33,8 @@ export class TextAreaRenderer extends TextAbstractRenderer {
     if (!textareaElement) {
       textareaElement = getLayerElement(
         'textarea',
-        'dg-edit-textarea ' + FIELD_LAYER_CLASS,
-        cellInfo.c + '',
+        `dg-edit-textarea ${FIELD_LAYER_CLASS}`,
+        `${cellInfo.c}`,
       ) as HTMLTextAreaElement;
 
       textareaElement.rows = 3;

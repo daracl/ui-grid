@@ -1,5 +1,5 @@
+import type { AddHistoryChange, HistoryEntry, RemoveHistoryChange } from './HistoryManager';
 import type { ItemStatus } from '@/constants';
-import { ItemStatusMap, ROW_FIELD, SearchDirectionMap } from '@/constants';
 import type {
   AddRowOptions,
   CURRENT_MATCH_INFO,
@@ -14,11 +14,11 @@ import type {
 } from '@/types/Common';
 import type { GridOptions, SortOption } from '@/types/GridOptions';
 import type { FieldSortInfo } from '@/types/Header';
-import { gridDataSearch } from '@/util/searchUtils';
 import type { GridMain } from '@/view/GridMain';
-import { DataManager } from './DataManager';
-import type { AddHistoryChange, HistoryEntry, RemoveHistoryChange } from './HistoryManager';
+import { ItemStatusMap, ROW_FIELD, SearchDirectionMap } from '@/constants';
 import { excludeParentCycles } from '@/util/rowInputUtils';
+import { gridDataSearch } from '@/util/searchUtils';
+import { DataManager } from './DataManager';
 
 const EXPAND_TYPE = {
   USER: 1,
@@ -561,7 +561,7 @@ export class TreeDataManager extends DataManager {
 
     const viewRowId = viewItems[checkMatchIndex].id;
 
-    checkMatchIndex = searchResult.findIndex((item) => item.id == viewRowId);
+    checkMatchIndex = searchResult.findIndex((item) => item.id === viewRowId);
 
     const currentMatchInfo = this.findMatch(isNext, checkMatchIndex, searchMatchInfo, searchResult);
 

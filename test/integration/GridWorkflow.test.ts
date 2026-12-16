@@ -1,6 +1,6 @@
+import type { SearchMode } from '@/types/Common';
 import type { GridOptions } from '@/types/GridOptions';
 import type { GridMain } from '@/view/GridMain';
-import type { SearchMode } from '@/types/Common';
 import { TextEncoder } from 'util';
 
 const canvasContext = {
