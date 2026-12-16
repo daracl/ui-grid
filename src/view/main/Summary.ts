@@ -1,16 +1,16 @@
 import { getSummaryField } from '@/util/groupSummaryUtils';
-import { CellPositionInfo, Config, SummaryConfig } from '@t/GridConfig';
+import type { CellPositionInfo, Config, SummaryConfig } from '@t/GridConfig';
 
 import { TEXT_ALIGN_STYLE } from '@/constantStyles';
-import { DaraElement } from '@/element/DaraElement';
+import type { DaraElement } from '@/element/DaraElement';
 import { SummaryTextRenderer } from '@/renderer/summary/SummaryTextRenderer';
-import { SummaryRenderer } from '@/renderer/SummaryRenderer';
-import { SummaryOptions } from '@/types/Summary';
+import type { SummaryRenderer } from '@/renderer/SummaryRenderer';
+import type { SummaryOptions } from '@/types/Summary';
 import { html } from '@/util/htmlTemplate';
 import { getWhiteSpaceInfo } from '@/util/styleUtils';
 import { merge } from '@/util/utils';
-import { FieldItem } from '@t/GridField';
-import { GridMain } from '../GridMain';
+import type { FieldItem } from '@t/GridField';
+import type { GridMain } from '../GridMain';
 
 /**
  * Summary class

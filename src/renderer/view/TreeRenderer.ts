@@ -1,15 +1,15 @@
-import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
+import type { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import { ROW_FIELD } from '@/constants';
 import { TEXT_ALIGN_STYLE } from '@/constantStyles';
-import { TreeDataManager } from '@/service/TreeDataManager';
-import { TreeViewItem } from '@/types/Common';
+import type { TreeDataManager } from '@/service/TreeDataManager';
+import type { TreeViewItem } from '@/types/Common';
 import { createHTMLElement } from '@/util/domUtils';
 import { getCellInfo } from '@/util/gridUtils';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo, Config } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo, Config } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
-import { GridOptions } from '@/types/GridOptions';
+import type { GridOptions } from '@/types/GridOptions';
 
 /**
  * tree renderer
@@ -133,9 +133,9 @@ export class TreeRenderer extends ViewCellRenderer {
       const cellInfo = getCellInfo(cfg, cellElement);
 
       this.toggle(cellInfo);
-      //stopPreventCancel(e);
+      // stopPreventCancel(e);
 
-      //this.click(e, cellElement, cellInfo);
+      // this.click(e, cellElement, cellInfo);
     });
   }
 
@@ -144,7 +144,7 @@ export class TreeRenderer extends ViewCellRenderer {
     this.gridMain.toggleTreeRow(cellInfo.item[ROW_FIELD.ID]);
   }
 
-  public bindEvents(eventType: string, cellInfo: CellInfo, element: HTMLElement): boolean {
+  public bindEvents(eventType: string, cellInfo: CellInfo, _element: HTMLElement): boolean {
     if (!(this.treeDataManager.getViewItems()[cellInfo.rowIndex] as TreeViewItem).isLeaf) {
       this.toggle(cellInfo);
       return true;
@@ -161,7 +161,7 @@ export class TreeRenderer extends ViewCellRenderer {
     return true;
   }
 
-  public getMinWidth(cfg: Config, opts: GridOptions) {
+  public getMinWidth(_cfg: Config, _opts: GridOptions) {
     return 80;
   }
 }

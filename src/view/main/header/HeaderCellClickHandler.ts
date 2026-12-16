@@ -1,13 +1,14 @@
-import { ScrollDirectionX, ScrollDirectionXMap, SelectionModeMap } from '@/constants';
-import { PointerContext } from '@/event/PointerContext';
+import type { ScrollDirectionX } from '@/constants';
+import { ScrollDirectionXMap, SelectionModeMap } from '@/constants';
+import type { PointerContext } from '@/event/PointerContext';
 import { BasePointerHandler } from '@/event/PointerHandler';
-import { PointerSession } from '@/event/PointerSession';
-import { SelectionInfo } from '@/selection/selection';
-import { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
+import type { PointerSession } from '@/event/PointerSession';
+import type { SelectionInfo } from '@/selection/selection';
+import type { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
 import { getElementRect, hasClass } from '@/util/domUtils';
 import { isCtrlKey, isShiftKey } from '@/util/eventUtils';
 import { dragHorizontalMovePosition, isMultipleCellSelectionMode } from '@/util/gridUtils';
-import { HeaderEvent } from './HeaderEvent';
+import type { HeaderEvent } from './HeaderEvent';
 
 /**
  * HeaderCellClickHandler class
@@ -54,7 +55,7 @@ export class HeaderCellClickHandler extends BasePointerHandler {
 
   private readonly headerElement: HTMLElement;
 
-  public constructor(context: PointerContext, headerEvent: HeaderEvent) {
+  public constructor(context: PointerContext, _headerEvent: HeaderEvent) {
     super(context);
 
     this.selectionInfo = context.gridMain.selectionInfo;
@@ -76,7 +77,7 @@ export class HeaderCellClickHandler extends BasePointerHandler {
     return true;
   }
 
-  onPointerDown(session: PointerSession): void | boolean {
+  onPointerDown(_session: PointerSession): void | boolean {
     //
   }
 
@@ -161,7 +162,7 @@ export class HeaderCellClickHandler extends BasePointerHandler {
     }
   }
 
-  protected startAutoScroll(selection = true) {
+  protected startAutoScroll(_selection = true) {
     if (this.dragAnimationId) return;
 
     this.lastScrollTime = 0;
@@ -229,7 +230,7 @@ export class HeaderCellClickHandler extends BasePointerHandler {
     }
   }
 
-  onPointerUp(session: PointerSession) {
+  onPointerUp(_session: PointerSession) {
     this.stopAutoScroll();
   }
 

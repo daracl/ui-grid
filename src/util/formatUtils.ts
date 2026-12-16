@@ -1,4 +1,4 @@
-import { DisplayFormatOptions } from '@t/Common';
+import type { DisplayFormatOptions } from '@t/Common';
 import { formatNumber } from '@/format/formatNumber';
 
 export function formatValue(value: any, displayFormat: DisplayFormatOptions) {

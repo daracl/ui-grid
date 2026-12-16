@@ -10,6 +10,13 @@ A framework-agnostic data grid library written in pure TypeScript.
 [![minzipped size](https://img.shields.io/bundlephobia/minzip/@daracl%2Fgrid)](https://bundlephobia.com/package/@daracl%2Fgrid)
 [![Documentation](https://img.shields.io/badge/docs-daracl.github.io-4c9aff)](https://daracl.github.io/ui-grid/)
 
+## Vue · React Versions
+
+For Vue or React projects, check out the framework-specific versions of DaraGrid.
+
+- [Vue version — ui-grid-vue](https://github.com/daracl/ui-grid-vue)
+- [React version — ui-grid-react](https://github.com/daracl/ui-grid-react)
+
 ## Documentation
 
 📖 **<https://daracl.github.io/ui-grid/>**
@@ -42,6 +49,8 @@ Latest ✔ | Latest ✔ | Latest ✔ | Latest ✔ | Latest ✔ |
 ## Installation
 
 ```sh
+pnpm add @daracl/grid
+# or
 yarn add @daracl/grid
 # or
 npm install @daracl/grid
@@ -238,11 +247,11 @@ await grid.exportPdf({
 ## Development
 
 ```sh
-yarn install
-yarn dev        # start the vite dev server, auto-opens /uitest/index.html
-yarn test       # run Jest unit tests
-yarn build      # production build (ESM/CJS + UMD)
-yarn docs:gen   # generate typedoc API docs
+pnpm install
+pnpm dev        # start the vite dev server, auto-opens /uitest/index.html
+pnpm test       # run Jest unit tests
+pnpm build      # production build (ESM/CJS + UMD)
+pnpm docs:gen   # generate typedoc API docs
 ```
 
 Manual/visual test pages for each feature are available under `uitest/*.html` (editing, tree, sorting, search, paging, context menu, row move, and more).

@@ -1,6 +1,6 @@
 // 실행: node scripts/audit-browser.cjs .tmp/build-<검증 빌드 번호>
 // 설치된 Edge로 실제 배포 번들을 검사한다. 결과는 .tmp/audit-browser에 저장한다.
-const { chromium } = require('playwright');
+const { chromium } = require('@playwright/test');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -40,7 +40,10 @@ async function run() {
         const host = document.createElement('div');
         document.body.append(host);
         window.auditGrid = window.Daracl.grid.create(host, {
-          width: 900, height: 360, rowIdField: 'id', editable: true,
+          width: 900,
+          height: 360,
+          rowIdField: 'id',
+          editable: true,
           fields: [
             { name: 'name', width: 250, editRenderer: { type: 'text' } },
             { name: 'memo', width: 250, editRenderer: { type: 'textarea', required: true, rule: { minLength: 2 } } },
@@ -90,8 +93,12 @@ async function run() {
         const items = Array.from({ length: count }, (_, id) => ({ id, name: `한글 ${id}`, amount: count - id }));
         let grid;
         const createMs = timing(() => grid = window.Daracl.grid.create(host, {
-          width: 900, height: 360, rowIdField: 'id', deleteMode: 'hard',
-          fields: [{ name: 'name', width: 250 }, { name: 'amount', width: 160 }], items,
+          width: 900,
+          height: 360,
+          rowIdField: 'id',
+          deleteMode: 'hard',
+          fields: [{ name: 'name', width: 250 }, { name: 'amount', width: 160 }],
+          items,
         }));
         const main = grid.gridMain;
         const manager = main.config().dataManager;
@@ -121,7 +128,9 @@ async function run() {
       const host = document.createElement('div');
       document.body.append(host);
       window.auditGrid = window.Daracl.grid.create(host, {
-        width: 900, height: 360, rowIdField: 'id',
+        width: 900,
+        height: 360,
+        rowIdField: 'id',
         fields: [{ name: 'name', label: '이름', width: 250 }, { name: 'amount', label: '수량', width: 160 }],
         items: Array.from({ length: 100 }, (_, id) => ({ id, name: id === 0 ? '한글,"따옴표"\n줄바꿈' : `한글 ${id}`, amount: id })),
       });

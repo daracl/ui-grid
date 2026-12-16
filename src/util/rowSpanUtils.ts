@@ -1,5 +1,5 @@
-import { RowId, ViewItem } from '@/types/Common';
-import { Config } from '@t/GridConfig';
+import type { RowId, ViewItem } from '@/types/Common';
+import type { Config } from '@t/GridConfig';
 
 type GetRowItem = (rowId: RowId) => any;
 
@@ -51,9 +51,9 @@ function createRowSpanMatcher(viewItems: ViewItem[], getRowItem: GetRowItem, key
     }
 
     if (
-      viewItem.groupRowType !== 'groupSummary' ||
-      !viewItem.groupValues ||
-      (viewItem.groupDepth ?? -1) <= maxGroupIndex
+      viewItem.groupRowType !== 'groupSummary'
+      || !viewItem.groupValues
+      || (viewItem.groupDepth ?? -1) <= maxGroupIndex
     ) {
       return undefined;
     }
@@ -193,7 +193,7 @@ export function getRowSpanMerges(
   for (const field of rowSpanFields) {
     const keys = getRowSpanKeys(rowSpanFields, field);
 
-    for (let start = 0; start < viewItems.length; ) {
+    for (let start = 0; start < viewItems.length;) {
       const end = getRowSpanEnd(viewItems, getRowItem, keys, start, viewItems.length, groupingFields);
 
       if (end - start > 1) {

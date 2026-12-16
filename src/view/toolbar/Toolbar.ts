@@ -1,7 +1,7 @@
-import { Config } from '@t/GridConfig';
+import type { Config } from '@t/GridConfig';
 
-import { ToolbarOptions } from '@/types/GridOptions';
-import { GridMain } from '@/view/GridMain';
+import type { ToolbarOptions } from '@/types/GridOptions';
+import type { GridMain } from '@/view/GridMain';
 
 import { ToolbarRenderer } from './ToolbarRenderer';
 import { ToolbarScroll } from './ToolbarScroll';

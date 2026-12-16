@@ -5,11 +5,11 @@ import { isShiftKey } from '@/util/eventUtils';
 import { escapeCellValue, isMultipleSelectionMode, isRowSelectionMode } from '@/util/gridUtils';
 import { removeClass } from '@/util/styleUtils';
 import * as utils from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { Config, Selection, SelectionRange } from '@t/GridConfig';
-import { GridOptions } from '@t/GridOptions';
+import type { GridMain } from '@/view/GridMain';
+import type { Config, Selection, SelectionRange } from '@t/GridConfig';
+import type { GridOptions } from '@t/GridOptions';
 import { initSelectionInfo } from '../defaultGridConfig';
-import { RowId } from '@/types/Common';
+import type { RowId } from '@/types/Common';
 
 export class SelectionInfo {
   private readonly gridMain: GridMain;
@@ -367,9 +367,9 @@ export class SelectionInfo {
         let cellValue: any = '';
         if (selected) {
           if (
-            (viewItem.groupRowType === 'groupSummary' || viewItem.groupRowType === 'group') &&
-            viewItem.groupField &&
-            field.name === viewItem.groupField
+            (viewItem.groupRowType === 'groupSummary' || viewItem.groupRowType === 'group')
+            && viewItem.groupField
+            && field.name === viewItem.groupField
           ) {
             cellValue =
               viewItem.groupRowType === 'group'
@@ -589,7 +589,7 @@ export class SelectionInfo {
 
     this.clearAnchorCell();
 
-    //console.log(fixedRightIndex, endCol, dataInfo.colLength, "  setCellSelection22222222222 : ", startRow, endRow, minFixedLeftCol, minScrollEndCol, selection);
+    // console.log(fixedRightIndex, endCol, dataInfo.colLength, "  setCellSelection22222222222 : ", startRow, endRow, minFixedLeftCol, minScrollEndCol, selection);
 
     for (let i = startRow; i < endRow; i++) {
       const currRow = scrollStartIdx + i;
@@ -616,7 +616,7 @@ export class SelectionInfo {
   }
 
   /**
-   
+
    */
   public getColumnLine() {
     return this.columnLine;

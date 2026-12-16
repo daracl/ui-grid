@@ -1,10 +1,10 @@
-import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
+import type { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import { TEXT_ALIGN_STYLE } from '@/constantStyles';
-import { CellInfo, Config } from '@/types/GridConfig';
-import { GridOptions } from '@/types/GridOptions';
+import type { CellInfo, Config } from '@/types/GridConfig';
+import type { GridOptions } from '@/types/GridOptions';
 import { isEmpty } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { FieldItem } from '@t/GridField';
 
 export abstract class CellRenderer {
   protected field;
@@ -55,7 +55,7 @@ export abstract class CellRenderer {
     // 기본 렌더러는 정리할 자원이 없다.
   }
 
-  public bindEvents(eventType: string, cellInfo: CellInfo, element: HTMLElement): boolean {
+  public bindEvents(_eventType: string, _cellInfo: CellInfo, _element: HTMLElement): boolean {
     return false;
   }
 

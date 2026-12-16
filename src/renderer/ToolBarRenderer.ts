@@ -1,10 +1,10 @@
-import { OptionCallback } from '@/types/Common';
-import { ToolbarFieldItem } from '@/types/Toolbar';
+import type { OptionCallback } from '@/types/Common';
+import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
 import { createHTMLElement } from '@/util/domUtils';
 import { getRendererVariantClass, resolveClassName } from '@/util/styleUtils';
 import { isFunction } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { Config } from '@t/GridConfig';
+import type { GridMain } from '@/view/GridMain';
+import type { Config } from '@t/GridConfig';
 
 /**
  *
@@ -30,7 +30,7 @@ export abstract class ToolBarRenderer {
 
   private beforeValue: any;
 
-  constructor(field: ToolbarFieldItem, gridMain: GridMain) {
+  constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain) {
     this.field = field;
     this.fieldName = field.name;
     this.gridMain = gridMain;
@@ -100,7 +100,7 @@ export abstract class ToolBarRenderer {
 
   initTextEvt(contentElement: HTMLInputElement) {
     const cfg = this.gridMain.config();
-    cfg.eventManager.on({ el: contentElement, type: 'input' }, (e: UIEvent) => {
+    cfg.eventManager.on({ el: contentElement, type: 'input' }, (_e: UIEvent) => {
       this.changeValue(this.getValue());
     });
 

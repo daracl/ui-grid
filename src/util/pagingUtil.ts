@@ -1,5 +1,5 @@
-import { PagingParam } from '@/types/GridOptions';
-import { PagingInfo } from '@t/PagingInfo';
+import type { PagingParam } from '@/types/GridOptions';
+import type { PagingInfo } from '@t/PagingInfo';
 
 /**
  *  페이징 파라미터를 페이징 정보로 변환

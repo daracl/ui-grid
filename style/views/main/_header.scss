@@ -17,8 +17,8 @@
             border-top: none !important;
             border-left: none !important;
             position: relative;
-            margin: 0px !important;
-            padding: 0px !important;
+            margin: 0 !important;
+            padding: 0 !important;
             overflow: hidden;
           }
         }
@@ -36,7 +36,7 @@
               gap: 5px;
               align-items: center;
               justify-content: center;
-              margin: 0px;
+              margin: 0;
             }
           }
         }
@@ -61,11 +61,11 @@
             position: absolute;
             width: 10px;
             height: 100%;
-            top: 0px;
+            top: 0;
             right: 3px;
             display: none;
             z-index: 3;
-            font-size: 0pt;
+            font-size: 0;
             cursor: pointer;
 
             path {
@@ -115,8 +115,8 @@
           height: 12px;
           cursor: pointer;
           position: absolute;
-          top: 0px;
-          left: 0px;
+          top: 0;
+          left: 0;
 
           &.dg-on {
             > svg {
@@ -142,7 +142,7 @@
             overflow: hidden;
             .centered {
               position: relative;
-              padding: 0px 8px 0px 5px;
+              padding: 0 8px 0 5px;
               white-space: nowrap;
               overflow: hidden;
               text-overflow: ellipsis;
@@ -157,7 +157,7 @@
         .dg-header-resizer {
           position: absolute;
           right: -2px;
-          top: 0px;
+          top: 0;
           width: 4px;
           height: 100%;
           cursor: col-resize;
@@ -171,14 +171,14 @@
 
         .dg-header-help-button {
           position: absolute;
-          top: 0px;
+          top: 0;
           z-index: 3;
           cursor: pointer;
 
           .dg-header-help {
             position: absolute;
-            top: 0px;
-            left: 0px;
+            top: 0;
+            left: 0;
             width: 12px;
             height: 12px;
             z-index: 1;

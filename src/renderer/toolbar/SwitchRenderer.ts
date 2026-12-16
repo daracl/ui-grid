@@ -1,5 +1,5 @@
-import { ToolbarFieldItem } from '@/types/Toolbar';
-import { GridMain } from '@/view/GridMain';
+import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
+import type { GridMain } from '@/view/GridMain';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 
 /**
@@ -17,7 +17,7 @@ export class SwitchRenderer extends ToolBarRenderer {
   private checked: boolean;
   private readonly showLabel: boolean;
 
-  constructor(field: ToolbarFieldItem, gridMain: GridMain) {
+  constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain) {
     super(field, gridMain);
 
     const rendererInfo = this.field.renderer;

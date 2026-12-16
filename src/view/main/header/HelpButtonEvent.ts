@@ -1,12 +1,12 @@
-import { Config } from '@t/GridConfig';
+import type { Config } from '@t/GridConfig';
 
-import { EventHandler } from '@/event/EventHandler';
-import { HeaderOptions } from '@/types/GridOptions';
+import type { EventHandler } from '@/event/EventHandler';
+import type { HeaderOptions } from '@/types/GridOptions';
 import { getLayerElement, innerLayerPosition } from '@/util/domUtils';
 import { isClickEvent, stopPreventCancel } from '@/util/eventUtils';
 import { intValue, isFunction, setSafeHtml } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { Header } from './Header';
+import type { GridMain } from '@/view/GridMain';
+import type { Header } from './Header';
 
 /**
  * help button event class
@@ -111,7 +111,7 @@ export class HelpButtonEvent implements EventHandler {
       return false;
     });
 
-    eventManager.on({ el: helpElements, type: 'mouseleave' }, (e: UIEvent) => {
+    eventManager.on({ el: helpElements, type: 'mouseleave' }, (_e: UIEvent) => {
       clearTimeout(delayTimer);
 
       if (helpLayerElement?.style) {

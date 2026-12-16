@@ -1,5 +1,5 @@
-import { ToolbarFieldItem } from '@/types/Toolbar';
-import { GridMain } from '@/view/GridMain';
+import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
+import type { GridMain } from '@/view/GridMain';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 import { createHTMLElement, getIcon } from '@/util/domUtils';
 
@@ -12,7 +12,7 @@ import { createHTMLElement, getIcon } from '@/util/domUtils';
  */
 export class SearchRenderer extends ToolBarRenderer {
   private editElement: HTMLInputElement;
-  constructor(field: ToolbarFieldItem, gridMain: GridMain) {
+  constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain) {
     super(field, gridMain);
   }
 
@@ -46,7 +46,7 @@ export class SearchRenderer extends ToolBarRenderer {
 
   initEvt(contentElement: HTMLInputElement, btnElement: HTMLElement) {
     const cfg = this.gridMain.config();
-    cfg.eventManager.on({ el: contentElement, type: 'input' }, (e: UIEvent) => {
+    cfg.eventManager.on({ el: contentElement, type: 'input' }, (_e: UIEvent) => {
       this.changeValue(this.getValue());
     });
 

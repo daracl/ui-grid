@@ -1,4 +1,4 @@
-import { Config } from '@t/GridConfig';
+import type { Config } from '@t/GridConfig';
 
 import { ALL_ICONS } from '@/constantIcons';
 import {
@@ -10,8 +10,8 @@ import {
   LAYER_ATTR_NAME,
   ROW_FIELD,
 } from '@/constants';
-import { BodyStyle, ThemeType } from '@/constantStyles';
-import { DaraGrid } from '@/DaraGrid';
+import type { BodyStyle, ThemeType } from '@/constantStyles';
+import type { DaraGrid } from '@/DaraGrid';
 import { initConfig } from '@/defaultGridConfig';
 import { initGridOptions } from '@/defaultGridOption';
 import { DaraElement } from '@/element/DaraElement';
@@ -21,10 +21,10 @@ import { TreeDataManager } from '@/service/TreeDataManager';
 import { GroupDataManager } from '@/service/GroupDataManager';
 import { prepareDataSourceOptions, RemoteDataController } from '@/service/remote/RemoteDataController';
 import { DataSourceError } from '@/service/remote/DataSourceError';
-import { AddRowOptions, RowId } from '@/types/Common';
-import { GridOptions } from '@/types/GridOptions';
-import { Message } from '@/types/Message';
-import { PagingInfo } from '@/types/PagingInfo';
+import type { AddRowOptions, RowId } from '@/types/Common';
+import type { GridOptions } from '@/types/GridOptions';
+import type { Message } from '@/types/Message';
+import type { PagingInfo } from '@/types/PagingInfo';
 import { getCheckboxMode, isFieldEditable } from '@/util/gridUtils';
 import { html } from '@/util/htmlTemplate';
 import { Language } from '@/util/Language';
@@ -39,7 +39,7 @@ import { Header } from './main/header/Header';
 import { Scroll } from './main/scroll/Scroll';
 import { Summary } from './main/Summary';
 import { ApiDataSearch } from './search/ApiDataSearch';
-import { DataSearch } from './search/DataSearch';
+import type { DataSearch } from './search/DataSearch';
 import { SimpleDataSearch } from './search/SimpleDataSearch';
 import { applyBodyStyle, applyGridTheme } from './GridAppearance';
 import { collectCheckedItems } from './CheckedItems';
@@ -216,6 +216,7 @@ export class GridMain {
       void Promise.resolve().then(() => remote?.load()).catch(() => undefined);
     }
   }
+
   /**
    * grid 전체 이벤트
    */
@@ -389,8 +390,6 @@ export class GridMain {
    * @public
    */
   public initEvent() {
-    const opts = this.opts;
-
     const cfg = this.cfg;
 
     // 고정 크기 그리드에서도 열린 편집 레이어는 브라우저 resize를 따라갑니다.
@@ -448,8 +447,8 @@ export class GridMain {
       const targetElement = e.target as HTMLElement;
 
       if (
-        targetElement.closest('.dg-empty-overlay') != null ||
-        (targetElement.closest('.dg-body') == null && targetElement.closest('.dg-layers') == null)
+        targetElement.closest('.dg-empty-overlay') != null
+        || (targetElement.closest('.dg-body') == null && targetElement.closest('.dg-layers') == null)
       ) {
         this.hideLayer();
       }
@@ -495,8 +494,6 @@ export class GridMain {
     }
 
     if ((e as MouseEvent).button !== 2) {
-      const gridKeyInputElement = this.gridKeyInput;
-
       let targetElement;
       if (e.type.startsWith('focus')) {
         targetElement = (e as FocusEvent).relatedTarget as HTMLElement;
@@ -895,10 +892,10 @@ export class GridMain {
       const scroll = this.cfg.scroll;
 
       if (
-        scroll.before.startIdx !== scroll.startIdx ||
-        scroll.before.viewRow !== scroll.viewRow ||
-        scroll.before.startCol !== scroll.startCol ||
-        scroll.before.endCol !== scroll.endCol
+        scroll.before.startIdx !== scroll.startIdx
+        || scroll.before.viewRow !== scroll.viewRow
+        || scroll.before.startCol !== scroll.startCol
+        || scroll.before.endCol !== scroll.endCol
       ) {
         this.getBody().dataDraw('refreshBody-' + mode);
       }
@@ -981,7 +978,8 @@ export class GridMain {
    * @returns {array} checked item array
    */
   public getCheckedItems(names?: string | string[] | undefined) {
-    return collectCheckedItems(this.cfg.dataManager, names);  }
+    return collectCheckedItems(this.cfg.dataManager, names);
+  }
 
   /**
    * get check items
@@ -1042,6 +1040,7 @@ export class GridMain {
   public unCheckedItemByValue(name: string, values: any) {
     this.getBody().unCheckedItemByValue(name, values);
   }
+
   /**
    * 변경된 아이템 얻기
    */
@@ -1057,7 +1056,8 @@ export class GridMain {
    *                    (해제되면 상위 요소의 data-daracl-theme 속성, 없으면 기본 테마를 따른다.)
    */
   public setTheme(themeName?: ThemeType | '') {
-    applyGridTheme(this.cfg, this.layoutElement, themeName);  }
+    applyGridTheme(this.cfg, this.layoutElement, themeName);
+  }
 
   /**
    * 그리드 스타일 변경
@@ -1069,7 +1069,8 @@ export class GridMain {
    *
    */
   public setGridStyle(styleName: BodyStyle) {
-    applyBodyStyle(this.layoutElement, styleName);  }
+    applyBodyStyle(this.layoutElement, styleName);
+  }
 
   /**
    * tree 확장

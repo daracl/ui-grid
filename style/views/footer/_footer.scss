@@ -7,7 +7,7 @@
   .dg-footer {
     border: 1px solid themes.themed(border-color);
     background: themes.themed(body-bg);
-    border-top-width: 0px;
+    border-top-width: 0;
     position: relative;
     vertical-align: top;
     height: 40px;
@@ -63,8 +63,7 @@
       // 좁은 화면에서 페이지 번호가 두 줄로 줄바꿈되지 않도록 한 줄 유지, 넘치면 가로 스크롤
       max-width: 100%;
       white-space: nowrap;
-      overflow-x: auto;
-      overflow-y: hidden;
+      overflow: auto hidden;
       scrollbar-width: none;
 
       &::-webkit-scrollbar {
@@ -74,8 +73,8 @@
       > ul {
         display: table-cell;
         vertical-align: middle;
-        padding: 0px;
-        margin: 0px;
+        padding: 0;
+        margin: 0;
         white-space: nowrap;
 
         > li {
@@ -84,7 +83,7 @@
           a,
           span {
             padding: 3px 7px;
-            margin: 0px 1px;
+            margin: 0 1px;
             text-decoration: none;
             border-radius: 5px;
             vertical-align: middle;

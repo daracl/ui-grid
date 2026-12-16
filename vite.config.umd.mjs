@@ -44,7 +44,9 @@ export default defineConfig(({ mode }) => {
             [pdfConfig, excelConfig, csvConfig, jsonConfig].map((createConfig) => {
               const config = createConfig({ command: 'build', mode });
               return build({
-                ...config, configFile: false, mode,
+                ...config,
+                configFile: false,
+                mode,
                 build: { ...config.build, outDir: output.dir, copyPublicDir: false, reportCompressedSize: false },
               });
             }),

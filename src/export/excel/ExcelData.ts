@@ -54,8 +54,8 @@ export function createExcelData(context: ExcelRendererContext, rowSpanFields: st
         const value = field.$renderer.getValue(context.getRowItem(viewItem.id));
         // 라벨이나 그룹 반복 숨김을 원시 값으로 덮어쓰지 않는다.
         if (
-          ((typeof value === 'number' && Number.isFinite(value)) || typeof value === 'boolean') &&
-          row[index + offset] === String(value)
+          ((typeof value === 'number' && Number.isFinite(value)) || typeof value === 'boolean')
+          && row[index + offset] === String(value)
         ) {
           values[index + offset] = value;
         }
@@ -67,8 +67,7 @@ export function createExcelData(context: ExcelRendererContext, rowSpanFields: st
   table.cellCharts?.forEach((charts, row) =>
     charts.forEach((chart, column) => {
       if (chart) rows[row][column] = '';
-    }),
-  );
+    }));
   getRowSpanMerges(context.viewItems, context.getRowItem, rowSpanFields, context.groupingFields).forEach(
     ({ field: name, start, end }) => {
       const column = context.fields.findIndex((field) => field.name === name);

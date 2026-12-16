@@ -2,9 +2,9 @@ import { FIELD_LAYER_CLASS } from '@/constants';
 import { EditCellRenderer } from '@/renderer/EditCellRenderer';
 import { stringValidator } from '@/rule/stringValidator';
 import { getLayerElement } from '@/util/domUtils';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 
 /**
  * text renderer
@@ -24,7 +24,7 @@ export abstract class TextAbstractRenderer extends EditCellRenderer {
     super(field, gridMain);
   }
 
-  initEvt(editElement: HTMLElement, item: any) {
+  initEvt(editElement: HTMLElement, _item: any) {
     const { eventManager } = this.gridMain.config();
 
     eventManager.on({ el: editElement, type: 'blur' }, (e: FocusEvent) => {
@@ -110,7 +110,7 @@ export abstract class TextAbstractRenderer extends EditCellRenderer {
     const value = this.getValue(item, cellInfo.inputValue);
     editElement.value = value;
     editElement.focus();
-    //setTimeout(() => {}, 100);
+    // setTimeout(() => {}, 100);
   }
 
   public destroy(): void {

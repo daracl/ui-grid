@@ -1,11 +1,11 @@
-import { CellInfo } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { CellInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 import { BodyCellStyleMap, ROW_FIELD } from '@/constants';
 import { removeClass, resolveClassName } from '@/util/styleUtils';
 import { isFixedLeftPostion, isFixedRightPostion } from '@/util/gridUtils';
 
-import { BodyContext } from './BodyContext';
-import { BodyMatchInfo } from '@/types/Body';
+import type { BodyContext } from './BodyContext';
+import type { BodyMatchInfo } from '@/types/Body';
 
 const CELL_HIGHLIGHT_CLASS = 'dg-search-highlight';
 const CELL_MATCH_CLASS = 'dg-search-match';

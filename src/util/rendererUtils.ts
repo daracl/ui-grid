@@ -1,7 +1,7 @@
-import { EventManager } from '@/event/EventManager';
+import type { EventManager } from '@/event/EventManager';
 import { isString, stringSplit } from './utils';
 import { ALL_SELECT_VALUE } from '@/constants';
-import { OptionCallback } from '@/types/Common';
+import type { OptionCallback } from '@/types/Common';
 import { addClass, removeClass } from './styleUtils';
 import { SELECTED_STYLE_CLASS } from '@/constantStyles';
 
@@ -84,7 +84,7 @@ export function bindHideOnBlur(element: HTMLElement, eventManager: EventManager,
   element.tabIndex = 0;
   element.focus();
   eventManager.off(element, 'focusout');
-  eventManager.on({ el: element, type: 'focusout' }, (e: UIEvent) => {
+  eventManager.on({ el: element, type: 'focusout' }, (_e: UIEvent) => {
     element.style.display = 'none';
     if (callback) {
       callback();
@@ -122,7 +122,7 @@ export function uniqueListItem(list: any[], valueKey: string) {
  * @param enabledValues 선택 가능한 값 목록(비활성 항목 제외)
  * @returns 갱신된 선택 값 목록
  */
-export function updateSelectValues<T>(
+export function updateSelectValues(
   selectedValues: any[],
   clickedValue: string,
   isMultiple: boolean,

@@ -87,10 +87,10 @@ export function filterInputRows(
     const values = idFields.map((field) => item[field]);
     const invalid = values.some(
       (id, index) =>
-        id != null &&
-        ((typeof id !== 'string' && typeof id !== 'number') ||
-          (typeof id === 'number' && !Number.isFinite(id)) ||
-          ids[index].has(id)),
+        id != null
+        && ((typeof id !== 'string' && typeof id !== 'number')
+          || (typeof id === 'number' && !Number.isFinite(id))
+          || ids[index].has(id)),
     );
     const accepted = !seen.has(item) && !cyclic.has(item) && !invalid;
     let childTarget = target;

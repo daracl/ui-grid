@@ -1,8 +1,8 @@
-import { Config } from '@t/GridConfig';
+import type { Config } from '@t/GridConfig';
 
-import { SearchMode } from '@/types/Common';
-import { GridMain } from '@/view/GridMain';
-import { SearchOptions } from '@t/GridOptions';
+import type { SearchMode } from '@/types/Common';
+import type { GridMain } from '@/view/GridMain';
+import type { SearchOptions } from '@t/GridOptions';
 import { merge } from '@/util/utils';
 import { ALL_SELECT_VALUE, MATCH_WHOLE_REGEX, SearchDirectionMap } from '@/constants';
 

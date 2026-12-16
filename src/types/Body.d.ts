@@ -1,4 +1,4 @@
-import { HorizontalRegion } from '@/constants';
+import type { HorizontalRegion } from '@/constants';
 
 export interface BodyMatchInfo {
   searchEnabled: boolean;

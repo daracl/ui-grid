@@ -18,15 +18,15 @@
 
     .dg-fixed-column-line {
       position: absolute;
-      right: 0px;
-      top: 0px;
+      right: 0;
+      top: 0;
       width: 1px;
       height: 100%;
       z-index: 2;
       background-color: var(--dg-fixed-column-bg);
     }
 
-    /*scroll 처리*/
+    /* scroll 처리 */
     &[data-scroll='horizontal'] {
       .dg-scroll.dg-horizontal {
         display: flex !important;
@@ -39,7 +39,7 @@
       }
 
       .dg-region[data-region='right'] {
-        right: 0px !important;
+        right: 0 !important;
       }
     }
 
@@ -53,7 +53,7 @@
       }
 
       .dg-region[data-region='right'] {
-        right: 0px !important;
+        right: 0 !important;
       }
     }
 
@@ -80,11 +80,11 @@
           position: absolute;
 
           &[data-region='left'] {
-            left: 0px;
+            left: 0;
             z-index: 1;
 
             .dg-fixed-column-line {
-              right: 0px;
+              right: 0;
             }
 
             .dg-row > .dg-cell.dg-aside.dg-selection:first-child {
@@ -101,14 +101,14 @@
             z-index: 1;
 
             .dg-fixed-column-line {
-              left: 0px;
+              left: 0;
             }
           }
 
           > .dg-body-table,
           > .dg-header-table {
             table-layout: fixed;
-            width: 0px !important;
+            width: 0 !important;
             min-width: auto !important;
             border-collapse: separate !important;
           }
@@ -121,7 +121,7 @@
         border-top: none !important;
         border-left: none !important;
         position: relative;
-        padding: 0px !important;
+        padding: 0 !important;
         margin: 0 !important;
         overflow: hidden;
 
@@ -143,7 +143,7 @@
     position: absolute;
     display: none;
     height: 100%;
-    top: 0px;
+    top: 0;
     margin-left: -2px;
     z-index: 100;
     border-left: 3px dotted #bcbcbd;
@@ -158,7 +158,7 @@
     position: absolute;
     display: none;
     height: 3px;
-    top: 0px;
+    top: 0;
     z-index: 100;
     background-color: #b6b6b6 !important;
 

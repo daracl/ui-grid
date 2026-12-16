@@ -1,9 +1,9 @@
-import { FieldItem } from '@t/GridField';
+import type { FieldItem } from '@t/GridField';
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo, Config } from '@t/GridConfig';
-import { GridOptions } from '@/types/GridOptions';
-import { RefImgValue } from '@/types/RefValue';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo, Config } from '@t/GridConfig';
+import type { GridOptions } from '@/types/GridOptions';
+import type { RefImgValue } from '@/types/RefValue';
 import { isSafeUrl } from '@/util/utils';
 /**
  * image renderer
@@ -64,7 +64,7 @@ export class ImageRenderer extends ViewCellRenderer {
     }
   }
 
-  public getMinWidth(cfg: Config, opts: GridOptions) {
+  public getMinWidth(_cfg: Config, _opts: GridOptions) {
     return 60;
   }
 }

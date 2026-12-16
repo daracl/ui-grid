@@ -12,7 +12,9 @@ const require = createRequire(import.meta.url);
 function run(entry, args) {
   return new Promise((done, reject) => {
     const child = spawn(process.execPath, [require.resolve(entry), ...args], {
-      cwd: root, stdio: 'inherit', shell: false,
+      cwd: root,
+      stdio: 'inherit',
+      shell: false,
     });
     child.once('error', reject);
     child.once('exit', (code, signal) => code === 0 ? done() : reject(new Error(`${entry}: ${code ?? signal}`)));
@@ -57,7 +59,9 @@ function runBundle({ mode, format, outDir }) {
   return new Promise((done, reject) => {
     const output = [];
     const child = spawn(process.execPath, [resolve(root, 'scripts/build-bundle.mjs'), format, mode, outDir], {
-      cwd: root, stdio: ['ignore', 'pipe', 'pipe'], shell: false,
+      cwd: root,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      shell: false,
     });
     child.stdout.on('data', (chunk) => output.push(chunk));
     child.stderr.on('data', (chunk) => output.push(chunk));

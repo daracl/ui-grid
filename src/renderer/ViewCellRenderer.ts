@@ -1,12 +1,12 @@
-import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
+import type { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import { getRendererVariantClass, getWhiteSpaceInfo, resolveClassName } from '@/util/styleUtils';
-import { FieldItem } from '@t/GridField';
+import type { FieldItem } from '@t/GridField';
 
-import { RefValue } from '@/types/RefValue';
+import type { RefValue } from '@/types/RefValue';
 import { formatValue } from '@/util/formatUtils';
 import { isFunction, isString } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo, Config } from '@t/GridConfig';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo, Config } from '@t/GridConfig';
 import { isBlank } from '../util/utils';
 import { CellRenderer } from './CellRenderer';
 
@@ -48,8 +48,8 @@ export abstract class ViewCellRenderer extends CellRenderer {
       col < this.cfg.fixedLeftIndex
         ? 'left'
         : this.cfg.fixedRightIndex > 0 && col >= this.cfg.fixedRightIndex
-        ? 'right'
-        : 'center';
+          ? 'right'
+          : 'center';
     const region = root.querySelector('.dg-body > .dg-region[data-region="' + regionName + '"]');
     if (!region) return super.measureContentWidth(this.cfg, item, rowIndex, measurement);
 

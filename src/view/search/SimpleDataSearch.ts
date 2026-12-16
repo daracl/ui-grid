@@ -1,11 +1,12 @@
-import { ALL_SELECT_VALUE, SearchDirection, SearchDirectionMap } from '@/constants';
-import { SearchMode } from '@/types/Common';
+import type { SearchDirection } from '@/constants';
+import { ALL_SELECT_VALUE, SearchDirectionMap } from '@/constants';
+import type { SearchMode } from '@/types/Common';
 import { getLayerElement, hasClass, innerLayerPosition } from '@/util/domUtils';
 import { isEnter, isEsc, stopPreventCancel } from '@/util/eventUtils';
 import { html } from '@/util/htmlTemplate';
 import { toggleClass } from '@/util/styleUtils';
 import { merge, replaceXss } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
+import type { GridMain } from '@/view/GridMain';
 import { DataSearch } from './DataSearch';
 
 /**

@@ -1,15 +1,15 @@
-import { HeaderOptions } from '@t/GridOptions';
+import type { HeaderOptions } from '@t/GridOptions';
 
 import { MOUSE_MOVE_THRESHOLD, PointerStateMap } from '@/constants';
-import { DaraElement } from '@/element/DaraElement';
+import type { DaraElement } from '@/element/DaraElement';
 import { ClickManager } from '@/event/ClickManager';
-import { BasePointerHandler } from '@/event/PointerHandler';
-import { PointerSession } from '@/event/PointerSession';
-import { Config } from '@/types/GridConfig';
+import type { BasePointerHandler } from '@/event/PointerHandler';
+import type { PointerSession } from '@/event/PointerSession';
+import type { Config } from '@/types/GridConfig';
 import { eventPosition, initPointerSession, isPrimaryPointer, stopPreventCancel } from '@/util/eventUtils';
 import { getHeaderCellInfo, getHeaderResizeCellInfo, isMouseMoved, isSingleSelectionMode } from '@/util/gridUtils';
-import { GridMain } from '@/view/GridMain';
-import { Header } from './Header';
+import type { GridMain } from '@/view/GridMain';
+import type { Header } from './Header';
 import { HeaderCellClickHandler } from './HeaderCellClickHandler';
 import { HelpButtonEvent } from './HelpButtonEvent';
 import { ResizeHandler } from './ResizeHandler';

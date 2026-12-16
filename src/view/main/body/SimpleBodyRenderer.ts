@@ -1,4 +1,4 @@
-import { ViewItem } from '@/types/Common';
+import type { ViewItem } from '@/types/Common';
 import { BodyRenderer } from './BodyRenderer';
 
 export class SimpleBodyRenderer extends BodyRenderer {

@@ -168,8 +168,8 @@ export class PdfConverter {
       throw new RangeError('PDF margin must be a non-negative number');
     }
     const fontData =
-      options.customFont?.data ??
-      (options.fontUrl || !options.fontName || options.fontName === DEFAULT_FONT_NAME
+      options.customFont?.data
+      ?? (options.fontUrl || !options.fontName || options.fontName === DEFAULT_FONT_NAME
         ? await loadKoreanFont(options.fontUrl ?? getKoreanFontUrl())
         : undefined);
 
@@ -276,8 +276,7 @@ export class PdfConverter {
             const x = margin + columnWidths.slice(0, cell.column).reduce((sum, width) => sum + width, 0);
             const width = columnWidths.slice(cell.column, cell.column + cell.colSpan).reduce((sum, width) => sum + width, 0);
             const height = headerRowHeights.slice(row, row + cell.rowSpan).reduce((sum, height) => sum + height, 0);
-            this.drawRow(doc, [cell.label], [width], x, rowY, fontSize, true, height,
-              [cell.background], undefined, undefined, [cell.textColor], [cell.gradient]);
+            this.drawRow(doc, [cell.label], [width], x, rowY, fontSize, true, height, [cell.background], undefined, undefined, [cell.textColor], [cell.gradient]);
             mergedHeaderBorders.push({ x, y: rowY, width, height, borders: cell.borders });
           }
           rowY += headerRowHeights[row];
@@ -349,11 +348,11 @@ export class PdfConverter {
       ? (data.bodyMerges ?? [])
           .filter(
             (merge) =>
-              merge.rowSpan > 1 &&
-              merge.column >= 0 &&
-              merge.column < data.columns.length &&
-              merge.row >= 0 &&
-              merge.row < data.rows.length,
+              merge.rowSpan > 1
+              && merge.column >= 0
+              && merge.column < data.columns.length
+              && merge.row >= 0
+              && merge.row < data.rows.length,
           )
           .map((merge) => ({ ...merge, end: Math.min(merge.row + merge.rowSpan, data.rows.length) - 1 }))
           .sort((a, b) => a.row - b.row)

@@ -1,21 +1,23 @@
+import type {
+  MovePosition,
+} from '@/constants';
 import {
   HIDDEN_ELEMENT_SELECTOR,
-  MovePosition,
   MovePositionMap,
   PointerStateMap,
   ROW_DRAG_HANDLE_NAME,
   ROW_FIELD,
 } from '@/constants';
-import { PointerContext } from '@/event/PointerContext';
-import { PointerSession } from '@/event/PointerSession';
-import { ViewItem } from '@/types/Common';
-import { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
-import { RowMoveOptions } from '@/types/GridOptions';
+import type { PointerContext } from '@/event/PointerContext';
+import type { PointerSession } from '@/event/PointerSession';
+import type { ViewItem } from '@/types/Common';
+import type { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
+import type { RowMoveOptions } from '@/types/GridOptions';
 import { getElementRect } from '@/util/domUtils';
 import { dragVerticalMovePosition, isCellSelectionMode, isRowSelectionMode, isSequential } from '@/util/gridUtils';
-import { Language } from '@/util/Language';
+import type { Language } from '@/util/Language';
 import { setSafeHtml } from '@/util/utils';
-import { BodyEvent } from './BodyEvent';
+import type { BodyEvent } from './BodyEvent';
 import { CellClickHandler } from './CellClickHandler';
 
 /**
@@ -90,9 +92,9 @@ export class RowMoveHandler extends CellClickHandler {
     const dragHandle = rowMoveOptions?.dragHandle;
 
     if (
-      dragHandle !== 'ALL' &&
-      dragHandle !== fieldName &&
-      !(rowMoveOptions?.enabledDragHandle !== false && fieldName === ROW_DRAG_HANDLE_NAME)
+      dragHandle !== 'ALL'
+      && dragHandle !== fieldName
+      && !(rowMoveOptions?.enabledDragHandle !== false && fieldName === ROW_DRAG_HANDLE_NAME)
     ) {
       return false;
     }
@@ -112,7 +114,7 @@ export class RowMoveHandler extends CellClickHandler {
     this.rowMoveElement?.remove();
   }
 
-  onClick(session: PointerSession): void {
+  onClick(_session: PointerSession): void {
     // click ignore
   }
 
@@ -132,7 +134,7 @@ export class RowMoveHandler extends CellClickHandler {
       if (this.isSelectionRowMode) {
         const { colLength, startCol } = this.cfg.dataInfo;
         const lastCol = colLength - 1;
-        for (const [key, range] of allRange) {
+        for (const [, range] of allRange) {
           const { minIdx, maxIdx } = range;
           if (range.minCol == startCol && lastCol == range.maxCol) {
             for (let idx = minIdx; idx <= maxIdx; idx++) {
@@ -152,7 +154,7 @@ export class RowMoveHandler extends CellClickHandler {
           }
         }
       } else if (col > -1) {
-        for (const [key, range] of allRange) {
+        for (const [, range] of allRange) {
           const { minIdx, maxIdx } = range;
           let breakFlag = false;
 
@@ -300,8 +302,8 @@ export class RowMoveHandler extends CellClickHandler {
     const moveRowIndexs = this.moveRowIndexs;
     if (this.isMoveRowSequential) {
       if (
-        moveRowIndexs.includes(currentDropRowIdx) ||
-        (moveRowIndexs[moveRowIndexs.length - 1] < currentDropRowIdx && moveRowIndexs.includes(currentDropRowIdx - 1))
+        moveRowIndexs.includes(currentDropRowIdx)
+        || (moveRowIndexs[moveRowIndexs.length - 1] < currentDropRowIdx && moveRowIndexs.includes(currentDropRowIdx - 1))
       ) {
         this.preventDrop();
         return;

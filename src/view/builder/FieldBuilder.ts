@@ -1,12 +1,12 @@
 import { DEFAULT_ROW_CHECK_WIDTH, LINE_NUMBER_NAME, ROW_CHECK_NAME, ROW_DRAG_HANDLE_NAME } from '@/constants';
 import { TEXT_ALIGN_STYLE } from '@/constantStyles';
-import { FieldHeaderGroupInfo } from '@/types/GridConfig';
-import { FieldItem } from '@/types/GridField';
-import { GridOptions } from '@/types/GridOptions';
+import type { FieldHeaderGroupInfo } from '@/types/GridConfig';
+import type { FieldItem } from '@/types/GridField';
+import type { GridOptions } from '@/types/GridOptions';
 import { getTextWidth, heightOptionValue } from '@/util/gridUtils';
 import { deepCopy, isArray, isNumber, isUndefined, merge } from '@/util/utils';
-import { GridMain } from '../GridMain';
-import { RendererFactory } from './RendererFactory';
+import type { GridMain } from '../GridMain';
+import type { RendererFactory } from './RendererFactory';
 import { defaultFieldGroupInfo } from '@/defaultGridConfig';
 
 export class FieldBuilder {
@@ -177,8 +177,8 @@ export class FieldBuilder {
 
     // Left Fixed
     if (
-      (field.$childLength > 0 && fixedLeftIndex > field.$resizeIdx - field.$colspan) ||
-      (field.$childLength < 1 && fixedLeftIndex >= field.$resizeIdx)
+      (field.$childLength > 0 && fixedLeftIndex > field.$resizeIdx - field.$colspan)
+      || (field.$childLength < 1 && fixedLeftIndex >= field.$resizeIdx)
     ) {
       if (field.$colspan <= 1) {
         fieldGroupInfo.left[depth].push(field);

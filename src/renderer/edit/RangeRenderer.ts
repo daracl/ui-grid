@@ -1,7 +1,7 @@
 import { EditCellRenderer } from '@/renderer/EditCellRenderer';
-import { FieldItem } from '@t/GridField';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo } from '@t/GridConfig';
 
 /**
  * range renderer
@@ -22,7 +22,7 @@ export class RangeRenderer extends EditCellRenderer {
     this.getValue(item, cellInfo.inputValue);
   }
 
-  valid(element: HTMLElement): any {
+  valid(_element: HTMLElement): any {
     return true;
   }
 }

@@ -1,5 +1,5 @@
-import { ItemStatus } from '@/constants';
-import { RowId, ViewItem } from '@/types/Common';
+import type { ItemStatus } from '@/constants';
+import type { RowId, ViewItem } from '@/types/Common';
 
 /**
  * Undo / Redo 이후 복원할 Selection 정보입니다.

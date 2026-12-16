@@ -1,7 +1,7 @@
-import { Config } from '@/types/GridConfig';
-import { PointerContext } from './PointerContext';
-import { PointerSession } from './PointerSession';
-import { GridOptions } from '@/types/GridOptions';
+import type { Config } from '@/types/GridConfig';
+import type { PointerContext } from './PointerContext';
+import type { PointerSession } from './PointerSession';
+import type { GridOptions } from '@/types/GridOptions';
 
 export interface PointerHandler {
   priority: number;
@@ -23,7 +23,7 @@ export abstract class BasePointerHandler implements PointerHandler {
     this.opts = context.gridMain.options();
   }
 
-  canHandle(session: PointerSession): boolean | void {
+  canHandle(_session: PointerSession): boolean | void {
     return true;
   }
 

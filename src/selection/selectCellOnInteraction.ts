@@ -1,8 +1,8 @@
 import { ScrollDirectionXMap } from '@/constants';
-import { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
+import type { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
 import { isCtrlKey, isShiftKey } from '@/util/eventUtils';
 import { isFixedLeftPostion, isFixedRightPostion, isRowSelectionMode } from '@/util/gridUtils';
-import { GridMain } from '@/view/GridMain';
+import type { GridMain } from '@/view/GridMain';
 
 /** 일반 셀과 렌더러의 선택 규칙을 공유한다. */
 export function selectCellOnInteraction(

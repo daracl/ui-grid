@@ -1,7 +1,7 @@
-import { HorizontalRegion } from '@/constants';
-import { ToolBarRenderer } from '@/renderer/ToolBarRenderer';
-import { OptionCallback } from './Common';
-import { EditRendererInfo } from './RendererInfo';
+import type { HorizontalRegion } from '@/constants';
+import type { ToolBarRenderer } from '@/renderer/ToolBarRenderer';
+import type { OptionCallback } from './Common';
+import type { EditRendererInfo } from './RendererInfo';
 
 /**
  * ToolbarLayout info
@@ -47,9 +47,9 @@ export interface ToolbarFieldItem {
   rendererClassName?: OptionCallback | string;
 
   /**
-   * render type
+   * render type. 문자열이면 해당 type 의 기본 설정을 쓴다(예: 'search')
    */
-  renderer: EditRendererInfo;
+  renderer: EditRendererInfo | string;
   /**
    * 값 변경시 callback
    */
@@ -70,6 +70,21 @@ export interface ToolbarFieldItem {
 
   // 보이기 여부
   condition?: ToolbarCondition;
+}
+
+/**
+ * 내부에서 쓰는 toolbar field.
+ * 문자열로 받은 renderer 를 생성 시점에 객체로 바꾸므로 renderer 는 항상 EditRendererInfo 이다.
+ */
+export interface ResolvedToolbarFieldItem extends Omit<ToolbarFieldItem, 'renderer'> {
+  renderer: EditRendererInfo;
+}
+
+/**
+ * 내부에서 쓰는 toolbar layout. children 이 정규화된 field 이다.
+ */
+export interface ResolvedToolbarLayout extends Omit<ToolbarLayout, 'children'> {
+  children: ResolvedToolbarFieldItem[];
 }
 
 /**

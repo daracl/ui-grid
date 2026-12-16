@@ -1,9 +1,9 @@
 /** @jest-environment node */
 
 import { GroupPdfRenderer } from '@/export/pdf/GroupPdfRenderer';
-import { PdfRendererContext } from '@/export/pdf/PdfRenderer';
-import { FieldItem } from '@/types/GridField';
-import { ViewItem } from '@/types/Common';
+import type { PdfRendererContext } from '@/export/pdf/PdfRenderer';
+import type { FieldItem } from '@/types/GridField';
+import type { ViewItem } from '@/types/Common';
 
 describe('GroupPdfRenderer', () => {
   it('preserves row numbering and resets grouping state for each export', () => {

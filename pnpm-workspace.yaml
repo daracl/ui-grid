@@ -1,0 +1,16 @@
+shellEmulator: true
+
+trustPolicy: no-downgrade
+
+minimumReleaseAgeExclude:
+  - "@daracl/lint-config"
+  - "@daracl/datetimepicker@0.0.20"
+
+# @types/node@20 이 요구하는 버전. 이전 버전보다 신뢰 근거(provenance)가 낮게 게시돼 no-downgrade 에 걸린다
+trustPolicyExclude:
+  - undici-types@6.21.0
+
+# 설치 스크립트 실행을 허용하는 패키지
+allowBuilds:
+  "@parcel/watcher@2.6.0": true
+  esbuild@0.28.2: true

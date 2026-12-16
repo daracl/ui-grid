@@ -1,8 +1,8 @@
 import { TEXT_ALIGN_STYLE } from '@/constantStyles';
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 
 /**
  * Aside LineNumber renderer

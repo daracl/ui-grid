@@ -1,6 +1,6 @@
-import { DaraElement } from '@/element/DaraElement';
-import { SelectionInfo } from '@/selection/selection';
-import { GridMain } from '@/view/GridMain';
+import type { DaraElement } from '@/element/DaraElement';
+import type { SelectionInfo } from '@/selection/selection';
+import type { GridMain } from '@/view/GridMain';
 
 /**
  * Body 하위 모듈에서 공유하는 상태와 DOM 참조를 관리

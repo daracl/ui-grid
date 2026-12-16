@@ -4,7 +4,7 @@
 */
 
 @mixin hiddenComponent {
-  /*search-simple*/
+  /* search-simple */
   .dg-search-simple {
     border: 1px solid themes.themed(border-color);
     background-color: themes.themed(body-bg);
@@ -18,7 +18,7 @@
     > .dg-search-field {
       width: 50px;
       margin-right: 5px;
-      padding: 0px;
+      padding: 0;
       height: 25px;
       vertical-align: middle;
     }
@@ -37,7 +37,7 @@
         width: calc(100% - 60px);
         height: 22px;
         background-color: themes.themed(body-bg);
-        border-width: 0px;
+        border-width: 0;
         font-size: 13px;
         outline: none;
         box-sizing: border-box;
@@ -126,7 +126,7 @@
 
         border-radius: 3px;
 
-        &:before {
+        &::before {
           content: '';
           width: 7px;
           height: 7px;
@@ -137,7 +137,7 @@
 
         &:hover {
           background-color: themes.themed(button-hover-bg);
-          &:before {
+          &::before {
             border-color: themes.themed(font-hover-color);
           }
         }
@@ -175,17 +175,17 @@
     border-radius: 5px;
   }
 
-  /*edit */
+  /* edit */
   .dg-edit-input {
     background-color: themes.themed(body-bg);
     user-select: none !important;
-    padding: 0px 5px;
+    padding: 0 5px;
     overflow: hidden;
     border: 2px solid themes.themed(selected-border-color);
     outline: none;
   }
 
-  /*dropdown menu*/
+  /* dropdown menu */
   .dg-dropdown-menu {
     user-select: none;
     margin-top: 1px;
@@ -200,7 +200,7 @@
 
     .dg-dropdown-item {
       cursor: pointer;
-      padding: 3px 12px 3px 12px;
+      padding: 3px 12px;
       text-align: center;
       opacity: 0.8;
 

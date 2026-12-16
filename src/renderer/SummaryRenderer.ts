@@ -1,12 +1,12 @@
 import { TEXT_ALIGN_STYLE } from '@/constantStyles';
-import { SummaryItem } from '@/types/Summary';
+import type { SummaryItem } from '@/types/Summary';
 import { formatValue } from '@/util/formatUtils';
 import { calculateGroupSummary } from '@/util/groupSummaryUtils';
 import { resolveClassName } from '@/util/styleUtils';
 import { isFunction } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { Config, CellPositionInfo } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { Config, CellPositionInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 
 /**
  * summary Render

@@ -1,11 +1,11 @@
 import { SELECTED_STYLE_CLASS, TEXT_ALIGN_STYLE } from '@/constantStyles';
-import { ValidResult } from '@/types/ValidResult';
+import type { ValidResult } from '@/types/ValidResult';
 import { getCellInfo } from '@/util/gridUtils';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo, Config } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo, Config } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 import { EditCellRenderer } from '@/renderer/EditCellRenderer';
-import { GridOptions } from '@/types/GridOptions';
+import type { GridOptions } from '@/types/GridOptions';
 import { createHTMLElement } from '@/util/domUtils';
 
 /**
@@ -91,7 +91,7 @@ export class CheckboxRenderer extends EditCellRenderer {
     });
   }
 
-  public valid(value: any): ValidResult | boolean {
+  public valid(_value: any): ValidResult | boolean {
     return true;
   }
 
@@ -103,7 +103,7 @@ export class CheckboxRenderer extends EditCellRenderer {
     return TEXT_ALIGN_STYLE.center;
   }
 
-  public getMinWidth(cfg: Config, opts: GridOptions) {
+  public getMinWidth(_cfg: Config, _opts: GridOptions) {
     return 50;
   }
 }

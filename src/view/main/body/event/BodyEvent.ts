@@ -9,14 +9,14 @@ import {
   ScrollDirectionYMap,
   SelectionModeMap,
 } from '@/constants';
-import { DaraElement } from '@/element/DaraElement';
+import type { DaraElement } from '@/element/DaraElement';
 import { ClickManager } from '@/event/ClickManager';
-import { BasePointerHandler } from '@/event/PointerHandler';
-import { PointerSession } from '@/event/PointerSession';
-import { SelectionInfo } from '@/selection/selection';
+import type { BasePointerHandler } from '@/event/PointerHandler';
+import type { PointerSession } from '@/event/PointerSession';
+import type { SelectionInfo } from '@/selection/selection';
 import { eventPosition, initPointerSession, isPrimaryPointer, stopPreventCancel } from '@/util/eventUtils';
-import { GridMain } from '@/view/GridMain';
-import { Body } from '../Body';
+import type { GridMain } from '@/view/GridMain';
+import type { Body } from '../Body';
 import { CellClickHandler } from './CellClickHandler';
 import { KeydownEvent } from './KeydownEvent';
 import { PasteEvent } from './PasteEventHandler';
@@ -246,9 +246,9 @@ export class BodyEvent {
 
         const startCellInfo = getCellInfo(cfg, cellElement);
         if (
-          startCellInfo.field.$isAside &&
-          startCellInfo.field.name !== LINE_NUMBER_NAME &&
-          startCellInfo.field.name !== ROW_DRAG_HANDLE_NAME
+          startCellInfo.field.$isAside
+          && startCellInfo.field.name !== LINE_NUMBER_NAME
+          && startCellInfo.field.name !== ROW_DRAG_HANDLE_NAME
         ) {
           this.gridMain.hideLayer();
           return;
@@ -345,7 +345,7 @@ export class BodyEvent {
       { passive: false },
     );
 
-    eventManager.on({ el: bodyElement, type: 'mouseup.cellclick touchend.cellclick' }, (e: UIEvent) => {
+    eventManager.on({ el: bodyElement, type: 'mouseup.cellclick touchend.cellclick' }, (_e: UIEvent) => {
       cfg.selection.isMouseDown = false;
       cfg.isBodyDragging = false;
       cfg.isMoveRow = false;

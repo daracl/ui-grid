@@ -48,7 +48,9 @@ describe('grid XLSX API', () => {
     const element = document.createElement('div');
     document.body.appendChild(element);
     grid = DaraGrid.create(element, {
-      width: 500, height: 200, style: styleName,
+      width: 500,
+      height: 200,
+      style: styleName,
       fields: [{ name: 'name', label: 'Name', width: 150 }],
       items: [{ name: 'A' }, { name: 'B' }, { name: 'C' }],
     });
@@ -68,7 +70,9 @@ describe('grid XLSX API', () => {
       expect(excelData.cellBorders).toEqual(pdfData.cellBorders);
       const striped = styleName.startsWith('striped');
       expect(pdfData.cellBackgrounds.map((row: string[]) => row[1])).toEqual([
-        'rgb(255, 255, 255)', striped ? 'rgb(230, 240, 250)' : 'rgb(255, 255, 255)', 'rgb(255, 255, 255)',
+        'rgb(255, 255, 255)',
+        striped ? 'rgb(230, 240, 250)' : 'rgb(255, 255, 255)',
+        'rgb(255, 255, 255)',
       ]);
       const borders = pdfData.cellBorders[0][1];
       expect(Boolean(borders.right)).toBe(!['borderless', 'rows', 'stripedRows', 'stripedCells'].includes(styleName));

@@ -1,10 +1,10 @@
-import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
+import type { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import { isHTMLElement, setSafeHtml } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo, Config } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo, Config } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
-import { GridOptions } from '@/types/GridOptions';
+import type { GridOptions } from '@/types/GridOptions';
 
 /**
  * html renderer
@@ -61,7 +61,7 @@ export class HtmlRenderer extends ViewCellRenderer {
     }
   }
 
-  public getMinWidth(cfg: Config, opts: GridOptions) {
+  public getMinWidth(_cfg: Config, _opts: GridOptions) {
     return 60;
   }
 }

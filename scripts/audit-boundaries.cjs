@@ -15,7 +15,12 @@ async function run() {
   win.eval(fs.readFileSync(path.join(build, 'daracl.grid.umd.js'), 'utf8'));
   const observations = {};
   const create = (extra = {}) => win.Daracl.grid.create(win.document.getElementById('grid'), {
-    width: 600, height: 300, rowIdField: 'id', fields: [{ name: 'name' }], items: [], ...extra,
+    width: 600,
+    height: 300,
+    rowIdField: 'id',
+    fields: [{ name: 'name' }],
+    items: [],
+    ...extra,
   });
   let grid;
   try {
@@ -33,8 +38,7 @@ async function run() {
     grid.destroy();
     grid = create();
     grid.setItems([{ id: 'good', name: 'good' }]);
-    try { grid.setItems([{ id: 'new', name: 'new' }, null]); }
-    catch (error) { observations.invalidRowError = error.message; }
+    try { grid.setItems([{ id: 'new', name: 'new' }, null]); } catch (error) { observations.invalidRowError = error.message; }
     observations.previousRowAfterInvalidSet = grid.getItemById('good') ?? null;
     observations.validRowsAfterPartialSet = Array.from(grid.getAllItems(), (row) => row.id);
     assert.deepEqual(observations.validRowsAfterPartialSet, ['new']);
@@ -49,7 +53,10 @@ async function run() {
       try {
         const module = name.endsWith('.cjs') ? require(path.join(build, name)) : await import(pathToFileURL(path.join(build, name)));
         const instance = module.DaraGrid.create(win.document.getElementById('grid'), {
-          width: 600, height: 300, fields: [{ name: 'name' }], items: [{ name: '소비자 확인' }],
+          width: 600,
+          height: 300,
+          fields: [{ name: 'name' }],
+          items: [{ name: '소비자 확인' }],
         });
         assert.equal(instance.getItems()[0].name, '소비자 확인');
         instance.destroy();

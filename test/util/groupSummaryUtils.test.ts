@@ -27,13 +27,18 @@ it('shares field resolution, numeric calculations and formatting across summary 
     config: () => ({ dataManager: { getAllRowItems: () => rows } }),
   } as unknown as GridMain;
   const summary: SummaryItem = {
-    field: 'amount', expression: 'avg', displayFormat: { type: 'number', format: '0,0', prefix: '', suffix: '', locale: 'en-US' },
+    field: 'amount',
+    expression: 'avg',
+    displayFormat: { type: 'number', format: '0,0', prefix: '', suffix: '', locale: 'en-US' },
   };
   expect(new SummaryTextRenderer(field, main, summary).getValue()).toEqual({ value: 1500, formatValue: '1,500' });
   expect(calculateGroupSummary(rows, { name: 'amount', expression: 'avg' })).toBe(1500);
   expect(new SummaryTextRenderer(field, main, { name: 'amount', expression: () => 'custom' }).getValue().value).toBe('custom');
   const table = new GroupPdfRenderer({
-    fields: [field], groupingFields: ['category'], summaryFieldNames: ['amount'], summaryItems: [summary],
+    fields: [field],
+    groupingFields: ['category'],
+    summaryFieldNames: ['amount'],
+    summaryItems: [summary],
     viewItems: [{ id: 'total', sortOrder: 0, groupRowType: 'grandSummary', groupSums: { amount: 1500 } }],
     getRowItem: () => ({}),
   }).render();

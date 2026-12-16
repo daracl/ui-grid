@@ -1,6 +1,6 @@
-import { GridOptions } from '@/types/GridOptions';
-import { GridMain } from '@/view/GridMain';
-import { SearchMode } from '@/types/Common';
+import type { GridOptions } from '@/types/GridOptions';
+import type { GridMain } from '@/view/GridMain';
+import type { SearchMode } from '@/types/Common';
 import { TextEncoder } from 'util';
 
 const canvasContext = {
@@ -60,7 +60,8 @@ describe('Grid workflows', () => {
     const element = document.createElement('div');
     document.body.appendChild(element);
     const grid = createGrid(element, {
-      width: 640, height: 320,
+      width: 640,
+      height: 320,
       aside: { lineNumber: { enabled: false } },
       groupingFields: grouped ? ['category'] : [],
       groupSummaryFields: (grouped ? ['amount'] : []).map((field) => ({ field, expression: 'sum' })),
@@ -76,7 +77,9 @@ describe('Grid workflows', () => {
     const element = document.createElement('div');
     document.body.appendChild(element);
     const grid = createGrid(element, {
-      width: 640, height: 320, fixedLeftIndex: 2,
+      width: 640,
+      height: 320,
+      fixedLeftIndex: 2,
       groupingFields: grouped ? ['category'] : [],
       groupSummaryFields: (grouped ? ['amount'] : []).map((field) => ({ field, expression: 'sum' })),
       fields: [{ name: 'category', width: 160 }, { name: 'amount', width: 100 }],
@@ -98,7 +101,10 @@ describe('Grid workflows', () => {
     const element = document.createElement('div');
     document.body.appendChild(element);
     const grid = createGrid(element, {
-      width: 640, height: 180, groupingFields: ['category'], groupSummaryFields: (['amount']).map((field) => ({ field, expression: 'sum' })),
+      width: 640,
+      height: 180,
+      groupingFields: ['category'],
+      groupSummaryFields: (['amount']).map((field) => ({ field, expression: 'sum' })),
       fields: [{ name: 'category', width: 160, cellClassName: 'detail-only' }, { name: 'amount', width: 100 }],
       items: Array.from({ length: 30 }, (_, i) => ({ category: `A${String(i).padStart(2, '0')}`, amount: i })),
     } as unknown as GridOptions);
@@ -123,8 +129,12 @@ describe('Grid workflows', () => {
     const element = document.createElement('div');
     document.body.appendChild(element);
     const grid = createGrid(element, {
-      width: 640, height: 320, rowIdField: 'id', deleteMode: 'hard',
-      groupingFields: grouped ? ['category'] : [], groupSummaryFields: (grouped ? ['amount'] : []).map((field) => ({ field, expression: 'sum' })),
+      width: 640,
+      height: 320,
+      rowIdField: 'id',
+      deleteMode: 'hard',
+      groupingFields: grouped ? ['category'] : [],
+      groupSummaryFields: (grouped ? ['amount'] : []).map((field) => ({ field, expression: 'sum' })),
       fields: [{ name: 'category', width: 160 }, { name: 'amount', width: 100 }],
       items: [{ id: 'a', category: 'A', amount: 5 }, { id: 'b', category: 'B', amount: 7 }],
     } as unknown as GridOptions);
@@ -141,7 +151,11 @@ describe('Grid workflows', () => {
     const element = document.createElement('div');
     document.body.appendChild(element);
     const grid = createGrid(element, {
-      width: 640, height: 320, rowIdField: 'id', groupingFields: ['category'], groupSummaryFields: (['amount']).map((field) => ({ field, expression: 'sum' })),
+      width: 640,
+      height: 320,
+      rowIdField: 'id',
+      groupingFields: ['category'],
+      groupSummaryFields: (['amount']).map((field) => ({ field, expression: 'sum' })),
       fields: [{ name: 'category', width: 160 }, { name: 'amount', width: 100 }],
       items: [{ id: 'a', category: 'A', amount: 5 }, { id: 'b', category: 'B', amount: 7 }],
     } as unknown as GridOptions);
@@ -223,11 +237,14 @@ describe('Grid workflows', () => {
     const element = document.createElement('div');
     document.body.appendChild(element);
     const grid = createGrid(element, {
-      width: 640, height: 320,
+      width: 640,
+      height: 320,
       fields: [{ name: 'category' }, { name: 'amount' }],
       items: Array.from({ length: 12 }, (_, index) => ({ category: 'A', amount: index + 1 })),
-      groupingFields: grouped ? ['category'] : [], groupSummaryFields: (grouped ? ['amount'] : []).map((field) => ({ field, expression: 'sum' })),
-      footer: { enabled: true, paging: { enabled: true } }, paging: { page: 1, pageSize: 5 },
+      groupingFields: grouped ? ['category'] : [],
+      groupSummaryFields: (grouped ? ['amount'] : []).map((field) => ({ field, expression: 'sum' })),
+      footer: { enabled: true, paging: { enabled: true } },
+      paging: { page: 1, pageSize: 5 },
     } as unknown as GridOptions);
     const convert = jest.spyOn(CsvConverter.prototype, 'convert').mockReturnValue(new Blob());
     const download = jest.spyOn(CsvConverter.prototype, 'download').mockImplementation(() => {});
@@ -244,13 +261,15 @@ describe('Grid workflows', () => {
     const element = document.createElement('div');
     document.body.appendChild(element);
     const grid = createGrid(element, {
-      width: 640, height: 320,
+      width: 640,
+      height: 320,
       fields: [{ name: 'name' }, { name: 'amount' }, { name: 'secret', hidden: true }],
       items: type === 'tree'
         ? [{ id: 'a', name: 'A', amount: 1, secret: true, children: [{ id: 'b', name: 'B', amount: 2, secret: false }] }]
         : [{ name: 'A', amount: 1, secret: true }, { name: 'B', amount: 2, secret: false }],
       tree: type === 'tree' ? { idField: 'id', childrenField: 'children' } : undefined,
-      groupingFields: type === 'group' ? ['name'] : [], groupSummaryFields: (type === 'group' ? ['amount'] : []).map((field) => ({ field, expression: 'sum' })),
+      groupingFields: type === 'group' ? ['name'] : [],
+      groupSummaryFields: (type === 'group' ? ['amount'] : []).map((field) => ({ field, expression: 'sum' })),
     } as unknown as GridOptions);
     const convert = jest.spyOn(JsonConverter.prototype, 'convert').mockReturnValue(new Blob());
     const download = jest.spyOn(JsonConverter.prototype, 'download').mockImplementation(() => {});
@@ -272,7 +291,8 @@ describe('Grid workflows', () => {
     const element = document.createElement('div');
     document.body.appendChild(element);
     const grid = createGrid(element, {
-      width: 640, height: 320,
+      width: 640,
+      height: 320,
       fields: [{ name: 'name', renderer: { type: 'tree' } }, { name: 'secret', hidden: true }],
       items: [{ id: 'parent', name: 'Parent', secret: 'A', children: [{ id: 'child', name: 'Child', secret: 'B' }] }],
       tree: { idField: 'id', childrenField: 'children' },
@@ -295,7 +315,9 @@ describe('Grid workflows', () => {
       expect(convert.mock.calls[3][1]).toEqual([]);
       expect(centerRows(element)).toHaveLength(1);
     } finally {
-      selected.mockRestore(); convert.mockRestore(); download.mockRestore();
+      selected.mockRestore();
+      convert.mockRestore();
+      download.mockRestore();
     }
   });
 

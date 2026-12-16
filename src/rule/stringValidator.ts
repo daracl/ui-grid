@@ -1,8 +1,8 @@
 import { RULES } from '@/constants';
 import { isBlank, isNumber } from '@/util/utils';
-import { Config } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
-import { ValidResult } from '@t/ValidResult';
+import type { Config } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
+import type { ValidResult } from '@t/ValidResult';
 import { validator } from './validator';
 /**
  * string validator

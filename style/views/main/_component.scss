@@ -140,7 +140,7 @@
     }
   }
 
-  /*dg-checkbox */
+  /* dg-checkbox */
   .dg-checkbox {
     display: flex;
 
@@ -151,10 +151,10 @@
     }
   }
 
-  /*dg-switch */
+  /* dg-switch */
   .dg-switch {
     .dg-slider {
-      margin: 0px 2px 0px 2px !important;
+      margin: 0 2px !important;
     }
   }
 
@@ -162,10 +162,10 @@
   .dg-dropdown {
     display: flex;
     justify-content: center;
-    margin: 0px 2px 0px 2px !important;
+    margin: 0 2px !important;
 
     .dg-cell-content {
-      padding: 2px 2px;
+      padding: 2px;
       width: 100%;
       min-height: 20px;
       border: 1px solid themes.themed(border-color);
@@ -176,7 +176,7 @@
 
       .dg-cell-content-label {
         flex: 1;
-        padding: 0px 0px 0px 5px;
+        padding: 0 0 0 5px;
         text-align: center;
         overflow: hidden; /* (선택) 넘칠 때 대비 */
         white-space: nowrap;
@@ -207,7 +207,7 @@
       }
     }
   }
-  /* aside row drag handle*/
+  /* aside row drag handle */
   .dg-row-drag-handle {
     cursor: move;
     &::before {

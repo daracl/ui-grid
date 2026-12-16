@@ -1,6 +1,6 @@
 import { ALL_SELECT_VALUE, FIELD_LAYER_CLASS } from '@/constants';
-import { ToolbarFieldItem } from '@/types/Toolbar';
-import { ValidResult } from '@/types/ValidResult';
+import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
+import type { ValidResult } from '@/types/ValidResult';
 import { createHTMLElement, getElementRect, getLayerElement, innerLayerPosition } from '@/util/domUtils';
 import { getListItemValue, valuesLabelKey, valuesValueKey } from '@/util/gridUtils';
 import {
@@ -12,7 +12,7 @@ import {
   updateSelectValues,
 } from '@/util/rendererUtils';
 import { arrayEquals, isArray, isFunction, replaceXss, stringSplit } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
+import type { GridMain } from '@/view/GridMain';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 
 /**
@@ -39,7 +39,7 @@ export class DropdownRenderer extends ToolBarRenderer {
 
   private readonly useIncludeAllOption: boolean;
 
-  constructor(field: ToolbarFieldItem, gridMain: GridMain) {
+  constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain) {
     super(field, gridMain);
 
     const rendererInfo = this.field.renderer;
@@ -60,6 +60,7 @@ export class DropdownRenderer extends ToolBarRenderer {
     this.selectValues = [];
     this.useIncludeAllOption = this.isMultiple && (this.field.renderer.listItem?.includeAllOption ?? false);
   }
+
   getListItems() {
     const rendererInfo = this.field.renderer;
     const list = rendererInfo.listItem?.list;
@@ -139,7 +140,7 @@ export class DropdownRenderer extends ToolBarRenderer {
     });
   }
 
-  public valid(value: any): ValidResult | boolean {
+  public valid(_value: any): ValidResult | boolean {
     return true;
   }
 

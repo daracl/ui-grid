@@ -33,8 +33,8 @@ function copyTree(source, destination, predicate = () => true) {
 export function buildFiles(command, projectRoot = root, directory) {
   const base = resolve(projectRoot);
   const parts = relative(base, resolve(directory ?? join(base, 'dist'))).split(/[\\/]/);
-  if (isAbsolute(parts.join('/')) || !(parts.length === 1 && parts[0] === 'dist') &&
-      !(parts.length === 2 && parts[0] === '.tmp' && /^build-[\w-]+$/.test(parts[1]))) {
+  if (isAbsolute(parts.join('/')) || (!(parts.length === 1 && parts[0] === 'dist')
+    && !(parts.length === 2 && parts[0] === '.tmp' && /^build-[\w-]+$/.test(parts[1])))) {
     throw new Error('출력은 dist 또는 .tmp/build-* 디렉터리만 사용할 수 있습니다.');
   }
   const dist = outputPath(base, ...parts);

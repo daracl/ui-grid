@@ -1,13 +1,13 @@
-import { Selection } from '@t/GridConfig';
+import type { Selection } from '@t/GridConfig';
 
 import { parseClipboard } from '@/util/gridUtils';
 
 import { DaraElement } from '@/element/DaraElement';
-import { EventHandler } from '@/event/EventHandler';
-import { SelectionInfo } from '@/selection/selection';
+import type { EventHandler } from '@/event/EventHandler';
+import type { SelectionInfo } from '@/selection/selection';
 import { isFunction } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { ViewItem } from '@/types/Common';
+import type { GridMain } from '@/view/GridMain';
+import type { ViewItem } from '@/types/Common';
 
 /**
  * paste event class
@@ -37,8 +37,6 @@ export class PasteEvent implements EventHandler {
 
     const pasteAfterFn = opts.body.pasteAfter;
     const pasteAfterFnFlag = isFunction(pasteAfterFn);
-
-    const pasteElement = this.pasteElement.getElement();
 
     cfg.eventManager.on(
       {
@@ -95,7 +93,7 @@ export class PasteEvent implements EventHandler {
         dataManager.beginHistory();
 
         try {
-          //row 부족하면 추가
+          // row 부족하면 추가
           if (startIdx + parsed.length > itemLength) {
             const addCount = startIdx + parsed.length - itemLength;
 
@@ -109,7 +107,7 @@ export class PasteEvent implements EventHandler {
             rowsAdded = true;
           }
 
-          //데이터 적용
+          // 데이터 적용
           rows: for (let i = 0; i < parsed.length; i++) {
             const rowIdx = startIdx + i;
 

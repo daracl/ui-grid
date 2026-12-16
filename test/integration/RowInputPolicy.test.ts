@@ -1,5 +1,5 @@
-import { GridOptions } from '@/types/GridOptions';
-import { GridMain } from '@/view/GridMain';
+import type { GridOptions } from '@/types/GridOptions';
+import type { GridMain } from '@/view/GridMain';
 
 describe('문제 행 제외 입력 정책', () => {
   let DaraGrid: typeof import('@/DaraGrid').DaraGrid;

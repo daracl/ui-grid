@@ -1,9 +1,9 @@
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
-import { GridOptions } from '@/types/GridOptions';
-import { RefChartValue } from '@/types/RefValue';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo, Config } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { GridOptions } from '@/types/GridOptions';
+import type { RefChartValue } from '@/types/RefValue';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo, Config } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 
 /**
  * bar renderer
@@ -93,7 +93,7 @@ export class BarRenderer extends ViewCellRenderer {
     }
   }
 
-  public getMinWidth(cfg: Config, opts: GridOptions) {
+  public getMinWidth(_cfg: Config, _opts: GridOptions) {
     return 50;
   }
 }

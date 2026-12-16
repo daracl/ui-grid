@@ -197,7 +197,10 @@ describe('Browser audit regressions', () => {
       expect(disconnect).toHaveBeenCalledTimes(1);
     } finally {
       jest.useRealTimers();
-      raf.mockRestore(); cancel.mockRestore(); visible.mockRestore(); size.mockRestore();
+      raf.mockRestore();
+      cancel.mockRestore();
+      visible.mockRestore();
+      size.mockRestore();
       if (descriptor) Object.defineProperty(globalThis, 'ResizeObserver', descriptor);
       else Reflect.deleteProperty(globalThis, 'ResizeObserver');
     }
@@ -248,7 +251,8 @@ describe('Browser audit regressions', () => {
       expect(updates[1]).toHaveBeenCalledTimes(4);
     } finally {
       jest.useRealTimers();
-      raf.mockRestore(); cancel.mockRestore();
+      raf.mockRestore();
+      cancel.mockRestore();
       [...visibility, ...sizing].forEach((spy) => spy.mockRestore());
     }
   });

@@ -1,8 +1,8 @@
 import { PointerStateMap } from '@/constants';
-import { ClickManager } from '@/event/ClickManager';
-import { PointerPosition, PointerSession } from '@/event/PointerSession';
-import { EventElementType } from '@/types/Event';
-import { CellInfo, HeaderCellInfo } from '@/types/GridConfig';
+import type { ClickManager } from '@/event/ClickManager';
+import type { PointerPosition, PointerSession } from '@/event/PointerSession';
+import type { EventElementType } from '@/types/Event';
+import type { CellInfo, HeaderCellInfo } from '@/types/GridConfig';
 
 /**
  * shift key check
@@ -61,9 +61,9 @@ export function isEsc(evt: Event): boolean {
   const event = evt as KeyboardEvent;
 
   return (
-    event.key === 'Escape' || // 표준
-    event.key === 'Esc' || // 구형 브라우저
-    event.code === 'Escape' // 물리 키 기준
+    event.key === 'Escape' // 표준
+    || event.key === 'Esc' // 구형 브라우저
+    || event.code === 'Escape' // 물리 키 기준
   );
 }
 

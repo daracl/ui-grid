@@ -1,12 +1,12 @@
 import { normalizeCssLength } from '@daracl/core/utils';
 export { normalizeCssLength };
 
-import { OptionCallback } from '@/types/Common';
+import type { OptionCallback } from '@/types/Common';
 import { $getElements } from './domUtils';
 import { isFunction } from './utils';
-import { FieldItem } from '@/types/GridField';
+import type { FieldItem } from '@/types/GridField';
 import { RENDERER_VARIANTS, WHITE_SPACE } from '@/constantStyles';
-import { RendererInfo } from '@/types/RendererInfo';
+import type { RendererInfo } from '@/types/RendererInfo';
 
 /**
  * @method addStyleTag

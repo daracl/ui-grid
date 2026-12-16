@@ -1,10 +1,10 @@
 import { SELECTED_STYLE_CLASS } from '@/constantStyles';
-import { ToolbarFieldItem } from '@/types/Toolbar';
-import { ValidResult } from '@/types/ValidResult';
+import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
+import type { ValidResult } from '@/types/ValidResult';
 import { getListItemValue, valuesLabelKey, valuesValueKey } from '@/util/gridUtils';
 import { normalizeChoiceOptions, uniqueListItem } from '@/util/rendererUtils';
 import { intValue, isArray, isFunction, replaceXss, stringSplit } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
+import type { GridMain } from '@/view/GridMain';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 import { createHTMLElement } from '@/util/domUtils';
 
@@ -31,7 +31,7 @@ export class ChoiceRenderer extends ToolBarRenderer {
 
   private choiceContainer: HTMLElement;
 
-  constructor(field: ToolbarFieldItem, gridMain: GridMain) {
+  constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain) {
     super(field, gridMain);
 
     const rendererInfo = this.field.renderer;
@@ -197,7 +197,7 @@ export class ChoiceRenderer extends ToolBarRenderer {
     return templateParts.join('');
   }
 
-  public valid(value: any): ValidResult | boolean {
+  public valid(_value: any): ValidResult | boolean {
     return true;
   }
 }

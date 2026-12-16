@@ -1,6 +1,6 @@
 import { ALL_SELECT_VALUE, MATCH_WHOLE_REGEX } from '@/constants';
-import { DataManager } from '@/service/DataManager';
-import { MatchedField, SearchFields, SearchMode, SearchResult, ViewItem } from '@t/Common';
+import type { DataManager } from '@/service/DataManager';
+import type { MatchedField, SearchFields, SearchMode, SearchResult, ViewItem } from '@t/Common';
 import { arrayCopy, hasOwnProp } from './utils';
 
 const MAX_REGEX_PATTERN_LENGTH = 200;
@@ -317,7 +317,7 @@ function escapeRegExp(string: string): string {
 }
 function splitTokensES6(text: string, matchWholeRegex: RegExp): string[] {
   // 한글/영문/숫자/언더스코어 단위만 추출
-  //即, 특수문자, 공백 등은 경계로 처리
+  // 即, 특수문자, 공백 등은 경계로 처리
   return text.match(matchWholeRegex) || [];
 }
 

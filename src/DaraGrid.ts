@@ -1,14 +1,14 @@
 import { getGroupSummaryFields } from '@/util/groupSummaryUtils';
-import { GridOptions } from '@t/GridOptions';
+import type { GridOptions } from '@t/GridOptions';
 
 import { HIDDEN_ELEMENT_SELECTOR, LINE_NUMBER_NAME, ROW_FIELD } from './constants';
-import { BodyStyle, ThemeType } from './constantStyles';
+import type { BodyStyle, ThemeType } from './constantStyles';
 
-import { FieldItem } from '@t/GridField';
-import { Message } from '@t/Message';
-import { PagingInfo } from '@t/PagingInfo';
+import type { FieldItem } from '@t/GridField';
+import type { Message } from '@t/Message';
+import type { PagingInfo } from '@t/PagingInfo';
 import { ALL_ICONS } from './constantIcons';
-import { AddRowOptions, RowId, RowSelectOptions, SearchMode, ViewItem } from './types/Common';
+import type { AddRowOptions, RowId, RowSelectOptions, SearchMode, ViewItem } from './types/Common';
 import { createHTMLElement } from './util/domUtils';
 import { getFieldRegion } from './util/gridUtils';
 import { getRowSpanMerges } from './util/rowSpanUtils';
@@ -26,13 +26,13 @@ import type {
 import { normalizePdfCellValue } from './export/pdf/PdfValue';
 import { loadPdfModule } from '@/export/pdf/loadPdfModule';
 import { GroupPdfRenderer } from './export/pdf/GroupPdfRenderer';
-import { PdfRendererContext } from './export/pdf/PdfRenderer';
+import type { PdfRendererContext } from './export/pdf/PdfRenderer';
 import { SimplePdfRenderer } from './export/pdf/SimplePdfRenderer';
 import { createPdfHeaderRows } from './export/pdf/PdfHeader';
 import { BarRenderer } from './renderer/view/BarRenderer';
 import { SparklineRenderer } from './renderer/view/SparklineRenderer';
 import { SparklineRendererBar } from './renderer/view/SparklineRendererBar';
-import { RefChartValue } from './types/RefValue';
+import type { RefChartValue } from './types/RefValue';
 import type { ExcelExportOptions } from './export/excel/ExcelConverter';
 import { loadExcelModule } from '@/export/excel/loadExcelModule';
 import { TreeDataManager } from './service/TreeDataManager';
@@ -140,6 +140,7 @@ export class DaraGrid {
   public static instance(eleOrId: HTMLElement | string): DaraGrid | null {
     return GridMain.getInstance(eleOrId);
   }
+
   /**
    * 모든 field 얻기
    */
@@ -266,8 +267,8 @@ export class DaraGrid {
     let viewItems = options.visibleOnly
       ? manager.getViewItems()
       : manager instanceof TreeDataManager
-      ? manager.getAllTreeViewItems()
-      : manager.getOriginalViewItems();
+        ? manager.getAllTreeViewItems()
+        : manager.getOriginalViewItems();
     if (options.selectedOnly) {
       const selected = new Set(this.getSelectedRowIds());
       viewItems = viewItems.filter((item) => selected.has(item.id));
@@ -277,8 +278,7 @@ export class DaraGrid {
       const factory = new RendererFactory(this.gridMain);
       const visible = new Map(fields.map((field) => [field.name, field]));
       const flatten = (items: FieldItem[]): FieldItem[] => items.flatMap((field) =>
-        field.children?.length ? flatten(field.children) : [visible.get(field.name) ?? factory.createRenderer({ ...field })],
-      );
+        field.children?.length ? flatten(field.children) : [visible.get(field.name) ?? factory.createRenderer({ ...field })]);
       fields = flatten(this.gridMain.options().fields);
     }
     return {
@@ -366,8 +366,8 @@ export class DaraGrid {
       return undefined;
     };
     const tableBody =
-      body?.querySelector('.dg-region[data-region="center"] .dg-body-table tbody') ??
-      body?.querySelector('.dg-body-table tbody');
+      body?.querySelector('.dg-region[data-region="center"] .dg-body-table tbody')
+      ?? body?.querySelector('.dg-body-table tbody');
 
     if (!body || !tableBody) {
       throw new Error('Unable to resolve grid cell styles for PDF export');
@@ -478,9 +478,9 @@ export class DaraGrid {
             }
             const groupingFieldIndex = (gridOptions.groupingFields ?? []).indexOf(field.name);
             const sameGroup =
-              groupingFieldIndex >= 0 &&
-              previousDataItem !== undefined &&
-              (gridOptions.groupingFields ?? [])
+              groupingFieldIndex >= 0
+              && previousDataItem !== undefined
+              && (gridOptions.groupingFields ?? [])
                 .slice(0, groupingFieldIndex + 1)
                 .every((name) => Object.is(item[name], previousDataItem?.[name]));
             if (sameGroup && rowIndex < viewItems.length - 1) {
@@ -532,8 +532,7 @@ export class DaraGrid {
       getHeaderCellStyles: () => ({
         gradients: headerCells.map((cell) => cell ? headerGradient(cell) : undefined),
         backgrounds: headerCells.map((cell) =>
-          cell ? opaqueBackground(cell, cell.parentElement ?? gridElement, gridElement) : undefined,
-        ),
+          cell ? opaqueBackground(cell, cell.parentElement ?? gridElement, gridElement) : undefined),
         borders: headerCells.map((cell, column) => (cell ? resolveBorders(cell, column) : undefined)),
         textColors: headerCells.map((cell) => (cell ? window.getComputedStyle(cell).color || undefined : undefined)),
       }),
@@ -560,12 +559,12 @@ export class DaraGrid {
     const readSide = (width: string, color: string, borderStyle: string) => {
       const numericWidth = Number.parseFloat(width);
       if (
-        !Number.isFinite(numericWidth) ||
-        numericWidth <= 0 ||
-        borderStyle === 'none' ||
-        borderStyle === 'hidden' ||
-        color === 'transparent' ||
-        color === 'rgba(0, 0, 0, 0)'
+        !Number.isFinite(numericWidth)
+        || numericWidth <= 0
+        || borderStyle === 'none'
+        || borderStyle === 'hidden'
+        || color === 'transparent'
+        || color === 'rgba(0, 0, 0, 0)'
       ) {
         return undefined;
       }
@@ -612,8 +611,8 @@ export class DaraGrid {
     }
 
     if (
-      (rendererType === 'sparkline' && field.$renderer instanceof SparklineRenderer) ||
-      (rendererType === 'sparklineBar' && field.$renderer instanceof SparklineRendererBar)
+      (rendererType === 'sparkline' && field.$renderer instanceof SparklineRenderer)
+      || (rendererType === 'sparklineBar' && field.$renderer instanceof SparklineRendererBar)
     ) {
       const refValue = field.$renderer.getRefValue(value, item) as RefChartValue | undefined;
       const values = refValue?.value ?? value;

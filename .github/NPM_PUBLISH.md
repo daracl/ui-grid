@@ -2,9 +2,9 @@
 
 `publish-npm.yml`은 `main` push마다 마지막 커밋의 `package.json.version`과 직전 커밋(`HEAD^`)의 값을 비교한다. 버전이 같으면 의존성 설치·검증·배포 job 전체를 건너뛴다. 여러 커밋을 한 번에 push해도 비교 대상은 마지막 두 커밋이다. 부모가 없는 최초 커밋은 배포하지 않으며, 부모의 package.json을 읽을 수 없으면 실패한다.
 
-버전이 바뀌면 Node.js 24, npm 11, Yarn 1.22.22 환경에서 설치 → `yarn test --runInBand` → `yarn build` → `npm publish` 순서로 실행한다. 검증 실패 시 배포하지 않는다. 기존 `prepublishOnly`도 빌드하므로 배포 명령에 `--ignore-scripts`를 사용해 중복 빌드를 생략한다. 기존 소스·package scripts는 변경하지 않는다.
+버전이 바뀌면 Node.js 24, pnpm(`package.json`의 `packageManager` 버전), npm 11 환경에서 `pnpm install --frozen-lockfile` → `pnpm test --runInBand` → `pnpm build` → `npm publish` 순서로 실행한다. npm 은 배포에만 쓴다. 검증 실패 시 배포하지 않는다. 기존 `prepublishOnly`도 빌드하므로 배포 명령에 `--ignore-scripts`를 사용해 중복 빌드를 생략한다. 기존 소스·package scripts는 변경하지 않는다.
 
-현재 Node 버전 지정 파일과 engines 설정은 없으며, packageManager는 Yarn 1.22.22다. Git에 추적된 yarn.lock이나 package-lock.json은 없다. 따라서 `yarn install --no-lockfile`을 사용하며 의존성의 정확한 버전 재현은 보장되지 않는다. 추후 yarn.lock을 별도 검토해 커밋하면 설치 명령을 `yarn install --frozen-lockfile --non-interactive`로 변경할 수 있다.
+packageManager는 pnpm이고 lockfile은 `pnpm-lock.yaml`이다. CI는 `--frozen-lockfile`로 설치하므로 `pnpm-lock.yaml`을 반드시 커밋해야 하며, 의존성을 바꾸면 lockfile도 함께 갱신한다.
 
 ## 권장: Trusted Publishing (OIDC)
 

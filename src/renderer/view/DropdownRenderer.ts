@@ -2,12 +2,12 @@ import { TEXT_ALIGN_STYLE } from '@/constantStyles';
 import { getCellInfo, valuesLabelKey, valuesValueKey } from '@/util/gridUtils';
 import { getLabelsByValue, normalizeChoiceOptions } from '@/util/rendererUtils';
 import { isArray, isFunction } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo, Config } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo, Config } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
-import { GridOptions } from '@/types/GridOptions';
-import { RefOptionValue } from '@/types/RefValue';
+import type { GridOptions } from '@/types/GridOptions';
+import type { RefOptionValue } from '@/types/RefValue';
 import { isString } from '../../util/utils';
 
 /**
@@ -138,7 +138,7 @@ export class DropdownRenderer extends ViewCellRenderer {
     return TEXT_ALIGN_STYLE.center;
   }
 
-  public getMinWidth(cfg: Config, opts: GridOptions) {
+  public getMinWidth(_cfg: Config, _opts: GridOptions) {
     return 70;
   }
 }

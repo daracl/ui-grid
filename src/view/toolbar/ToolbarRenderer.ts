@@ -1,26 +1,26 @@
 import { TOOLBAR_RENDERER } from '@/constantRenders';
 import { DEFAULT_EDIT_RENDERER_INFO, DEFAULT_TOOLBAR_FIELD_INFO } from '@/defaultGridOption';
 
-import { ToolbarOptions } from '@/types/GridOptions';
-import { ToolbarFieldItem, ToolbarLayout } from '@/types/Toolbar';
+import type { ToolbarOptions } from '@/types/GridOptions';
+import type { ResolvedToolbarFieldItem, ResolvedToolbarLayout, ToolbarFieldItem } from '@/types/Toolbar';
 
 import { normalizeCssLength } from '@/util/styleUtils';
 import { isArray, isNumber, merge, replaceXss } from '@/util/utils';
 import { createHTMLElement } from '@/util/domUtils';
 
-import { GridMain } from '@/view/GridMain';
+import type { GridMain } from '@/view/GridMain';
 
 export class ToolbarRenderer {
   private readonly gridMain: GridMain;
   private readonly toolbarElement: HTMLElement;
   private readonly toolbarOpts: ToolbarOptions;
 
-  private readonly toolbarFields: ToolbarFieldItem[] = [];
-  private readonly conditionFields: ToolbarFieldItem[] = [];
+  private readonly toolbarFields: ResolvedToolbarFieldItem[] = [];
+  private readonly conditionFields: ResolvedToolbarFieldItem[] = [];
 
   private readonly fieldElements = new Map<string, HTMLElement>();
 
-  private toolbarLayouts: ToolbarLayout[][] = [];
+  private toolbarLayouts: ResolvedToolbarLayout[][] = [];
 
   constructor(gridMain: GridMain, toolbarElement: HTMLElement, toolbarOpts: ToolbarOptions) {
     this.gridMain = gridMain;
@@ -33,15 +33,15 @@ export class ToolbarRenderer {
     this.createTemplate();
   }
 
-  public getLayouts(): ToolbarLayout[][] {
+  public getLayouts(): ResolvedToolbarLayout[][] {
     return this.toolbarLayouts;
   }
 
-  public getFields(): ToolbarFieldItem[] {
+  public getFields(): ResolvedToolbarFieldItem[] {
     return this.toolbarFields;
   }
 
-  public getConditionFields(): ToolbarFieldItem[] {
+  public getConditionFields(): ResolvedToolbarFieldItem[] {
     return this.conditionFields;
   }
 
@@ -104,10 +104,8 @@ export class ToolbarRenderer {
       row.map((item, itemIndex) => ({
         ...item,
         children: item.children.map((field, fieldIndex) =>
-          this.createToolbarField(field, mainUid, rowIndex, itemIndex, fieldIndex, defaultValues),
-        ),
-      })),
-    );
+          this.createToolbarField(field, mainUid, rowIndex, itemIndex, fieldIndex, defaultValues)),
+      })));
   }
 
   private createToolbarField(
@@ -117,18 +115,20 @@ export class ToolbarRenderer {
     itemIndex: number,
     fieldIndex: number,
     defaultValues: Record<string, unknown>,
-  ): ToolbarFieldItem {
-    const toolbarField = merge({}, DEFAULT_TOOLBAR_FIELD_INFO, field) as ToolbarFieldItem;
+  ): ResolvedToolbarFieldItem {
+    const mergedField = merge({}, DEFAULT_TOOLBAR_FIELD_INFO, field) as ToolbarFieldItem;
+    // renderer 를 객체로 바꾼 뒤에는 같은 객체를 내부 타입으로 다룬다
+    const toolbarField = mergedField as ResolvedToolbarFieldItem;
 
     toolbarField.$uid = `${mainUid}_${rowIndex}_${itemIndex}_${fieldIndex}`;
 
     toolbarField.renderer =
-      typeof toolbarField.renderer === 'string'
+      typeof mergedField.renderer === 'string'
         ? {
             ...DEFAULT_EDIT_RENDERER_INFO,
-            type: toolbarField.renderer,
+            type: mergedField.renderer,
           }
-        : merge({}, DEFAULT_EDIT_RENDERER_INFO, toolbarField.renderer);
+        : merge({}, DEFAULT_EDIT_RENDERER_INFO, mergedField.renderer);
 
     if (defaultValues[toolbarField.name] !== undefined && !toolbarField.defaultValue) {
       toolbarField.defaultValue = defaultValues[toolbarField.name];
@@ -164,7 +164,7 @@ export class ToolbarRenderer {
   /**
    * 행 생성. 위치(left, center, right)별 zone을 flex로 배치하며 폭 계산은 CSS가 처리한다.
    */
-  private createRow(items: ToolbarLayout[]): HTMLElement {
+  private createRow(items: ResolvedToolbarLayout[]): HTMLElement {
     const row = document.createElement('div');
 
     if (items.length === 0) return row;
@@ -207,7 +207,7 @@ export class ToolbarRenderer {
     return row;
   }
 
-  private createSection(item: ToolbarLayout): HTMLElement {
+  private createSection(item: ResolvedToolbarLayout): HTMLElement {
     const section = document.createElement('div');
 
     section.className = `dg-toolbar-section dg-grid-area-${item.position}`;
@@ -237,7 +237,7 @@ export class ToolbarRenderer {
   /**
    * 필드 사이 간격(gap)을 margin으로 반영한다. 숨김 필드는 간격 계산에서 제외한다.
    */
-  private buildSectionLayout(sectionElement: HTMLElement, item: ToolbarLayout): void {
+  private buildSectionLayout(sectionElement: HTMLElement, item: ResolvedToolbarLayout): void {
     item.children.forEach((field, index) => {
       if (!field || field.renderer.type === 'hidden') {
         return;
@@ -282,7 +282,7 @@ export class ToolbarRenderer {
     });
   }
 
-  private createField(field: ToolbarFieldItem): HTMLElement {
+  private createField(field: ResolvedToolbarFieldItem): HTMLElement {
     const element = document.createElement('div');
 
     const { type: rendererType, required: isRequired } = field.renderer;

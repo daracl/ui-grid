@@ -1,13 +1,13 @@
 import { SCROLL_INSET, SCROLL_THUMB_MIN_SIZE, ScrollDirectionYMap } from '@/constants';
-import { DaraElement } from '@/element/DaraElement';
+import type { DaraElement } from '@/element/DaraElement';
 import { eqAttributeValue } from '@/util/domUtils';
 import { eventPosition, isClickEvent, stopPreventCancel } from '@/util/eventUtils';
 import { isFunction, isNumber, isString } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { Config, ScrollInfo } from '@t/GridConfig';
-import { ScrollOptions } from '@t/GridOptions';
-import { Scroll } from './Scroll';
-import { ScrollMoveOptions } from '@/types/Scroll';
+import type { GridMain } from '@/view/GridMain';
+import type { Config, ScrollInfo } from '@t/GridConfig';
+import type { ScrollOptions } from '@t/GridOptions';
+import type { Scroll } from './Scroll';
+import type { ScrollMoveOptions } from '@/types/Scroll';
 
 /**
  * vertical event
@@ -87,7 +87,6 @@ export class VerticalScroll {
     }
 
     const dimensions = cfg.dimensions;
-    const opts = this.gridMain.options();
     const arrowButtonSize = cfg.scrollbarSize * 2;
 
     const rowHeight = cfg.rowHeight;
@@ -214,7 +213,7 @@ export class VerticalScroll {
     const vBtnDelay = 100;
     const scrollButtonElements = this.verticalElement.finds('.dg-scroll-button');
     let buttonMoveMode = 0;
-    //세로 방향키
+    // 세로 방향키
     eventManager.off(scrollButtonElements, 'mousedown touchstart mouseup touchend mouseleave');
     eventManager.on(
       { el: scrollButtonElements, type: 'mousedown touchstart' },
@@ -291,7 +290,7 @@ export class VerticalScroll {
 
       const delta = lastY - startY;
 
-      //console.log("111111 : ", lastY, startY);
+      // console.log("111111 : ", lastY, startY);
 
       this.moveVerticalScroll({ position: initialTop + delta });
 

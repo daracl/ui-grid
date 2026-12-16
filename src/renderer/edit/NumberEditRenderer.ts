@@ -1,10 +1,10 @@
 import { FIELD_LAYER_CLASS } from '@/constants';
 import { numberValidator } from '@/rule/numberValidator';
 import { getLayerElement } from '@/util/domUtils';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
-import { EditRendererInfo } from '@t/RendererInfo';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
+import type { EditRendererInfo } from '@t/RendererInfo';
 import { TextAbstractRenderer } from './TextAbstractRenderer';
 
 /**

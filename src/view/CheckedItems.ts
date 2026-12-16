@@ -1,4 +1,4 @@
-import { DataManager } from '@/service/DataManager';
+import type { DataManager } from '@/service/DataManager';
 import { isArray, isUndefined } from '@/util/utils';
 
 /**

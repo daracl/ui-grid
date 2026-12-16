@@ -1,7 +1,7 @@
 import { getGroupSummaryFields, getGroupSummaries, getSummaryField, formatSummaryValue } from '@/util/groupSummaryUtils';
 import { BodyCellStyleMap, LINE_NUMBER_NAME } from '@/constants';
-import { ViewItem } from '@/types/Common';
-import { CellInfo } from '@t/GridConfig';
+import type { ViewItem } from '@/types/Common';
+import type { CellInfo } from '@t/GridConfig';
 import { getFieldRegion } from '@/util/gridUtils';
 import { getRowSpanEnd, getRowSpanKeys } from '@/util/rowSpanUtils';
 import { BodyRenderer } from './BodyRenderer';
@@ -165,8 +165,8 @@ export class GroupBodyRenderer extends BodyRenderer {
       viewItem.groupRowType === 'group'
         ? 'dg-group-header'
         : viewItem.groupRowType === 'groupSummary'
-        ? 'dg-group-summary'
-        : 'dg-grand-summary';
+          ? 'dg-group-summary'
+          : 'dg-grand-summary';
     const firstDataField = cfg.currentFields.find((field) => !field.$isAside);
     const summaryFieldNames = new Set(getGroupSummaryFields(this.context.gridMain.options()));
     const summaryLabelField =

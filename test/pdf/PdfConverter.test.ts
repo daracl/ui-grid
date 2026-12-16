@@ -122,15 +122,18 @@ describe('PdfConverter', () => {
       const converter = new PdfConverter();
       const options = { fontName: 'Helvetica' };
       await converter.convert({
-        columns: [{ name: 'a', label: 'A' }], rows: [['one']],
-        headerCellBorders: [{}], cellBorders: [[{}]], tableBorders: {},
+        columns: [{ name: 'a', label: 'A' }],
+        rows: [['one']],
+        headerCellBorders: [{}],
+        cellBorders: [[{}]],
+        tableBorders: {},
       }, options);
       expect(stroke).not.toHaveBeenCalled();
       await converter.convert({
-        columns: [{ name: 'a', label: 'A' }], rows: [['one']],
+        columns: [{ name: 'a', label: 'A' }],
+        rows: [['one']],
         headerCellBorders: [{}],
-        cellBorders: [[{ right: { color: '#000000', width: 2, style: 'dashed' },
-          bottom: { color: '#000000', width: 1, style: 'dotted' } }]],
+        cellBorders: [[{ right: { color: '#000000', width: 2, style: 'dashed' }, bottom: { color: '#000000', width: 1, style: 'dotted' } }]],
       }, options);
       expect(stroke).toHaveBeenCalledTimes(2);
       expect(dash).toHaveBeenCalledWith(4.5, { space: 4.5 });

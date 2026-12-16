@@ -1,11 +1,11 @@
-import { DaraElement } from '@/element/DaraElement';
-import { PointerContext } from '@/event/PointerContext';
+import type { DaraElement } from '@/element/DaraElement';
+import type { PointerContext } from '@/event/PointerContext';
 import { BasePointerHandler } from '@/event/PointerHandler';
-import { PointerSession } from '@/event/PointerSession';
-import { HeaderResize } from '@/types/GridOptions';
+import type { PointerSession } from '@/event/PointerSession';
+import type { HeaderResize } from '@/types/GridOptions';
 import { getMaxColumnSize, isFixedLeftPostion, isFixedRightPostion } from '@/util/gridUtils';
 import { isFunction } from '@/util/utils';
-import { HeaderEvent } from './HeaderEvent';
+import type { HeaderEvent } from './HeaderEvent';
 
 /**
  * ResizeHandler class
@@ -27,7 +27,7 @@ export class ResizeHandler extends BasePointerHandler {
   private resizeMoveX = 0;
   private positionLeft = 0;
 
-  public constructor(context: PointerContext, headerEvent: HeaderEvent) {
+  public constructor(context: PointerContext, _headerEvent: HeaderEvent) {
     super(context);
 
     const resizeOpts = this.opts.header.resize;
@@ -42,7 +42,7 @@ export class ResizeHandler extends BasePointerHandler {
     this.resizeIdx = session.cellInfo?.c || 0;
   }
 
-  onActivate(session: PointerSession) {
+  onActivate(_session: PointerSession) {
     const cfg = this.cfg;
 
     const resizeIdx = this.resizeIdx;
@@ -82,7 +82,7 @@ export class ResizeHandler extends BasePointerHandler {
     this.resizerHelperElement.css({ left: moveLeftPosition + 'px' });
   }
 
-  onPointerUp(session: PointerSession) {
+  onPointerUp(_session: PointerSession) {
     if (this.resizerHelperElement.hasClass('active')) {
       this.resizerHelperElement.removeClass('active');
       document.documentElement.removeAttribute('onselectstart');
@@ -112,7 +112,7 @@ export class ResizeHandler extends BasePointerHandler {
     }
   }
 
-  onDoubleClick(session: PointerSession): void {
+  onDoubleClick(_session: PointerSession): void {
     const resizeIdx = this.resizeIdx;
 
     const field = this.cfg.currentFields[resizeIdx];

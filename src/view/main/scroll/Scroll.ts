@@ -1,12 +1,13 @@
-import { DaraElement } from '@/element/DaraElement';
+import type { DaraElement } from '@/element/DaraElement';
 import { isShiftKey, stopPreventCancel } from '@/util/eventUtils';
-import { GridMain } from '@/view/GridMain';
-import { GridOptions } from '@t/GridOptions';
-import { ScrollInfo } from '@t/GridConfig';
+import type { GridMain } from '@/view/GridMain';
+import type { GridOptions } from '@t/GridOptions';
+import type { ScrollInfo } from '@t/GridConfig';
 import { HorizontalScroll } from './HorizontalScroll';
 import { VerticalScroll } from './VerticalScroll';
-import { ScrollMoveOptions } from '@/types/Scroll';
-import { ScrollDirectionX, ScrollDirectionXMap, ScrollDirectionY, ScrollDirectionYMap } from '@/constants';
+import type { ScrollMoveOptions } from '@/types/Scroll';
+import type { ScrollDirectionX, ScrollDirectionY } from '@/constants';
+import { ScrollDirectionXMap, ScrollDirectionYMap } from '@/constants';
 
 export class Scroll {
   public destroy(): void {
@@ -17,6 +18,7 @@ export class Scroll {
     this.verticalScroll?.destroy();
     this.horizontalScroll?.destroy();
   }
+
   private readonly gridMain: GridMain;
   private readonly opts: GridOptions;
 
@@ -438,10 +440,10 @@ export class Scroll {
    */
   private hasPendingWheel(): boolean {
     return (
-      Math.abs(this.pendingVerticalDelta) >= Scroll.WHEEL_TICK ||
-      Math.abs(this.pendingHorizontalDelta) >= Scroll.WHEEL_TICK ||
-      this.verticalDirectionChanged ||
-      this.horizontalDirectionChanged
+      Math.abs(this.pendingVerticalDelta) >= Scroll.WHEEL_TICK
+      || Math.abs(this.pendingHorizontalDelta) >= Scroll.WHEEL_TICK
+      || this.verticalDirectionChanged
+      || this.horizontalDirectionChanged
     );
   }
 

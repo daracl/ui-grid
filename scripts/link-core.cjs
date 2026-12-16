@@ -32,9 +32,9 @@ function findCoreSource() {
   // 폴더 이름 대신 package.json의 name으로 형제 체크아웃을 찾습니다.
   const parent = path.dirname(root);
   const candidates = fs.readdirSync(parent, { withFileTypes: true })
-    .filter(entry => !entry.name.startsWith('.') && (entry.isDirectory() || entry.isSymbolicLink()))
-    .map(entry => inspect(path.join(parent, entry.name))).filter(Boolean);
-  const unique = [...new Map(candidates.map(candidate => [candidate.directory, candidate])).values()];
+    .filter((entry) => !entry.name.startsWith('.') && (entry.isDirectory() || entry.isSymbolicLink()))
+    .map((entry) => inspect(path.join(parent, entry.name))).filter(Boolean);
+  const unique = [...new Map(candidates.map((candidate) => [candidate.directory, candidate])).values()];
   if (unique.length > 1) throw new Error('@daracl/core 소스가 여러 개입니다. DARACL_CORE_ROOT로 선택하세요.');
   return unique[0] || null;
 }
@@ -62,8 +62,7 @@ function linkCore() {
     backup = path.join(fs.mkdtempSync(path.join(temporary, 'core-package-')), 'package');
     fs.renameSync(modulePath, backup);
   } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  try { fs.symlinkSync(source.directory, modulePath, process.platform === 'win32' ? 'junction' : 'dir'); }
-  catch (error) {
+  try { fs.symlinkSync(source.directory, modulePath, process.platform === 'win32' ? 'junction' : 'dir'); } catch (error) {
     if (backup) fs.renameSync(backup, modulePath);
     throw error;
   }

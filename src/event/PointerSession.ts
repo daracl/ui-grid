@@ -1,6 +1,6 @@
-import { CellInfo, HeaderCellInfo } from '@/types/GridConfig';
-import { BasePointerHandler } from '@/event/PointerHandler';
-import { ClickManager } from './ClickManager';
+import type { CellInfo, HeaderCellInfo } from '@/types/GridConfig';
+import type { BasePointerHandler } from '@/event/PointerHandler';
+import type { ClickManager } from './ClickManager';
 
 export interface PointerPosition {
   x: number;

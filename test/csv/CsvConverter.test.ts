@@ -22,24 +22,24 @@ describe('CSV export', () => {
         ['Header'],
         [
           [null, 'a;b'],
-          [undefined, "it's"],
+          [undefined, 'it\'s'],
         ],
         {
           includeHeader: false,
           delimiter: ';',
-          quote: "'",
+          quote: '\'',
           nullValue: 'NULL',
           lineEnding: '\n',
         },
       ),
-    ).toBe("NULL;'a;b'\nNULL;'it''s'");
+    ).toBe('NULL;\'a;b\'\nNULL;\'it\'\'s\'');
   });
   it('protects text formulas and headers, preserving native negative numbers', () => {
     expect(converter.serialize(['=H'], [['=1', ' +1', '-1', '@A', '\tcmd', -12]])).toBe(
-      "'=H\r\n'=1,' +1,'-1,'@A,'\tcmd,-12",
+      '\'=H\r\n\'=1,\' +1,\'-1,\'@A,\'\tcmd,-12',
     );
     expect(converter.serialize([], [['=1']], { includeHeader: false, escapeFormula: false })).toBe('=1');
-    expect(converter.serialize([], [[null]], { includeHeader: false, nullValue: '=1' })).toBe("'=1");
+    expect(converter.serialize([], [[null]], { includeHeader: false, nullValue: '=1' })).toBe('\'=1');
   });
   it('encodes UTF-8 and UTF-16LE with optional BOM', async () => {
     const utf8 = new Uint8Array(await converter.convert(['한글'], []).arrayBuffer());

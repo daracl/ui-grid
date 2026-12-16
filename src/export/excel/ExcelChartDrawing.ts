@@ -45,8 +45,8 @@ export function createChartDrawing(
           min < 0 && max > 0
             ? (Math.abs(value) / range) * w
             : min >= 0
-            ? ((value - min) / range) * w
-            : (Math.abs(value - max) / range) * w;
+              ? ((value - min) / range) * w
+              : (Math.abs(value - max) / range) * w;
         if (extent > 0)
           shape('rect', 4 + zero - ((min < 0 && value < 0) || max <= 0 ? extent : 0), 4, extent, h, rgb(chart.color));
         const textColor = rgb(data.cellTextColors?.[row]?.[column]);
@@ -74,10 +74,10 @@ export function createChartDrawing(
           value === max
             ? '28A745'
             : value === min
-            ? 'DC3545'
-            : index === 0 || index === values.length - 1
-            ? '0000FF'
-            : 'FF9900';
+              ? 'DC3545'
+              : index === 0 || index === values.length - 1
+                ? '0000FF'
+                : 'FF9900';
         if (chart.type === 'sparklineBar') {
           const step = w / values.length;
           values.forEach((value, index) => {
@@ -118,8 +118,7 @@ export function createChartDrawing(
             )}" fill="none">${path}</a:path></a:pathLst></a:custGeom><a:noFill/><a:ln w="7144"><a:solidFill><a:srgbClr val="007ACC"/></a:solidFill></a:ln></xdr:spPr></xdr:sp>`,
           );
           points.forEach((point, index) =>
-            shape('ellipse', point.x - 1.875, point.y - 1.875, 3.75, 3.75, pointColor(values[index], index)),
-          );
+            shape('ellipse', point.x - 1.875, point.y - 1.875, 3.75, 3.75, pointColor(values[index], index)));
         }
       }
       if (!shapes.length) return;
@@ -140,11 +139,10 @@ export function createChartDrawing(
           height,
         )}"/></a:xfrm></xdr:grpSpPr>${shapes.join('')}</xdr:grpSp><xdr:clientData/></xdr:twoCellAnchor>`,
       );
-    }),
-  );
+    }));
   return anchors.length
     ? `<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">${anchors.join(
-        '',
-      )}</xdr:wsDr>`
+      '',
+    )}</xdr:wsDr>`
     : undefined;
 }

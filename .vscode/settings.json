@@ -15,15 +15,14 @@
     }
   ],
 
+  // 포맷은 ESLint(@stylistic) / Stylelint 자동 수정으로 한다(Prettier 미사용)
+  "prettier.enable": false,
+  "editor.formatOnSave": false,
   "editor.codeActionsOnSave": {
-    "source.fixAll": "explicit"
+    "source.fixAll.eslint": "explicit",
+    "source.fixAll.stylelint": "explicit"
   },
-  "[typescript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
-    "editor.formatOnSave": true
-  },
-  "[typescriptreact]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "eslint.format.enable": true
+  "eslint.validate": ["javascript", "typescript"],
+  "stylelint.validate": ["css", "scss"]
+
 }

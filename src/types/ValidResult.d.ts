@@ -1,4 +1,3 @@
-
 export interface ValidResult {
   name: string;
   constraints: any[];

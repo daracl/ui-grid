@@ -23,12 +23,12 @@ export class CsvConverter {
     const quote = options.quote ?? '"';
     const lineEnding = options.lineEnding ?? '\r\n';
     if (
-      !delimiter ||
-      /[\r\n]/.test(delimiter) ||
-      !quote ||
-      Array.from(quote).length !== 1 ||
-      /[\r\n]/.test(quote) ||
-      delimiter.includes(quote)
+      !delimiter
+      || /[\r\n]/.test(delimiter)
+      || !quote
+      || Array.from(quote).length !== 1
+      || /[\r\n]/.test(quote)
+      || delimiter.includes(quote)
     ) {
       throw new RangeError('CSV delimiter 또는 quote 옵션이 올바르지 않습니다.');
     }
@@ -37,9 +37,9 @@ export class CsvConverter {
       let text = value == null ? options.nullValue ?? '' : normalizeExportValue(value);
       // 숫자 자체는 유지하고, 문자열 수식과 제어 문자로 시작하는 값은 텍스트로 보호한다.
       if (
-        options.escapeFormula !== false &&
-        typeof value !== 'number' &&
-        (/^\s*[=+\-@]/.test(text) || /^[\t\r\n]/.test(text))
+        options.escapeFormula !== false
+        && typeof value !== 'number'
+        && (/^\s*[=+\-@]/.test(text) || /^[\t\r\n]/.test(text))
       )
         text = `'${text}`;
       return text.includes(delimiter) || text.includes(quote) || /[\r\n]/.test(text)

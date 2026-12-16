@@ -22,7 +22,8 @@ function fixture(t) {
     const target = path.join(directory, name);
     fs.mkdirSync(path.join(target, 'source'), { recursive: true });
     fs.writeFileSync(path.join(target, 'package.json'), JSON.stringify({
-      name: '@daracl/core', exports: { './utils': { 'daracl-source': './source/entry.ts' } },
+      name: '@daracl/core',
+      exports: { './utils': { 'daracl-source': './source/entry.ts' } },
     }));
     fs.writeFileSync(path.join(target, 'source/entry.ts'), 'export const value = 1;');
     return fs.realpathSync(target);
@@ -36,7 +37,7 @@ function fixture(t) {
   return { root, source, installed, helper: require(script) };
 }
 
-test('폴더명에 의존하지 않고 패키지 이름으로 연결하며 기존 설치를 보관한다', t => {
+test('폴더명에 의존하지 않고 패키지 이름으로 연결하며 기존 설치를 보관한다', (t) => {
   const { root, source, installed, helper } = fixture(t);
   const target = source('arbitrary-folder');
   const modulePath = installed();
@@ -49,7 +50,7 @@ test('폴더명에 의존하지 않고 패키지 이름으로 연결하며 기�
   assert.deepEqual(fs.readdirSync(path.join(root, '.tmp')), backups);
 });
 
-test('중복 체크아웃은 명시적인 환경 변수로 선택한다', t => {
+test('중복 체크아웃은 명시적인 환경 변수로 선택한다', (t) => {
   const { source, helper } = fixture(t);
   source('first-copy');
   const selected = source('second-copy');
@@ -58,7 +59,7 @@ test('중복 체크아웃은 명시적인 환경 변수로 선택한다', t => {
   assert.equal(helper.findCoreSource().directory, selected);
 });
 
-test('연결 실패 시 기존 패키지를 복원한다', t => {
+test('연결 실패 시 기존 패키지를 복원한다', (t) => {
   const { source, installed, helper } = fixture(t);
   source('core-source');
   const modulePath = installed();
@@ -70,11 +71,12 @@ test('연결 실패 시 기존 패키지를 복원한다', t => {
   assert.equal(JSON.parse(fs.readFileSync(path.join(modulePath, 'package.json'))).version, 'old');
 });
 
-test('체크아웃 없이 설치된 배포 패키지는 변경하지 않는다', t => {
+test('체크아웃 없이 설치된 배포 패키지는 변경하지 않는다', (t) => {
   const { root, installed, helper } = fixture(t);
   const modulePath = installed();
   const metadata = JSON.stringify({
-    name: '@daracl/core', version: '0.0.9',
+    name: '@daracl/core',
+    version: '0.0.9',
     exports: { './utils': { 'daracl-source': './src/utils/index.ts', require: './dist/utils.cjs' } },
   });
   fs.writeFileSync(path.join(modulePath, 'package.json'), metadata);

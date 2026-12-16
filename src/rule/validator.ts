@@ -1,11 +1,11 @@
-import { ValidResult } from '@t/ValidResult';
+import type { ValidResult } from '@t/ValidResult';
 import { regexpValidator } from './regexpValidator';
-import { FieldItem } from '@t/GridField';
-import { Config } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
+import type { Config } from '@t/GridConfig';
 
 /**
  *  validator  ,  regexp 체크 .
- 
+
 * @param {*} rowItem
  * @param {FieldItem} field
  * @param {ValidResult} result
@@ -38,8 +38,8 @@ export const validator = (
     const diffFieldName = editRenderer.different.field;
 
     if (
-      gridConfig.allFieldMap.has(diffFieldName) &&
-      value == gridConfig.allFieldMap.get(diffFieldName)?.$renderer.getValue(rowItem)
+      gridConfig.allFieldMap.has(diffFieldName)
+      && value == gridConfig.allFieldMap.get(diffFieldName)?.$renderer.getValue(rowItem)
     ) {
       result.message = editRenderer.different.message;
       return result;
@@ -50,8 +50,8 @@ export const validator = (
     const diffFieldName = editRenderer.identical.field;
 
     if (
-      gridConfig.allFieldMap.has(diffFieldName) &&
-      value != gridConfig.allFieldMap.get(diffFieldName)?.$renderer.getValue(rowItem)
+      gridConfig.allFieldMap.has(diffFieldName)
+      && value != gridConfig.allFieldMap.get(diffFieldName)?.$renderer.getValue(rowItem)
     ) {
       result.message = editRenderer.identical.message;
       return result;

@@ -159,11 +159,12 @@ describe('사용자 입력', () => {
   });
 
   it('변경 콜백에서 데이터를 교체하면 이전 편집을 취소한다', () => {
-    let replace: () => void;
+    // 그리드 생성 뒤에 채우므로 객체로 감싼다
+    const handler: { replace: () => void } = { replace: () => {} };
     const t = create({
-      fields: [{ name: 'name', width: 120, editRenderer: { type: 'text', change: () => replace() } }],
+      fields: [{ name: 'name', width: 120, editRenderer: { type: 'text', change: () => handler.replace() } }],
     });
-    replace = () => t.grid.setItems([{ id: 1, name: '콜백 데이터' }]);
+    handler.replace = () => t.grid.setItems([{ id: 1, name: '콜백 데이터' }]);
     t.click(0, 'name');
     t.press('Space');
     const input = document.querySelector('.dg-edit-input') as HTMLInputElement;
@@ -349,8 +350,7 @@ describe('사용자 입력', () => {
         try {
           // 마지막 온전한 행(insideViewRow-1)에서 3행 병합 블록이 시작된다.
           const { t, insideViewRow } = createSpanGrid((i, ivr) =>
-            i < ivr - 1 ? `u${i}` : `g${Math.floor((i - (ivr - 1)) / 3)}`,
-          );
+            i < ivr - 1 ? `u${i}` : `g${Math.floor((i - (ivr - 1)) / 3)}`);
           frames.flush();
           t.click(insideViewRow - 2, 'grp');
           t.press('ArrowDown');
@@ -367,8 +367,7 @@ describe('사용자 입력', () => {
         const frames = mockAnimationFrames();
         try {
           const { t, insideViewRow } = createSpanGrid((i, ivr) =>
-            i < ivr - 1 ? `u${i}` : `g${Math.floor((i - (ivr - 1)) / 3)}`,
-          );
+            i < ivr - 1 ? `u${i}` : `g${Math.floor((i - (ivr - 1)) / 3)}`);
           frames.flush();
           t.click(insideViewRow - 2, 'name');
           t.press('ArrowDown');
@@ -636,7 +635,7 @@ describe('사용자 입력', () => {
 
       t.paste('"say ""hi"""\n=SUM(A1)');
 
-      expect(t.values('name').slice(0, 2)).toEqual(['say "hi"', "'=SUM(A1)"]);
+      expect(t.values('name').slice(0, 2)).toEqual(['say "hi"', '\'=SUM(A1)']);
     });
 
     it('pasteBefore로 텍스트를 바꾸고, 빈 값을 반환하면 붙여넣지 않는다', () => {

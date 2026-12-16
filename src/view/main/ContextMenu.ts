@@ -1,6 +1,6 @@
 import { HIDDEN_ELEMENT_SELECTOR } from '@/constants';
 import { DaraElement } from '@/element/DaraElement';
-import { ContextMenuItem, ContextMenuOptions } from '@/types/ContenxtMenu';
+import type { ContextMenuItem, ContextMenuOptions } from '@/types/ContenxtMenu';
 import { getBrowserSize, getElementRect, hasClass, outerLayerPosition } from '@/util/domUtils';
 import { eventPosition, stopPreventCancel } from '@/util/eventUtils';
 import { getCellInfo } from '@/util/gridUtils';
@@ -8,7 +8,8 @@ import { html } from '@/util/htmlTemplate';
 import { addClass, removeClass, resolveClassName } from '@/util/styleUtils';
 import { isFunction, isUndefined, replaceXss } from '@/util/utils';
 import { GridMain } from '../GridMain';
-import { exportGridFile, ExportFileOptions } from '@/export/exportGridFile';
+import type { ExportFileOptions } from '@/export/exportGridFile';
+import { exportGridFile } from '@/export/exportGridFile';
 
 const CONTEXT_MENU_ON = 'dg-on';
 /**
@@ -208,7 +209,11 @@ export class ContextMenu {
       const labels: Record<string, string> = {
         copy: language.getMessage('context.copy'),
         exportFile: language.getMessage('context.exportFile'),
-        excel: 'Excel', xlsx: 'Excel', csv: 'CSV', pdf: 'PDF', json: 'JSON',
+        excel: 'Excel',
+        xlsx: 'Excel',
+        csv: 'CSV',
+        pdf: 'PDF',
+        json: 'JSON',
       };
       item.label = item.label ?? ((key === 'copy' || key === 'exportFile' || exportOptions) ? labels[key] : undefined) ?? key;
       if (!item.callback && key === 'copy') {

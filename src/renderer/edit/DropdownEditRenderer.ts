@@ -1,18 +1,17 @@
 import { ALL_SELECT_VALUE, FIELD_LAYER_CLASS } from '@/constants';
-import { ValidResult } from '@/types/ValidResult';
+import type { ValidResult } from '@/types/ValidResult';
 import { getElementRect, getLayerElement, innerLayerPosition } from '@/util/domUtils';
 import { getListItemValue, valuesLabelKey, valuesValueKey } from '@/util/gridUtils';
 import {
-  bindHideOnBlur,
   normalizeChoiceOptions,
   uniqueListItem,
   updateDropdownSelection,
   updateSelectValues,
 } from '@/util/rendererUtils';
 import { isArray, isFunction, replaceXss } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 import { EditCellRenderer } from '@/renderer/EditCellRenderer';
 import { getRendererVariantClass } from '@/util/styleUtils';
 
@@ -56,7 +55,7 @@ export class DropdownEditRenderer extends EditCellRenderer {
     this.useIncludeAllOption = this.isMultiple && (rendererInfo.listItem?.includeAllOption ?? true);
   }
 
-  public valid(value: any): ValidResult | boolean {
+  public valid(_value: any): ValidResult | boolean {
     return true;
   }
 
@@ -179,7 +178,7 @@ export class DropdownEditRenderer extends EditCellRenderer {
       menuStyle.height = `${position.height}px`;
     });
 
-    //bindHideOnBlur(dropdownElement, this.gridMain.config().eventManager);
+    // bindHideOnBlur(dropdownElement, this.gridMain.config().eventManager);
   }
 
   public setDropItemCheck(value: string | string[] = '') {

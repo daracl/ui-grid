@@ -1,13 +1,13 @@
-import { Config, Selection } from '@t/GridConfig';
-import { FooterOptions } from '@t/GridOptions';
+import type { Config, Selection } from '@t/GridConfig';
+import type { FooterOptions } from '@t/GridOptions';
 
 import { AlignStyleMap } from '@/constants';
-import { DaraElement } from '@/element/DaraElement';
-import { SelectionInfo } from '@/selection/selection';
+import type { DaraElement } from '@/element/DaraElement';
+import type { SelectionInfo } from '@/selection/selection';
 import { html } from '@/util/htmlTemplate';
 import { getPagingInfo } from '@/util/pagingUtil';
-import { PagingInfo } from '@t/PagingInfo';
-import { GridMain } from '../GridMain';
+import type { PagingInfo } from '@t/PagingInfo';
+import type { GridMain } from '../GridMain';
 import { arrayCopy, intValue, isFunction, isString, isUndefined, replaceMesasgeFormat } from '@/util/utils';
 
 /**
@@ -156,9 +156,9 @@ export class Footer {
    * selection status info
    *
    * @public
-   @param {*} dataInfo selection info
+   @param {*} _dataInfo selection info
    */
-  public setSelectionStatus(dataInfo?: any) {
+  public setSelectionStatus(_dataInfo?: any) {
     if (this.isSelectionInfo && this.footerOpts.enabled && this.footerOpts.selection?.showSummary) {
       const dataInfo = this.selectionInfo.selectionData('json', true);
 

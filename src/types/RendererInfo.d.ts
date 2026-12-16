@@ -1,5 +1,5 @@
-import { RegexpType } from '@/constants';
-import { OptionCallback, ValuesInfo } from '@t/Common';
+import type { RegexpType } from '@/constants';
+import type { OptionCallback, ValuesInfo } from '@t/Common';
 import type { ExportFileOptions } from '@/export/exportGridFile';
 
 /**
@@ -49,7 +49,7 @@ export interface ViewRendererInfo extends RendererInfo {
   rule?: {
     // 규칙
     minLength: number; // 3
-    maxLength: number; //100
+    maxLength: number; // 100
     minimum: number;
     maximum: number;
   };
@@ -68,12 +68,12 @@ export interface EditRendererInfo extends RendererInfo {
   /** exportFile: listItem 값으로 excel(xlsx), csv, json, pdf를 사용한다. */
   exportOptions?: ExportFileOptions;
   customOptions?: any;
-  required?: boolean; //true // 필수 여부
+  required?: boolean; // true // 필수 여부
   regexpType?: RegexpType; // 정규식 타입
   rule?: {
     // 규칙
     minLength: number; // 3
-    maxLength: number; //100
+    maxLength: number; // 100
     minimum: number;
     exclusiveMinimum: boolean;
     maximum: number;
@@ -106,7 +106,7 @@ export interface EditRendererInfo extends RendererInfo {
   trueValue?: string | boolean;
   falseValue?: string | boolean;
 
-  //label 보이기 여부
+  // label 보이기 여부
   showLabel?: boolean;
 
   // icon style class

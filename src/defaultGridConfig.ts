@@ -1,10 +1,10 @@
 import { ALL_SELECT_VALUE, ROW_FIELD } from '@/constants';
 import { EventManager } from '@/event/EventManager';
-import { DataManager } from '@/service/DataManager';
+import type { DataManager } from '@/service/DataManager';
 import { isPlainObject } from '@/util/utils';
-import { FieldItem } from '@t/GridField';
-import { GridOptions, PagingParam } from '@t/GridOptions';
-import { Config, EditInfo, FieldHeaderGroupInfo, ScrollInfo, Selection, SelectionRange } from './types/GridConfig';
+import type { FieldItem } from '@t/GridField';
+import type { GridOptions, PagingParam } from '@t/GridOptions';
+import type { Config, EditInfo, FieldHeaderGroupInfo, ScrollInfo, Selection, SelectionRange } from './types/GridConfig';
 import { getPagingParamToPagingInfo } from './util/pagingUtil';
 
 /**

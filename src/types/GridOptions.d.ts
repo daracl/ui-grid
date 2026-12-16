@@ -1,12 +1,12 @@
-import { DeleteMode, HorizontalRegion, HoverMode, SelectionMode } from '@/constants';
-import { BodyStyle, ThemeType } from '@/constantStyles';
-import { OptionCallback, RowId, ViewItem } from './Common';
-import { ContextMenuOptions } from './ContenxtMenu';
-import { DataSourceOptions } from './DataSource';
-import { FieldItem } from './GridField';
-import { FieldSortInfo } from './Header';
-import { SummaryItem, SummaryOptions } from './Summary';
-import { ToolbarLayout } from './Toolbar';
+import type { DeleteMode, HorizontalRegion, HoverMode, SelectionMode } from '@/constants';
+import type { BodyStyle, ThemeType } from '@/constantStyles';
+import type { OptionCallback, RowId, ViewItem } from './Common';
+import type { ContextMenuOptions } from './ContenxtMenu';
+import type { DataSourceOptions } from './DataSource';
+import type { FieldItem } from './GridField';
+import type { FieldSortInfo } from './Header';
+import type { SummaryItem, SummaryOptions } from './Summary';
+import type { ToolbarLayout } from './Toolbar';
 
 /**
  * grid options

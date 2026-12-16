@@ -2,11 +2,12 @@ import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import { isMouseMoved, parseClipboard } from '@daracl/core/utils';
 export { isMouseMoved, parseClipboard };
 
-import { ItemStatusMap, ROW_FIELD, ScrollDirectionXMap, ScrollDirectionY, SelectionModeMap } from '@/constants';
-import { CellInfo, Config, HeaderCellInfo, ScrollInfo } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
-import { GridOptions } from '@t/GridOptions';
-import { EditRendererInfo } from '@t/RendererInfo';
+import type { ScrollDirectionY } from '@/constants';
+import { ItemStatusMap, ROW_FIELD, ScrollDirectionXMap, SelectionModeMap } from '@/constants';
+import type { CellInfo, Config, HeaderCellInfo, ScrollInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
+import type { GridOptions } from '@t/GridOptions';
+import type { EditRendererInfo } from '@t/RendererInfo';
 import { ScrollDirectionYMap } from '../constants';
 import { intValue, isArray, isNumber, isString, stringSplit } from './utils';
 
@@ -213,8 +214,8 @@ export const getCenterContentLeft = (cfg: Config, scrollLeft: number): number =>
     return 0;
   }
   return (
-    (cfg.dimensions.mainCenterOverWidth * ((scrollLeft / (cfg.scroll.hTrackWidth - cfg.scroll.hThumbWidth)) * 100)) /
-    100
+    (cfg.dimensions.mainCenterOverWidth * ((scrollLeft / (cfg.scroll.hTrackWidth - cfg.scroll.hThumbWidth)) * 100))
+    / 100
   );
 };
 
@@ -338,7 +339,7 @@ export const dragVerticalMovePosition = (
  * @param {number} positionX grid left position
  * @param {number} _l  left end position
  * @param {number} _r right start position
- @param {number} beforeEndCol 이전 마지막 col
+ @param {number} _beforeEndCol 이전 마지막 col
  * @returns {{ scrollDirectionX: string; overCell: number; }}
  */
 export const dragHorizontalMovePosition = (
@@ -347,7 +348,7 @@ export const dragHorizontalMovePosition = (
   positionX: number,
   _l: number,
   _r: number,
-  beforeEndCol: number,
+  _beforeEndCol: number,
 ) => {
   let scrollDirectionX = null;
   let overCell = -1;
@@ -417,10 +418,10 @@ export const dragHorizontalMovePosition = (
   }
 
   if (
-    (scrollDirectionX === ScrollDirectionXMap.LEFT && (isFixedLeftPostion(cfg, startCol) || cfg.scroll.left == 0)) ||
-    (scrollDirectionX === ScrollDirectionXMap.RIGHT &&
-      (isFixedRightPostion(cfg, startCol) ||
-        totalCells - (fixedRightIndex > 0 ? totalCells - fixedRightIndex : 0) - 1 == cfg.scroll.insideEndCol))
+    (scrollDirectionX === ScrollDirectionXMap.LEFT && (isFixedLeftPostion(cfg, startCol) || cfg.scroll.left == 0))
+    || (scrollDirectionX === ScrollDirectionXMap.RIGHT
+      && (isFixedRightPostion(cfg, startCol)
+        || totalCells - (fixedRightIndex > 0 ? totalCells - fixedRightIndex : 0) - 1 == cfg.scroll.insideEndCol))
   ) {
     scrollDirectionX = null;
   }
@@ -513,10 +514,10 @@ export const valuesLabelValue = (label: string, val: any) => {
  *
  * @export
  * @param {(number | number[] | undefined)} heightOption  height option value
- * @param {number} defaultHeight default height
+ * @param {number} _defaultHeight default height
  * @returns {{ height: number; heights: {}; }}
  */
-export const heightOptionValue = (heightOption: number | number[] | undefined, defaultHeight: number) => {
+export const heightOptionValue = (heightOption: number | number[] | undefined, _defaultHeight: number) => {
   let height: number;
   let heights: number[] = [];
   if (isArray(heightOption) && heightOption.length > 0) {

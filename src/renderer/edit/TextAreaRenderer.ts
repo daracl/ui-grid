@@ -1,10 +1,10 @@
 import { FIELD_LAYER_CLASS } from '@/constants';
 import { getLayerElement } from '@/util/domUtils';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 import { TextAbstractRenderer } from './TextAbstractRenderer';
-import { EditRendererInfo } from '@/types/RendererInfo';
+import type { EditRendererInfo } from '@/types/RendererInfo';
 
 /**
  * textarea renderer

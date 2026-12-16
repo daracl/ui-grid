@@ -1,5 +1,6 @@
-import { ItemStatus, ItemStatusMap, ROW_FIELD, SearchDirectionMap } from '@/constants';
-import {
+import type { ItemStatus } from '@/constants';
+import { ItemStatusMap, ROW_FIELD, SearchDirectionMap } from '@/constants';
+import type {
   AddRowOptions,
   CURRENT_MATCH_INFO,
   MatchedField,
@@ -11,12 +12,12 @@ import {
   TreeViewItem,
   ViewItem,
 } from '@/types/Common';
-import { GridOptions, SortOption } from '@/types/GridOptions';
-import { FieldSortInfo } from '@/types/Header';
+import type { GridOptions, SortOption } from '@/types/GridOptions';
+import type { FieldSortInfo } from '@/types/Header';
 import { gridDataSearch } from '@/util/searchUtils';
-import { GridMain } from '@/view/GridMain';
+import type { GridMain } from '@/view/GridMain';
 import { DataManager } from './DataManager';
-import { AddHistoryChange, HistoryEntry, RemoveHistoryChange } from './HistoryManager';
+import type { AddHistoryChange, HistoryEntry, RemoveHistoryChange } from './HistoryManager';
 import { excludeParentCycles } from '@/util/rowInputUtils';
 
 const EXPAND_TYPE = {

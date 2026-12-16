@@ -1,8 +1,7 @@
-
-import { ToolbarOptions } from '@/types/GridOptions';
+import type { ToolbarOptions } from '@/types/GridOptions';
 import { isShiftKey, stopPreventCancel } from '@/util/eventUtils';
 import { isEmpty } from '@/util/utils';
-import { GridMain } from '../GridMain';
+import type { GridMain } from '../GridMain';
 
 export class ToolbarScroll {
   private readonly gridMain: GridMain;

@@ -50,10 +50,10 @@ export {
   joinUrl,
 };
 
-import { DataManager } from '@/service/DataManager';
-import { ViewItem } from '@/types/Common';
-import { FieldSortInfo } from '@/types/Header';
-import { FieldItem } from '@t/GridField';
+import type { DataManager } from '@/service/DataManager';
+import type { ViewItem } from '@/types/Common';
+import type { FieldSortInfo } from '@/types/Header';
+import type { FieldItem } from '@t/GridField';
 
 export const hasOwnProp = (obj: any, key: string): boolean => {
   return Object.prototype.hasOwnProperty.call(obj, key);
@@ -294,7 +294,7 @@ export function insertToArray<T>(
 
 /**
  * object merge
- * 
+ *
  * @example
  ```
  merge({},{aaa:'bbb',ccc:'ddd'},{bbb:'bbb','aaa':'aaa'})) -> {"aaa": "aaa", "bbb": "bbb", "ccc": "ddd"}
@@ -345,7 +345,7 @@ function cloneDeep(dst: any, src: any): any {
 
 const PROTO_POLLUTION_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
-/*eslint no-param-reassign: "error"*/
+/* eslint no-param-reassign: "error" */
 function cloneObjectDeep(dst: any, src: any): object {
   if (isFunction(src)) {
     return src;

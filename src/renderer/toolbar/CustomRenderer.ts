@@ -1,5 +1,5 @@
-import { ToolbarFieldItem } from '@/types/Toolbar';
-import { GridMain } from '@/view/GridMain';
+import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
+import type { GridMain } from '@/view/GridMain';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 
 /**
@@ -10,7 +10,7 @@ import { ToolBarRenderer } from '../ToolBarRenderer';
  * @extends {ToolBarRenderer}
  */
 export class CustomRenderer extends ToolBarRenderer {
-  constructor(field: ToolbarFieldItem, gridMain: GridMain) {
+  constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain) {
     super(field, gridMain);
   }
 
@@ -24,11 +24,11 @@ export class CustomRenderer extends ToolBarRenderer {
     controlElement.innerHTML = '<input type="text">';
   }
 
-  valid(element: HTMLElement): any {
+  valid(_element: HTMLElement): any {
     return true;
   }
 
-  public setValue(values: any): void {
+  public setValue(_values: any): void {
     //
   }
 }

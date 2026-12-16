@@ -168,8 +168,7 @@ describe('내보내기 셀 스타일 계산', () => {
     const charts = dm
       .getViewItems()
       .map((viewItem: { id: number }) =>
-        (grid as unknown as { getPdfCellChart(f: unknown, i: unknown): any }).getPdfCellChart(percentField, dm.getRowItem(viewItem.id)),
-      );
+        (grid as unknown as { getPdfCellChart(f: unknown, i: unknown): any }).getPdfCellChart(percentField, dm.getRowItem(viewItem.id)));
 
     expect(charts.filter(Boolean).length).toBeGreaterThan(250);
     const gridCalls = styleSpy.mock.calls.filter(([element]) => element === gridElement).length;

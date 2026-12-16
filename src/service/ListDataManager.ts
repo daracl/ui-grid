@@ -1,6 +1,6 @@
 import { ItemStatusMap, ROW_FIELD, SearchDirectionMap } from '@/constants';
 import { DataManager } from '@/service/DataManager';
-import {
+import type {
   AddRowOptions,
   CURRENT_MATCH_INFO,
   MatchedField,
@@ -10,12 +10,12 @@ import {
   SearchResult,
   ViewItem,
 } from '@/types/Common';
-import { GridOptions, PagingParam, SortOption } from '@/types/GridOptions';
-import { FieldSortInfo } from '@/types/Header';
+import type { GridOptions, PagingParam, SortOption } from '@/types/GridOptions';
+import type { FieldSortInfo } from '@/types/Header';
 import { getPagingParamToPagingInfo } from '@/util/pagingUtil';
 import { gridDataSearch } from '@/util/searchUtils';
 import { arrayCopy } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
+import type { GridMain } from '@/view/GridMain';
 
 export class ListDataManager extends DataManager {
   private pagingViewItems: ViewItem[] = [];
@@ -343,7 +343,7 @@ export class ListDataManager extends DataManager {
     return removedIds;
   }
 
-  public expandRow(rowId: RowId) {
+  public expandRow(_rowId: RowId) {
     // not used
   }
 }

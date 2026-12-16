@@ -38,7 +38,7 @@
       width: 36px;
       height: 100%;
       z-index: 100;
-      right: 0px;
+      right: 0;
       display: none;
       align-items: center;
       justify-content: center;
@@ -50,7 +50,7 @@
         border: 0;
         height: 100%;
         width: 18px;
-        padding: 0px;
+        padding: 0;
         cursor: pointer;
 
         &:hover {
@@ -60,8 +60,7 @@
     }
 
     .dg-toolbar-scroll {
-      overflow-x: auto;
-      overflow-y: hidden;
+      overflow: auto hidden;
 
       scroll-behavior: smooth;
       scrollbar-width: none;

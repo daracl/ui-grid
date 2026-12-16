@@ -18,7 +18,8 @@ import type { GridOptions, ToolbarRemoteOptions } from '@/types/GridOptions';
 import { getPagingInfo } from '@/util/pagingUtil';
 import type { GridMain } from '@/view/GridMain';
 import type { ChangeSnapshotEntry } from '../DataManager';
-import { createDataSource, DataSource, normalizeLoadResult } from './DataSource';
+import type { DataSource } from './DataSource';
+import { createDataSource, normalizeLoadResult } from './DataSource';
 import { DataSourceError, toDataSourceError, toInternalError } from './DataSourceError';
 
 /**
@@ -492,8 +493,8 @@ export class RemoteDataController {
 
       const failed = remote.filter((entry) => failedKeys.has(entry.key));
       const count = (status: string) =>
-        remote.filter((entry) => entry.status === status).length -
-        failed.filter((entry) => entry.status === status).length;
+        remote.filter((entry) => entry.status === status).length
+        - failed.filter((entry) => entry.status === status).length;
       const summary: SaveSummary = {
         created: count(ItemStatusMap.CREATE),
         updated: count(ItemStatusMap.MODIFY),

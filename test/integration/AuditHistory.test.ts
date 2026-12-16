@@ -1,5 +1,5 @@
-import { GridOptions } from '@/types/GridOptions';
-import { GridMain } from '@/view/GridMain';
+import type { GridOptions } from '@/types/GridOptions';
+import type { GridMain } from '@/view/GridMain';
 
 describe('감사: 행 교체와 이력 분기', () => {
   let DaraGrid: typeof import('@/DaraGrid').DaraGrid;

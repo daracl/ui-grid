@@ -1,7 +1,7 @@
 import { GroupDataManager } from '@/service/GroupDataManager';
-import { FieldItem } from '@/types/GridField';
-import { GridOptions } from '@/types/GridOptions';
-import { GridMain } from '@/view/GridMain';
+import type { FieldItem } from '@/types/GridField';
+import type { GridOptions } from '@/types/GridOptions';
+import type { GridMain } from '@/view/GridMain';
 
 describe('GroupDataManager', () => {
   it.each([false, true])('controls group and grand summary rows independently (group: %s)', (group) => {
@@ -33,8 +33,7 @@ describe('GroupDataManager', () => {
       refreshBody: jest.fn(),
     } as unknown as GridMain;
     const custom = jest.fn((items: any[]) =>
-      items.reduce((sum, item) => sum + item.price * item.quantity - (item.discount ?? 0), 0),
-    );
+      items.reduce((sum, item) => sum + item.price * item.quantity - (item.discount ?? 0), 0));
     const options = {
       rowIdField: 'id',
       footer: { enabled: false },

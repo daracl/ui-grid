@@ -1,11 +1,11 @@
 import { CELL_PADDING } from '@/constants';
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
-import { GridOptions } from '@/types/GridOptions';
-import { RefChartValue } from '@/types/RefValue';
+import type { GridOptions } from '@/types/GridOptions';
+import type { RefChartValue } from '@/types/RefValue';
 import { getElementRect } from '@/util/domUtils';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo, Config } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo, Config } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 
 interface TooltipState {
   data: number[];
@@ -197,20 +197,17 @@ export class SparklineRenderer extends ViewCellRenderer {
 
       const y = yPadding + (1 - (val - min) / range) * graphHeight;
 
-      // 최대값
       if (val === max) {
+        // 최대값
         ctx.fillStyle = '#28a745';
-      }
-      // 최소값
-      else if (val === min) {
+      } else if (val === min) {
+        // 최소값
         ctx.fillStyle = '#dc3545';
-      }
-      // 첫 번째 / 마지막
-      else if (i === 0 || i === lastIndex) {
+      } else if (i === 0 || i === lastIndex) {
+        // 첫 번째 / 마지막
         ctx.fillStyle = '#0000ff';
-      }
-      // 일반 point
-      else {
+      } else {
+        // 일반 point
         ctx.fillStyle = '#ff9900';
       }
 
@@ -374,7 +371,7 @@ export class SparklineRenderer extends ViewCellRenderer {
     return id;
   }
 
-  public getMinWidth(cfg: Config, opts: GridOptions) {
+  public getMinWidth(_cfg: Config, _opts: GridOptions) {
     return 60;
   }
 }

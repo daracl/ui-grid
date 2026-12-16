@@ -1,7 +1,7 @@
 import { ALL_SELECT_VALUE } from '@/constants';
-import { SearchMode } from '@/types/Common';
+import type { SearchMode } from '@/types/Common';
 import { merge } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
+import type { GridMain } from '@/view/GridMain';
 import { DataSearch } from './DataSearch';
 
 /**
@@ -45,7 +45,7 @@ export class ApiDataSearch extends DataSearch {
     return { count: searchMatchInfo.matchCount, matchIndex: searchMatchInfo.currentMatchIndex };
   }
 
-  setMatchCountText(clear = false) {
+  setMatchCountText(_clear = false) {
     return;
   }
 }

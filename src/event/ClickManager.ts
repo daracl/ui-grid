@@ -1,5 +1,5 @@
-import { BasePointerHandler } from '@/event/PointerHandler';
-import { PointerPosition, PointerSession } from '@/event/PointerSession';
+import type { BasePointerHandler } from '@/event/PointerHandler';
+import type { PointerPosition, PointerSession } from '@/event/PointerSession';
 import { isMouseMoved } from '@/util/gridUtils';
 
 const DBLCLICK_DELAY = 300; // ms

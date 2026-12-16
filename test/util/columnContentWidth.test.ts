@@ -5,9 +5,9 @@ import { TreeRenderer } from '@/renderer/view/TreeRenderer';
 import { TextRenderer } from '@/renderer/view/TextRenderer';
 import { ColumnWidthMeasurement } from '@/util/ColumnWidthMeasurement';
 import { getMaxColumnSize } from '@/util/gridUtils';
-import { Config } from '@/types/GridConfig';
-import { FieldItem } from '@/types/GridField';
-import { GridMain } from '@/view/GridMain';
+import type { Config } from '@/types/GridConfig';
+import type { FieldItem } from '@/types/GridField';
+import type { GridMain } from '@/view/GridMain';
 
 describe('콘텐츠 기반 컬럼 너비', () => {
   afterEach(() => {

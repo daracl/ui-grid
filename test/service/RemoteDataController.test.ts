@@ -483,7 +483,6 @@ describe('RemoteDataController (dataSource)', () => {
       grid.destroy();
       await flush();
       expect(server.load).not.toHaveBeenCalled();
-
     });
 
     it('dataSource.load가 없으면 경고를 남기고 자동 조회를 건너뛴다', async () => {
@@ -564,7 +563,7 @@ describe('RemoteDataController (dataSource)', () => {
       expect(other.load).toHaveBeenCalledTimes(1);
     });
 
-    it("trigger 'change'는 조건 필드 변경 시 debounce 후 조회하고 검색어 입력은 제외한다", async () => {
+    it('trigger \'change\'는 조건 필드 변경 시 debounce 후 조회하고 검색어 입력은 제외한다', async () => {
       const server = fakeServer();
       const { element } = create(server, { toolbar: toolbar({ trigger: ['change'], debounce: 20 }) });
       const status = element.querySelector('.dg-edit-text') as HTMLInputElement;
@@ -1267,8 +1266,7 @@ describe('RemoteDataController (dataSource)', () => {
     it('footer.paging과 함께 쓰거나 Tree·Group에서는 생성 시 오류이고, 조건이 안 맞는 loadMore는 CONFIG 오류이다', async () => {
       const load = pagedServer(10);
       expect(() =>
-        create({ load, paging: { mode: 'infinite' } }, { footer: { enabled: true, paging: { enabled: true } } }),
-      ).toThrow(/footer\.paging/);
+        create({ load, paging: { mode: 'infinite' } }, { footer: { enabled: true, paging: { enabled: true } } })).toThrow(/footer\.paging/);
       expect(() => create({ load, paging: { mode: 'infinite' } }, { tree: { idField: 'id' } })).toThrow(/tree/);
       expect(() => create({ load, paging: { mode: 'infinite' } }, { groupingFields: ['name'] })).toThrow(DataSourceError);
 

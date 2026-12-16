@@ -1,10 +1,10 @@
-import { EventHandler } from '@/event/EventHandler';
-import { FieldSortInfo } from '@/types/Header';
+import type { EventHandler } from '@/event/EventHandler';
+import type { FieldSortInfo } from '@/types/Header';
 import { addAttr, removeAttr } from '@/util/domUtils';
 import { isClickEvent, isShiftKey, stopPreventCancel } from '@/util/eventUtils';
 import { intValue } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { Header } from './Header';
+import type { GridMain } from '@/view/GridMain';
+import type { Header } from './Header';
 
 /**
  * sort button event class

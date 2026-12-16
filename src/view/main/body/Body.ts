@@ -1,11 +1,11 @@
-import { RowId } from '@/types/Common';
+import type { RowId } from '@/types/Common';
 
-import { GridMain } from '@/view/GridMain';
+import type { GridMain } from '@/view/GridMain';
 import { BodyEvent } from './event/BodyEvent';
 
 import { BodyCell } from './BodyCell';
 import { BodyContext } from './BodyContext';
-import { BodyRenderer } from './BodyRenderer';
+import type { BodyRenderer } from './BodyRenderer';
 import { GroupBodyRenderer } from './GroupBodyRenderer';
 import { SimpleBodyRenderer } from './SimpleBodyRenderer';
 import { BodySelection } from './BodySelection';

@@ -1,9 +1,8 @@
-import { TextAlignType, WhiteSpaceType } from '@/constantStyles';
-import { EditCellRenderer } from '@/renderer/EditCellRenderer';
-import { CellRenderer } from '@/renderer/CellRenderer';
-import { FieldItem } from '@t/GridField';
-import { DisplayFormatOptions, OptionCallback } from './Common';
-import { EditRendererInfo, ViewRendererInfo } from './RendererInfo';
+import type { TextAlignType, WhiteSpaceType } from '@/constantStyles';
+import type { EditCellRenderer } from '@/renderer/EditCellRenderer';
+import type { CellRenderer } from '@/renderer/CellRenderer';
+import type { DisplayFormatOptions, OptionCallback } from './Common';
+import type { EditRendererInfo, ViewRendererInfo } from './RendererInfo';
 
 /**
  * Field info

@@ -3,9 +3,9 @@ import { SELECTED_STYLE_CLASS, TEXT_ALIGN_STYLE } from '@/constantStyles';
 import { ViewCellRenderer } from '@/renderer/ViewCellRenderer';
 import { createHTMLElement } from '@/util/domUtils';
 import { getCellInfo } from '@/util/gridUtils';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 
 /**
  * Aside RowCheck Renderer
@@ -57,7 +57,7 @@ export class AsideRowCheckRenderer extends ViewCellRenderer {
 
     const clickFn = this.gridMain.options().aside?.rowCheckbox?.click;
 
-    cfg.eventManager.on({ el: contentElement, type: 'click' }, (e: UIEvent) => {
+    cfg.eventManager.on({ el: contentElement, type: 'click' }, (_e: UIEvent) => {
       const cellElement = this.getClosestCellElement(contentElement);
       const cellInfo = getCellInfo(cfg, cellElement);
 
@@ -82,9 +82,9 @@ export class AsideRowCheckRenderer extends ViewCellRenderer {
    *
    * @param contentElement 체크박스 요소
    * @param cellInfo 현재 Cell 정보
-   * @param currentChecked 현재 체크 여부
+   * @param _currentChecked 현재 체크 여부
    */
-  private singleRowCheck(contentElement: HTMLElement, cellInfo: CellInfo, currentChecked: boolean) {
+  private singleRowCheck(contentElement: HTMLElement, cellInfo: CellInfo, _currentChecked: boolean) {
     this.gridMain.getBody().setItemChecked(cellInfo.viewItem?.id ?? '', true);
   }
 

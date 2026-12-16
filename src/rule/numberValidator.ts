@@ -1,9 +1,9 @@
-import { ValidResult } from '@t/ValidResult';
+import type { ValidResult } from '@t/ValidResult';
 import { RULES } from '@/constants';
 import { validator } from './validator';
 import * as utils from '@/util/utils';
-import { FieldItem } from '@t/GridField';
-import { Config } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
+import type { Config } from '@t/GridConfig';
 
 /**
  * 숫자 유효성 체크

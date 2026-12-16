@@ -1,14 +1,14 @@
 import { SCROLL_INSET, SCROLL_THUMB_MIN_SIZE, ScrollDirectionXMap } from '@/constants';
-import { DaraElement } from '@/element/DaraElement';
+import type { DaraElement } from '@/element/DaraElement';
 import { eqAttributeValue } from '@/util/domUtils';
 import { eventPosition, isClickEvent, stopPreventCancel } from '@/util/eventUtils';
 import { getCenterContentLeft, getHorizontalScrollPosition } from '@/util/gridUtils';
 import { isFunction, isNumber, isString } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { Config } from '@t/GridConfig';
-import { ScrollOptions } from '@t/GridOptions';
-import { Scroll } from './Scroll';
-import { ScrollMoveOptions } from '@/types/Scroll';
+import type { GridMain } from '@/view/GridMain';
+import type { Config } from '@t/GridConfig';
+import type { ScrollOptions } from '@t/GridOptions';
+import type { Scroll } from './Scroll';
+import type { ScrollMoveOptions } from '@/types/Scroll';
 
 /**
  * horizontal scroll event
@@ -284,7 +284,7 @@ export class HorizontalScroll {
 
     const scrollButtonElements = this.horizontalElement.finds('.dg-scroll-button');
 
-    //세로 방향키
+    // 세로 방향키
     eventManager.off(scrollButtonElements, 'mousedown touchstart mouseup touchcancel touchend mouseleave');
     eventManager.on(
       { el: scrollButtonElements, type: 'mousedown touchstart' },

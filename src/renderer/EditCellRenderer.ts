@@ -1,10 +1,10 @@
-import { FieldItem } from '@t/GridField';
+import type { FieldItem } from '@t/GridField';
 
 import { FIELD_LAYER_CLASS, ROW_FIELD } from '@/constants';
 import { getElementRect, getLayerElement } from '@/util/domUtils';
 import { merge } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { ValidResult } from '@t/ValidResult';
+import type { GridMain } from '@/view/GridMain';
+import type { ValidResult } from '@t/ValidResult';
 import { CellRenderer } from './CellRenderer';
 import { isFieldEditable } from '@/util/gridUtils';
 
@@ -100,7 +100,7 @@ export abstract class EditCellRenderer extends CellRenderer {
         field: field,
         evt: e,
         item: merge({}, item),
-        //oldValue: field.$value,
+        // oldValue: field.$value,
         value: fieldValue,
       };
 

@@ -1,6 +1,7 @@
-import { BODY_STYLE, BodyStyle, GRID_THEME, ThemeType } from '@/constantStyles';
-import { DaraElement } from '@/element/DaraElement';
-import { Config } from '@t/GridConfig';
+import type { BodyStyle, ThemeType } from '@/constantStyles';
+import { BODY_STYLE, GRID_THEME } from '@/constantStyles';
+import type { DaraElement } from '@/element/DaraElement';
+import type { Config } from '@t/GridConfig';
 
 /**
  * 그리드 테마를 적용한다.

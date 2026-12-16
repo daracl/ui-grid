@@ -1,12 +1,12 @@
 import { exportGridFile } from '@/export/exportGridFile';
 import { createHTMLElement, getIcon } from '@/util/domUtils';
 import { GridMain } from '@/view/GridMain';
-import type { ToolbarFieldItem } from '@/types/Toolbar';
+import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
 import { DropdownRenderer } from './DropdownRenderer';
 
 /** 형식을 선택한 뒤 별도 버튼으로 다운로드하는 툴바 렌더러. */
 export class ExportFileRenderer extends DropdownRenderer {
-  constructor(field: ToolbarFieldItem, gridMain: GridMain) {
+  constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain) {
     // 파일 형식은 항상 하나만 선택하며 같은 항목을 다시 눌러도 선택을 유지한다.
     field.renderer = { ...field.renderer };
     if (field.renderer.listItem) {
@@ -14,6 +14,7 @@ export class ExportFileRenderer extends DropdownRenderer {
     }
     super(field, gridMain);
   }
+
   public render(element: HTMLElement): void {
     super.render(element);
     const control = this.getControlElement(element);

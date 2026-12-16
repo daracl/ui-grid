@@ -75,7 +75,7 @@
             .dg-cell-renderer {
               position: relative;
               // 세로 중앙 정렬 : 아래쪽 마진을 없애고 글꼴 윗 여백만큼 위쪽 패딩으로 보정한다.
-              margin: 0px 5px !important;
+              margin: 0 5px !important;
               padding-top: 1px;
               min-height: 20px;
               // 본문 글자는 기본 글자색보다 한 단계 옅게 표시한다. hover / 선택 셀은 아래에서 기본 글자색으로 되돌려 강조한다.
@@ -89,7 +89,7 @@
               }
 
               .dg-choice-item {
-                margin: 0px !important;
+                margin: 0 !important;
                 padding-top: 3px !important;
               }
             }
@@ -117,9 +117,9 @@
             }
 
             &.dg-start-cell {
-              -webkit-box-shadow: inset 0px 0px 0px 1.3px themes.themed(selected-border-color);
-              -moz-box-shadow: inset 0px 0px 0px 1.3px themes.themed(selected-border-color);
-              box-shadow: inset 0px 0px 0px 1.3px themes.themed(selected-border-color);
+              -webkit-box-shadow: inset 0 0 0 1.3px themes.themed(selected-border-color);
+              -moz-box-shadow: inset 0 0 0 1.3px themes.themed(selected-border-color);
+              box-shadow: inset 0 0 0 1.3px themes.themed(selected-border-color);
             }
 
             .dg-cell-click {
@@ -147,10 +147,7 @@
     .dg-empty-overlay {
       display: none;
       position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
+      inset: 0;
       z-index: 10;
       background-color: themes.themed(body-bg);
       align-items: center;

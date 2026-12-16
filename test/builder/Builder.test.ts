@@ -1,6 +1,6 @@
 import { DEFAULT_LINE_NUMBER_WIDTH, FOOTER_HEIGHT, LINE_NUMBER_NAME, ROW_CHECK_NAME, TOOLBAR_HEIGHT } from '@/constants';
-import { GridOptions } from '@/types/GridOptions';
-import { GridMain } from '@/view/GridMain';
+import type { GridOptions } from '@/types/GridOptions';
+import type { GridMain } from '@/view/GridMain';
 
 /**
  * view/builder 계층(FieldBuilder · FieldWidthCalculator · DimensionCalculator · RendererFactory)이
@@ -22,9 +22,9 @@ describe('view/builder', () => {
       font: '',
       measureText: (text: string) => ({ width: text.length * 8 }),
     }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
+
     DaraGrid = require('@/DaraGrid').DaraGrid;
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
+
     ({ ASIDE_RENDERER, EDIT_RENDERER, VIEW_RENDERER } = require('@/constantRenders'));
   });
 

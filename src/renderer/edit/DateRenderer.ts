@@ -1,6 +1,6 @@
-import { GridMain } from '@/view/GridMain';
-import { CellInfo } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
 import { TextAbstractRenderer } from './TextAbstractRenderer';
 
 /**
@@ -12,7 +12,6 @@ import { TextAbstractRenderer } from './TextAbstractRenderer';
 export class DateRenderer extends TextAbstractRenderer {
   constructor(field: FieldItem, gridMain: GridMain) {
     super(field, gridMain);
-    const rendererInfo = this.field.editRenderer;
   }
 
   public render(cellInfo: CellInfo, element: HTMLElement): void {

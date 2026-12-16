@@ -1,5 +1,6 @@
-import { ItemStatus, ItemStatusMap, ROW_FIELD, ROW_KEY_PREFIX } from '@/constants';
-import {
+import type { ItemStatus } from '@/constants';
+import { ItemStatusMap, ROW_FIELD, ROW_KEY_PREFIX } from '@/constants';
+import type {
   AddRowOptions,
   CURRENT_MATCH_INFO,
   MatchedField,
@@ -10,21 +11,23 @@ import {
   SearchResult,
   ViewItem,
 } from '@/types/Common';
-import { Selection, SelectionRange } from '@/types/GridConfig';
-import { GridOptions, SortOption } from '@/types/GridOptions';
-import { FieldSortInfo } from '@/types/Header';
+import type { Selection, SelectionRange } from '@/types/GridConfig';
+import type { GridOptions, SortOption } from '@/types/GridOptions';
+import type { FieldSortInfo } from '@/types/Header';
 import { compareCachedValue, getSortValues, isArray, isSameValue, multiSort } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
+import type { GridMain } from '@/view/GridMain';
 import { merge } from '../util/utils';
-import { FieldItem } from '@/types/GridField';
-import {
+import type { FieldItem } from '@/types/GridField';
+import type {
   AddHistoryChange,
   HistoryChange,
   HistoryEntry,
-  HistoryManager,
   HistorySelection,
   RemoveHistoryChange,
   UpdateHistoryChange,
+} from './HistoryManager';
+import {
+  HistoryManager,
 } from './HistoryManager';
 import { getScrollDirectionCode } from '@/util/gridUtils';
 import { filterInputRows } from '@/util/rowInputUtils';
@@ -366,8 +369,8 @@ export abstract class DataManager {
 
       const current = this.getSnapshotData(item);
       const edited =
-        item[ROW_FIELD.CUD] !== entry.status ||
-        Object.keys({ ...entry.data, ...current }).some((name) => !isSameValue(entry.data[name], current[name]));
+        item[ROW_FIELD.CUD] !== entry.status
+        || Object.keys({ ...entry.data, ...current }).some((name) => !isSameValue(entry.data[name], current[name]));
 
       this.createdRowIds.delete(entry.rowId);
 
@@ -499,11 +502,11 @@ export abstract class DataManager {
     const original = this.originalViewItems;
 
     if (
-      this.type !== 'list' ||
-      this.sortOrders.length > 0 ||
-      this.cfg.searchEnabled ||
-      (footer?.enabled && footer.paging?.enabled) ||
-      movedItems.length !== original.length
+      this.type !== 'list'
+      || this.sortOrders.length > 0
+      || this.cfg.searchEnabled
+      || (footer?.enabled && footer.paging?.enabled)
+      || movedItems.length !== original.length
     ) {
       return false;
     }
@@ -565,10 +568,10 @@ export abstract class DataManager {
     const footer = this.opts.footer;
 
     return (
-      this.type === 'list' &&
-      !sortOpts.customSorting &&
-      !this.cfg.searchEnabled &&
-      !(footer?.enabled && footer.paging?.enabled)
+      this.type === 'list'
+      && !sortOpts.customSorting
+      && !this.cfg.searchEnabled
+      && !(footer?.enabled && footer.paging?.enabled)
     );
   }
 
@@ -646,13 +649,13 @@ export abstract class DataManager {
     const footer = this.opts.footer;
 
     if (
-      this.type !== 'list' ||
-      orders.length === 0 ||
-      !sortOpts ||
-      sortOpts.customSorting ||
-      this.cfg.searchEnabled ||
-      (footer?.enabled && footer.paging?.enabled) ||
-      added.length > INCREMENTAL_ADD_LIMIT
+      this.type !== 'list'
+      || orders.length === 0
+      || !sortOpts
+      || sortOpts.customSorting
+      || this.cfg.searchEnabled
+      || (footer?.enabled && footer.paging?.enabled)
+      || added.length > INCREMENTAL_ADD_LIMIT
     ) {
       return false;
     }
@@ -961,6 +964,7 @@ export abstract class DataManager {
   public setOriginalViewItems(items: ViewItem[]) {
     this.originalViewItems = items;
   }
+
   /**
    * 현재 데이터 얻기
    * @returns
@@ -1318,7 +1322,7 @@ export abstract class DataManager {
 
     const isMoveScroll = moveRowIdx >= 0 && getScrollDirectionCode(cfg, cfg.scroll, moveRowIdx, -1) > 0;
 
-    //this.gridMain.calcBody();
+    // this.gridMain.calcBody();
     this.gridMain.refreshBody(!isMoveScroll, 'history');
 
     if (isMoveScroll) {
@@ -1359,7 +1363,12 @@ export abstract class DataManager {
 
   public search(keyword: string, options: SearchMode) {
     const keys: (keyof SearchMode)[] = [
-      'matchCase', 'matchWholeWord', 'useRegex', 'searchFields', 'hideNonMatched', 'matchWholeRegex',
+      'matchCase',
+      'matchWholeWord',
+      'useRegex',
+      'searchFields',
+      'hideNonMatched',
+      'matchWholeRegex',
     ];
 
     let isSameSearchOpts = this.beforeKeyword == keyword;
@@ -1370,8 +1379,8 @@ export abstract class DataManager {
           const optsSearchFields = options.searchFields;
           const beforeOptsSearchFields = this.beforeSearchMode.searchFields;
           if (
-            (isArray(optsSearchFields) && JSON.stringify(optsSearchFields) != JSON.stringify(beforeOptsSearchFields)) ||
-            (!isArray(optsSearchFields) && optsSearchFields != beforeOptsSearchFields)
+            (isArray(optsSearchFields) && JSON.stringify(optsSearchFields) != JSON.stringify(beforeOptsSearchFields))
+            || (!isArray(optsSearchFields) && optsSearchFields != beforeOptsSearchFields)
           ) {
             isSameSearchOpts = false;
             break;
@@ -1594,9 +1603,9 @@ export abstract class DataManager {
   ): CURRENT_MATCH_INFO;
 
   private createFallbackMatch(
-    resultLength: number,
-    isNext: boolean,
-    searchMatchInfo: SearchMatchInfo,
+    _resultLength: number,
+    _isNext: boolean,
+    _searchMatchInfo: SearchMatchInfo,
   ): CURRENT_MATCH_INFO {
     return {
       id: '',

@@ -8,7 +8,7 @@
 - 경로는 저장소 또는 스크립트 위치를 기준으로 계산한다. 공통 하네스는 선택 사항이며, 형제 디렉터리에 체크아웃하는 기본 배치와 별도 작업 경로를 지원한다.
 - Node.js와 패키지 관리자는 `package.json`의 `engines`·`packageManager`, 버전 파일, lockfile과 CI 설정을 확인한 뒤 현재 환경에서 사용 가능한 도구를 사용한다. 특정 버전 관리자(nvm 등)를 필수로 가정하지 않는다.
 - 명령 실행 실패는 프로젝트 오류와 실행 환경 문제를 구분한다. 실행 계정, PATH, 명령 해석 결과와 권한을 필요한 범위에서 확인하고 실제 실행 전 실패했다면 테스트 실패로 보고하지 않는다.
-- Windows PowerShell에서 `npm.ps1`이 실행 정책에 막히면 `npm.cmd`를 사용할 수 있다. 실행 파일을 직접 선택해야 한다면 현재 환경에서 탐색하고, 발견한 개인 절대 경로를 공유 파일에 기록하지 않는다.
+- Windows PowerShell에서 `pnpm.ps1`이 실행 정책에 막히면 `pnpm.cmd`를 사용할 수 있다. 실행 파일을 직접 선택해야 한다면 현재 환경에서 탐색하고, 발견한 개인 절대 경로를 공유 파일에 기록하지 않는다.
 - 개인 Codex/Claude 설정, 전역 PATH, 레지스트리, 실행 정책, 샌드박스 권한은 프로젝트 검증을 위해 자동 변경하지 않는다. 임시 환경 조정은 해당 프로세스에만 적용한다.
 - 로컬 포트·도구 설치 상태·브랜치·미커밋 상태는 환경별 관측값이다. 소스에 선언된 설정과 구분하고 팀 전체의 전제 조건으로 만들지 않는다.
 
@@ -27,11 +27,11 @@
 | 구현 | TypeScript `5.6.3`(고정), JavaScript 빌드 설정, HTML 예제, SCSS |
 | 빌드 | Vite `~7.3.7`, Sass `^1.107.0`, Terser `^5.47.0`, tsc-alias `^1.9.5` |
 | PDF | pdfkit `^0.20.2`, @types/pdfkit `^0.17.6` |
-| Daracl | @daracl/core `0.0.13`(dependencies, ESM/CJS 번들에서는 external이라 설치 시 함께 설치됨), @daracl/datetimepicker `^0.0.13`(devDependencies, 번들에 포함) |
+| Daracl | @daracl/core `^0.0.15`(dependencies, ESM/CJS 번들에서는 external이라 설치 시 함께 설치됨), @daracl/datetimepicker `^0.0.20`(devDependencies, 번들에 포함) |
 | 테스트 | Jest `^29.0.0`, ts-jest `^29.4.6`, jest-environment-jsdom `^29.7.0`, @playwright/test `^1.55.1` |
-| 스타일 검사 | ESLint `^8.40.0`, @typescript-eslint `^5.59.5`, Prettier `^2.8.8` |
+| 스타일 검사 | ESLint `10.6.0`, Stylelint `18.2.0`, 공용 설정 `@daracl/lint-config` (Prettier 미사용) |
 | 문서 | TypeDoc `^0.28.20` |
-| 패키지 관리 | packageManager는 Yarn `1.22.22`; npm scripts와 로컬 package-lock.json도 존재 |
+| 패키지 관리 | packageManager는 pnpm `12.28.0`; lockfile은 `pnpm-lock.yaml`, pnpm 설정은 `pnpm-workspace.yaml` |
 
 - `tsconfig.json`: `strict: true`, `strictPropertyInitialization: false`, `skipLibCheck: true`, target `es2017`, module `esnext`, DOM lib, declaration 생성.
 - `jsx: react-jsx` 설정과 React 관련 lint 의존성이 있어도 실제 `src/` 구현은 `.ts`이며 React 컴포넌트 구조가 아니다.
@@ -86,7 +86,7 @@ docs/ / dist/                        생성 문서·배포 산출물
 .vscode/ / .claude/                  로컬 도구 설정 디렉터리
 ```
 
-루트에는 `package.json`, TypeScript/Jest/Vite 설정, `.prettierrc`, `.eslintrc.json`, README 2종, `DOC-README.md`, `CLAUDE.md`, `runBuild*.bat`. 단일 패키지 구조이며 workspace별 하위 패키지는 없다. 생성물과 의존성인 `docs/`, `dist/`, `node_modules/`를 소스 원본으로 취급하지 않는다.
+루트에는 `package.json`, TypeScript/Jest/Vite 설정, `eslint.config.mjs`, `stylelint.config.mjs`, README 2종, `DOC-README.md`, `CLAUDE.md`, `runBuild*.bat`. 단일 패키지 구조이며 workspace별 하위 패키지는 없다. 생성물과 의존성인 `docs/`, `dist/`, `node_modules/`를 소스 원본으로 취급하지 않는다.
 
 ## 4. Architecture & Module Responsibilities
 
@@ -129,8 +129,9 @@ GridOptions → initGridOptions / initConfig → GridMain
 
 아래는 기존 설정·구현에서 확인된 관례다.
 
-- Prettier: 공백 2칸, 세미콜론, single quote, 폭 120, trailing comma `all`, bracket spacing, arrow parameter 괄호, LF.
-- ESLint: `eslint:recommended`, `plugin:@typescript-eslint/recommended`, `prettier`; `no-console: warn`. package scripts에 lint/format 명령은 없다.
+- ESLint(`eslint.config.mjs`, `@daracl/lint-config`): 포맷도 ESLint(@stylistic)가 맡는다. 공백 2칸, 세미콜론, single quote, trailing comma(여러 줄), 화살표 함수 인자 괄호. `src` 의 `no-console` 은 warning.
+- Stylelint(`stylelint.config.mjs`): `style/**/*.scss` 검사, 클래스명 kebab-case/BEM(`dg-sparklineBar`, `dg-style-` 는 예외).
+- 명령: `pnpm lint`(검사), `pnpm lint:fix`(자동 수정). ESLint 는 `lint:code`, Stylelint 는 `lint:styles` 로 따로 실행할 수 있다.
 - `@/`는 `src/`, `@t/`는 `src/types/`. 상대 import도 혼용하므로 주변 코드에 맞춘다. 타입 import의 `import type` 사용은 일괄 강제되지 않는다.
 - 클래스에 `public`/`private`/`protected`, `readonly`, 추상 메소드를 사용한다. 반환 타입은 명시·추론을 혼용한다.
 - `interface`, union, optional property, `Record`, `Map`, `Set`, `as const`와 indexed access type을 사용한다. `I` 접두사 인터페이스 관례는 없다.
@@ -177,27 +178,27 @@ GridOptions → initGridOptions / initConfig → GridMain
 
 ## 8. Build & Test Commands
 
-아래는 실제 `package.json` script 또는 설치된 도구를 사용하는 명령이다. 대응하는 `yarn <script>`도 사용 가능하다.
+아래는 실제 `package.json` script 또는 설치된 도구를 사용하는 명령이다. 패키지 관리자는 pnpm 이다.
 
 | 명령 | 용도 |
 | --- | --- |
-| `npm run dev` | `127.0.0.1:5178`, `/uitest/index.html` 자동 열기 |
-| `npm run build` | `scripts/build.mjs`: 선언 파일(tsc → src `.d.ts` 복사 → tsc-alias)과 ES/CJS·UMD × production/development 번들 4개를 별도 프로세스(`scripts/build-bundle.mjs`)로 동시에 빌드해 `dist`로 합치는 전체 배포 빌드 |
-| `npm run build:escjs` | ESM/CJS production·development 번들 |
-| `npm run build:umd` | UMD production·development 번들 |
-| `npm run build:tsc` | declaration 생성 및 tsc-alias 경로 변환; dist에 기록 |
-| `npm exec -- tsc --noEmit` | 산출물을 쓰지 않는 타입 검사 |
-| `npm test -- --runInBand` | Jest 전체 실행 |
-| `npm test -- --runInBand test/integration/GridWorkflow.test.ts` | 특정 통합 테스트 실행 |
-| `npm test -- -t "검색할 테스트명"` | 테스트명으로 선택 실행 |
-| `npm run preview` | Vite 빌드 결과 미리보기 |
-| `npm run docs:gen` | TypeDoc 문서 생성 |
+| `pnpm dev` | `127.0.0.1:5178`, `/uitest/index.html` 자동 열기 |
+| `pnpm build` | `scripts/build.mjs`: 선언 파일(tsc → src `.d.ts` 복사 → tsc-alias)과 ES/CJS·UMD × production/development 번들 4개를 별도 프로세스(`scripts/build-bundle.mjs`)로 동시에 빌드해 `dist`로 합치는 전체 배포 빌드 |
+| `pnpm build:escjs` | ESM/CJS production·development 번들 |
+| `pnpm build:umd` | UMD production·development 번들 |
+| `pnpm build:tsc` | declaration 생성 및 tsc-alias 경로 변환; dist에 기록 |
+| `pnpm typecheck` | 산출물을 쓰지 않는 타입 검사 |
+| `pnpm test --runInBand` | Jest 전체 실행 |
+| `pnpm test --runInBand test/integration/GridWorkflow.test.ts` | 특정 통합 테스트 실행 |
+| `pnpm test -t "검색할 테스트명"` | 테스트명으로 선택 실행 |
+| `pnpm preview` | Vite 빌드 결과 미리보기 |
+| `pnpm docs:gen` | TypeDoc 문서 생성 |
 
-- `npm run pwtest` script는 있지만 Playwright 설정·전용 spec은 확인되지 않는다. 준비된 E2E 검증 수단으로 간주하지 않는다.
-- `runBuildDev.bat`/`runBuildProd.bat`는 `npm run build`를 호출한다(별도 dev/prod 스크립트는 없고 `build`가 두 모드를 모두 생성한다).
+- `pnpm pwtest` script는 있지만 Playwright 설정·전용 spec은 확인되지 않는다. 준비된 E2E 검증 수단으로 간주하지 않는다.
+- `runBuildDev.bat`/`runBuildProd.bat`는 `pnpm run build`를 호출한다(별도 dev/prod 스크립트는 없고 `build`가 두 모드를 모두 생성한다).
 - HTTP 응답 처리 순서는 `responseFilter`(성공) / `errorFilter`(HTTP·NETWORK·TIMEOUT, 복구 가능) → `responseMap` → 검증이다. `errorFilter`가 없으면 HTTP 오류를 `responseFilter(info.ok=false)`가 받는다.
 - `tsconfig-build.json`(선언 생성 전용)은 tsc-alias가 별칭을 변환하도록 `baseUrl`을 유지한다. 일반 `tsconfig.json`은 `moduleResolution: bundler`, `baseUrl` 없음이다.
-- `npm install`은 `node_modules/@daracl/core`의 형제 폴더 링크를 실제 설치본으로 바꿀 수 있다. 설치 후 `npm run core:link`로 다시 연결한다.
+- `pnpm install`은 `node_modules/@daracl/core`의 형제 폴더 링크를 실제 설치본으로 바꿀 수 있다. 설치 후 `pnpm core:link`로 다시 연결한다.
 - `dts:gen`은 `build:tsc`의 별칭이다. 과거 webpack/esbuild용 `build.js`는 제거했다.
 - `copy-html`은 `public` 디렉터리(폰트·`OFL.txt`)를 `dist`로 복사한다. `public/index.html`은 없어도 된다.
 
@@ -205,7 +206,7 @@ GridOptions → initGridOptions / initConfig → GridMain
 
 - 잘못된 DOM·미지원 상태·PDF 옵션 등은 `Error`/`RangeError`로 알린다. 검증 실패·취소·검색 결과 없음은 기존 `false`/`null`/빈 결과 계약을 따른다.
 - `searchUtils.ts`는 잘못되거나 위험한 정규식에 `console.warn` 후 텍스트 검색으로 fallback한다. 클립보드 fallback에는 `console.error`, 일부 기존 코드에는 `console.log`도 있다.
-- 중앙 logger나 공통 예외 middleware는 없다. ESLint의 `no-console`은 warning이며 production UMD의 `drop_console`은 false다.
+- 중앙 logger나 공통 예외 middleware는 없다. ESLint의 `no-console`은 `src` 에서 warning이며 production UMD의 `drop_console`은 false다.
 - Promise 오류 전달, callback 취소, try/finally 정리의 기존 의미를 유지한다. History rollback을 데이터 rollback으로 오해하지 않는다.
 
 ## 10. AI Agent Instructions

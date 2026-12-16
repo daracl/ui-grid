@@ -1,7 +1,7 @@
-import { HeaderOptions } from '@t/GridOptions';
+import type { HeaderOptions } from '@t/GridOptions';
 
-import { DaraElement } from '@/element/DaraElement';
-import { GridMain } from '@/view/GridMain';
+import type { DaraElement } from '@/element/DaraElement';
+import type { GridMain } from '@/view/GridMain';
 
 import { ALL_ICONS } from '@/constantIcons';
 import { BodyCellStyleMap, LINE_NUMBER_NAME, ROW_CHECK_NAME } from '@/constants';

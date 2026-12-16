@@ -1,7 +1,7 @@
 import { RULES } from '@/constants';
-import { Message } from '@t/Message';
-import { ValidResult } from '@t/ValidResult';
-import { FieldItem } from '../types/GridField';
+import type { Message } from '@t/Message';
+import type { ValidResult } from '@t/ValidResult';
+import type { FieldItem } from '../types/GridField';
 import { merge } from './utils';
 
 let localeMessage: Message = {
@@ -69,6 +69,7 @@ export class Language {
   public static setGlobalMessage(lang?: Message) {
     localeMessage = merge(localeMessage, lang);
   }
+
   /**
    * 다국어 메시지 등록
    *

@@ -1,5 +1,5 @@
-import { FieldItem } from '@t/GridField';
-import { ValidResult } from '@t/ValidResult';
+import type { FieldItem } from '@t/GridField';
+import type { ValidResult } from '@t/ValidResult';
 
 const regexp = {
   mobile: /^\d{3}-\d{3,4}-\d{4}$/,

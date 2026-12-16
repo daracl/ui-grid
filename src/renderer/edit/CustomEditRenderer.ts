@@ -1,7 +1,7 @@
 import { EditCellRenderer } from '@/renderer/EditCellRenderer';
-import { FieldItem } from '@t/GridField';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo } from '@t/GridConfig';
 
 /**
  * custom renderer
@@ -18,12 +18,11 @@ export class CustomEditRenderer extends EditCellRenderer {
   public render(cellInfo: CellInfo, element: HTMLElement): void {
     const item = cellInfo.item;
     element.innerHTML = '<input type="text">';
-    const value = item[cellInfo.field.name];
 
     this.getValue(item, cellInfo.inputValue);
   }
 
-  valid(element: HTMLElement): any {
+  valid(_element: HTMLElement): any {
     return true;
   }
 }

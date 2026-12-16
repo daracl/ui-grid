@@ -1,5 +1,5 @@
-import { ToolbarFieldItem } from '@/types/Toolbar';
-import { GridMain } from '@/view/GridMain';
+import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
+import type { GridMain } from '@/view/GridMain';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 import { isFunction, isSafeUrl } from '@/util/utils';
 
@@ -10,7 +10,7 @@ import { isFunction, isSafeUrl } from '@/util/utils';
  * @typedef {LinkRenderer}
  */
 export class LinkRenderer extends ToolBarRenderer {
-  constructor(field: ToolbarFieldItem, gridMain: GridMain) {
+  constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain) {
     super(field, gridMain);
   }
 
@@ -58,7 +58,7 @@ export class LinkRenderer extends ToolBarRenderer {
     return false;
   }
 
-  public setValue(value: string) {
-    //ignore
+  public setValue(_value: string) {
+    // ignore
   }
 }

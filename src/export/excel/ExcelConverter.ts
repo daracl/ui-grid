@@ -24,12 +24,12 @@ const xml = (value: string) =>
     .filter((char) => {
       const code = char.codePointAt(0)!;
       return (
-        code === 9 ||
-        code === 10 ||
-        code === 13 ||
-        (code >= 32 && code <= 0xd7ff) ||
-        (code >= 0xe000 && code <= 0xfffd) ||
-        code >= 0x10000
+        code === 9
+        || code === 10
+        || code === 13
+        || (code >= 32 && code <= 0xd7ff)
+        || (code >= 0xe000 && code <= 0xfffd)
+        || code >= 0x10000
       );
     })
     .join('')
@@ -54,13 +54,12 @@ function color(value: string | undefined, fallback: string): string {
   if (channels.length !== 3 || channels.some((channel) => !Number.isFinite(channel)) || !Number.isFinite(alpha))
     return fallback;
   return (
-    'FF' +
-    channels
+    'FF'
+    + channels
       .map((channel) =>
         Math.round(channel * alpha + 255 * (1 - alpha))
           .toString(16)
-          .padStart(2, '0'),
-      )
+          .padStart(2, '0'))
       .join('')
       .toUpperCase()
   );
@@ -126,33 +125,33 @@ export class ExcelConverter {
             )}"/></stop></gradientFill></fill>`,
           )
         : background
-        ? register(
-            fills,
-            `<fill><patternFill patternType="solid"><fgColor rgb="${color(
-              background,
-              'FFFFFFFF',
-            )}"/><bgColor indexed="64"/></patternFill></fill>`,
-          )
-        : 0;
+          ? register(
+              fills,
+              `<fill><patternFill patternType="solid"><fgColor rgb="${color(
+                background,
+                'FFFFFFFF',
+              )}"/><bgColor indexed="64"/></patternFill></fill>`,
+            )
+          : 0;
       const border = register(
         borders,
-        '<border>' +
-          (['left', 'right', 'top', 'bottom'] as const)
-            .map((side) => {
-              const value = sides[side];
-              if (!value || !Number.isFinite(value.width) || value.width <= 0) return `<${side}/>`;
-              const kind =
-                value.style === 'dashed' || value.style === 'dotted' || value.style === 'double'
-                  ? value.style
-                  : value.width >= 3
+        '<border>'
+        + (['left', 'right', 'top', 'bottom'] as const)
+          .map((side) => {
+            const value = sides[side];
+            if (!value || !Number.isFinite(value.width) || value.width <= 0) return `<${side}/>`;
+            const kind =
+              value.style === 'dashed' || value.style === 'dotted' || value.style === 'double'
+                ? value.style
+                : value.width >= 3
                   ? 'thick'
                   : value.width >= 2
-                  ? 'medium'
-                  : 'thin';
-              return `<${side} style="${kind}"><color rgb="${color(value.color, 'FFCDCDCD')}"/></${side}>`;
-            })
-            .join('') +
-          '<diagonal/></border>',
+                    ? 'medium'
+                    : 'thin';
+            return `<${side} style="${kind}"><color rgb="${color(value.color, 'FFCDCDCD')}"/></${side}>`;
+          })
+          .join('')
+          + '<diagonal/></border>',
       );
       const index = xfs.length;
       xfs.push(
@@ -193,8 +192,7 @@ export class ExcelConverter {
               `${columnName(item.column)}${row + 1}:${columnName(item.column + item.colSpan - 1)}${row + item.rowSpan}`,
             );
           }
-        }),
-      );
+        }));
     } else headers[0] = data.columns.map((column) => column.label ?? '');
     const rowHeight = Math.max(12, data.rowHeight ?? 26) * 0.75;
     const sheetRows = [...headers, ...data.rows]
@@ -214,8 +212,7 @@ export class ExcelConverter {
         : [
             ...headerMerges,
             ...data.merges.map((ref) =>
-              ref.replace(/([A-Z]+)(\d+)/g, (_, column, row) => `${column}${Number(row) + headerCount - 1}`),
-            ),
+              ref.replace(/([A-Z]+)(\d+)/g, (_, column, row) => `${column}${Number(row) + headerCount - 1}`)),
           ];
     const drawing = createChartDrawing(data, color, xml, headerCount);
     const outlineLevel = data.outlineLevels?.reduce((max, level) => Math.max(max, level), 0) ?? 0;
@@ -240,8 +237,8 @@ export class ExcelConverter {
     }${
       merges.length
         ? `<mergeCells count="${merges.length}">${merges
-            .map((ref) => `<mergeCell ref="${xml(ref)}"/>`)
-            .join('')}</mergeCells>`
+          .map((ref) => `<mergeCell ref="${xml(ref)}"/>`)
+          .join('')}</mergeCells>`
         : ''
     }${drawing ? '<drawing r:id="rId1"/>' : ''}</worksheet>`;
     const files: Record<string, string> = {

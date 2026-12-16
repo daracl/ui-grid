@@ -22,7 +22,7 @@ export function createPdfHeaderRows(
   if (depth === 1) return undefined;
   return Array.from({ length: depth }, (_, level) => {
     const cells: PdfHeaderCell[] = [];
-    for (let column = 0; column < columns.length; ) {
+    for (let column = 0; column < columns.length;) {
       const path = columns[column];
       if (level >= path.length) {
         column++;

@@ -1,6 +1,6 @@
-import { ToolbarFieldItem } from '@/types/Toolbar';
+import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
 import { isFunction, setSafeHtml } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
+import type { GridMain } from '@/view/GridMain';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 
 /**
@@ -11,7 +11,7 @@ import { ToolBarRenderer } from '../ToolBarRenderer';
  * @extends {ToolBarRenderer}
  */
 export class HtmlRenderer extends ToolBarRenderer {
-  constructor(field: ToolbarFieldItem, gridMain: GridMain) {
+  constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain) {
     super(field, gridMain);
   }
 
@@ -24,7 +24,7 @@ export class HtmlRenderer extends ToolBarRenderer {
 
     if (!defaultValue) return;
 
-    if (isFunction<(field: ToolbarFieldItem) => string>(defaultValue)) {
+    if (isFunction<(field: ResolvedToolbarFieldItem) => string>(defaultValue)) {
       setSafeHtml(controlElement, defaultValue(this.field));
     } else {
       setSafeHtml(controlElement, defaultValue);
@@ -39,7 +39,7 @@ export class HtmlRenderer extends ToolBarRenderer {
     return false;
   }
 
-  public setValue(value: string) {
-    //ignore
+  public setValue(_value: string) {
+    // ignore
   }
 }

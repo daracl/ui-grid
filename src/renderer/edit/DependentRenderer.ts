@@ -1,9 +1,9 @@
 ﻿import { EditCellRenderer } from '../EditCellRenderer';
 import { RendererFactory } from '@/view/builder/RendererFactory';
-import { GridMain } from '@/view/GridMain';
-import { CellInfo } from '@t/GridConfig';
-import { FieldItem } from '@t/GridField';
-import { EditRendererInfo } from '@t/RendererInfo';
+import type { GridMain } from '@/view/GridMain';
+import type { CellInfo } from '@t/GridConfig';
+import type { FieldItem } from '@t/GridField';
+import type { EditRendererInfo } from '@t/RendererInfo';
 import { EDIT_RENDERER } from '@/constantRenders';
 
 /** 같은 행의 값으로 편집기를 선택한다. */

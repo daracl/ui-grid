@@ -1,8 +1,8 @@
-import { FieldItem } from '@/types/GridField';
-import { GridOptions } from '@/types/GridOptions';
+import type { FieldItem } from '@/types/GridField';
+import type { GridOptions } from '@/types/GridOptions';
 import { gridAvailableWidth } from '@/util/gridUtils';
 
-import { GridMain } from '../GridMain';
+import type { GridMain } from '../GridMain';
 
 export class FieldWidthCalculator {
   private readonly cellMinWidth: number;

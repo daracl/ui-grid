@@ -1,9 +1,9 @@
-import { ToolbarFieldItem } from '@/types/Toolbar';
-import { GridMain } from '@/view/GridMain';
+import type { ResolvedToolbarFieldItem } from '@/types/Toolbar';
+import type { GridMain } from '@/view/GridMain';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 import { createHTMLElement } from '@/util/domUtils';
 import { isFunction } from '@/util/utils';
-import { OptionCallback } from '@/types/Common';
+import type { OptionCallback } from '@/types/Common';
 
 /**
  * label renderer
@@ -12,7 +12,7 @@ import { OptionCallback } from '@/types/Common';
  * @extends {ToolBarRenderer}
  */
 export class LabelRenderer extends ToolBarRenderer {
-  constructor(field: ToolbarFieldItem, gridMain: GridMain) {
+  constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain) {
     super(field, gridMain);
   }
 
@@ -39,7 +39,7 @@ export class LabelRenderer extends ToolBarRenderer {
     return '';
   }
 
-  public setValue(value: string) {
+  public setValue(_value: string) {
     // ignore
   }
 }

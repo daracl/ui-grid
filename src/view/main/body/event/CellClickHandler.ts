@@ -1,17 +1,19 @@
 import { selectCellOnInteraction } from '@/selection/selectCellOnInteraction';
+import type {
+  ScrollDirectionX,
+  ScrollDirectionY,
+} from '@/constants';
 import {
   LINE_NUMBER_NAME,
-  ScrollDirectionX,
   ScrollDirectionXMap,
-  ScrollDirectionY,
   ScrollDirectionYMap,
   SelectionModeMap,
 } from '@/constants';
-import { PointerContext } from '@/event/PointerContext';
+import type { PointerContext } from '@/event/PointerContext';
 import { BasePointerHandler } from '@/event/PointerHandler';
-import { PointerSession } from '@/event/PointerSession';
-import { SelectionInfo } from '@/selection/selection';
-import { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
+import type { PointerSession } from '@/event/PointerSession';
+import type { SelectionInfo } from '@/selection/selection';
+import type { CellInfo, Selection, SelectionRange } from '@/types/GridConfig';
 import { getElementRect } from '@/util/domUtils';
 import {
   dragHorizontalMovePosition,
@@ -20,7 +22,7 @@ import {
   isMultipleSelectionMode,
 } from '@/util/gridUtils';
 import * as utils from '@/util/utils';
-import { BodyEvent } from './BodyEvent';
+import type { BodyEvent } from './BodyEvent';
 
 /**
  * CellClickHandler class
@@ -72,7 +74,7 @@ export class CellClickHandler extends BasePointerHandler {
 
   private readonly bodyElement: HTMLElement;
 
-  public constructor(context: PointerContext, bodyEvent: BodyEvent) {
+  public constructor(context: PointerContext, _bodyEvent: BodyEvent) {
     super(context);
 
     this.selectionInfo = context.gridMain.selectionInfo;
@@ -108,7 +110,7 @@ export class CellClickHandler extends BasePointerHandler {
     }
   }
 
-  onActivate(session: PointerSession) {
+  onActivate(_session: PointerSession) {
     const cfg = this.cfg;
 
     const position = getElementRect(this.bodyElement, true);
@@ -155,7 +157,7 @@ export class CellClickHandler extends BasePointerHandler {
       this.beforeEndCol,
     );
 
-    //console.log('moveXInfomoveXInfo : ', moveXInfo);
+    // console.log('moveXInfomoveXInfo : ', moveXInfo);
 
     if (moveXInfo.overCell > -1) {
       hasMove = true;
@@ -292,7 +294,7 @@ export class CellClickHandler extends BasePointerHandler {
     }
   }
 
-  onPointerUp(session: PointerSession) {
+  onPointerUp(_session: PointerSession) {
     this.stopAutoScroll();
   }
 

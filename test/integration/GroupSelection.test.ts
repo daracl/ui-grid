@@ -1,4 +1,4 @@
-import { GridOptions } from '@/types/GridOptions';
+import type { GridOptions } from '@/types/GridOptions';
 
 const canvasContext = {
   font: '',

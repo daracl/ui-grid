@@ -1,6 +1,6 @@
-import { EditRendererInfo, ViewRendererInfo } from '@/types/RendererInfo';
-import { FieldItem } from '@t/GridField';
-import { GridOptions } from '@t/GridOptions';
+import type { EditRendererInfo, ViewRendererInfo } from '@/types/RendererInfo';
+import type { FieldItem } from '@t/GridField';
+import type { GridOptions } from '@t/GridOptions';
 import { EDIT_RENDERER, VIEW_RENDERER } from './constantRenders';
 import {
   DEFAULT_LINE_NUMBER_WIDTH,
@@ -11,7 +11,7 @@ import {
   TOOLBAR_HEIGHT,
 } from './constants';
 import { BODY_STYLE } from './constantStyles';
-import { ToolbarFieldItem } from './types/Toolbar';
+import type { ToolbarFieldItem } from './types/Toolbar';
 import { isRowSelectionMode } from './util/gridUtils';
 import { isNumber, merge } from './util/utils';
 
@@ -323,7 +323,7 @@ let DEFAULT_OPTIONS: GridOptions = {
        *
        * `false`를 반환하면 드롭을 취소
        */
-      dropCallback: (colItem: any) => true,
+      dropCallback: (_colItem: any) => true,
     },
   },
 
@@ -429,7 +429,7 @@ let DEFAULT_OPTIONS: GridOptions = {
        *
        * `false`를 반환하면 체크되지 않음
        */
-      click: (rowInfo: any) => {
+      click: (_rowInfo: any) => {
         // click event , return false 일경우 체크 안함.
       },
     },

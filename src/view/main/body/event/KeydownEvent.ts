@@ -1,4 +1,4 @@
-import { ScrollInfo } from '@t/GridConfig';
+import type { ScrollInfo } from '@t/GridConfig';
 
 import {
   getCellInfo,
@@ -9,18 +9,20 @@ import {
   isMultipleSelectionMode,
 } from '@/util/gridUtils';
 
-import { ScrollDirectionX, ScrollDirectionXMap, ScrollDirectionY, ScrollDirectionYMap } from '@/constants';
+import type { ScrollDirectionX, ScrollDirectionY } from '@/constants';
+import { ScrollDirectionXMap, ScrollDirectionYMap } from '@/constants';
 
 import { DaraElement } from '@/element/DaraElement';
-import { EventHandler } from '@/event/EventHandler';
-import { SelectionInfo } from '@/selection/selection';
+import type { EventHandler } from '@/event/EventHandler';
+import type { SelectionInfo } from '@/selection/selection';
 
 import { eventCodeValue, isCtrlKey, isEsc, isSpacebar, stopPreventCancel } from '@/util/eventUtils';
 
-import { getCellRowSpanRange, RowSpanRange } from '@/util/rowSpanUtils';
+import type { RowSpanRange } from '@/util/rowSpanUtils';
+import { getCellRowSpanRange } from '@/util/rowSpanUtils';
 import { isFunction } from '@/util/utils';
-import { GridMain } from '@/view/GridMain';
-import { Body } from '../Body';
+import type { GridMain } from '@/view/GridMain';
+import type { Body } from '../Body';
 
 interface PendingVerticalScroll {
   rowIdx: number;
@@ -95,7 +97,6 @@ export class KeydownEvent implements EventHandler {
     const isMultiple = isMultipleSelectionMode(selectionMode);
     const searchEnabledd = opts.search.enabled;
 
-    const pasteElement = this.pasteElement.getElement();
     const gridKeyInputElement = this.gridMain.getGridKeyInputElement();
 
     cfg.eventManager.off(gridKeyInputElement, 'keydown');
@@ -168,7 +169,7 @@ export class KeydownEvent implements EventHandler {
           }
         }
 
-        //Navigation
+        // Navigation
         if (this.isNavigationKey(code)) {
           stopPreventCancel(e);
 
@@ -188,7 +189,7 @@ export class KeydownEvent implements EventHandler {
 
         const isSpace = isSpacebar(e);
 
-        //Space
+        // Space
         if (isSpace) {
           stopPreventCancel(e);
 
@@ -203,7 +204,7 @@ export class KeydownEvent implements EventHandler {
           }
         }
 
-        //Editable field input
+        // Editable field input
         if (isFieldEditable(cfg, field) && (isSpace || code.startsWith('Key') || code.startsWith('Digit'))) {
           this.insideScrollCheck(code, e, cfg.scroll, startCell.startIdx, startCell.startCol);
 
@@ -233,13 +234,13 @@ export class KeydownEvent implements EventHandler {
    */
   private isNavigationKey(code: string): boolean {
     return (
-      code.startsWith('Arrow') ||
-      code === 'Home' ||
-      code === 'End' ||
-      code === 'PageUp' ||
-      code === 'PageDown' ||
-      code === 'Enter' ||
-      code === 'Tab'
+      code.startsWith('Arrow')
+      || code === 'Home'
+      || code === 'End'
+      || code === 'PageUp'
+      || code === 'PageDown'
+      || code === 'Enter'
+      || code === 'Tab'
     );
   }
 
@@ -265,7 +266,7 @@ export class KeydownEvent implements EventHandler {
     const isCtrl = isCtrlKey(evt);
 
     switch (evtCode) {
-      //Down
+      // Down
       case 'PageDown':
       case 'Enter':
       case 'ArrowDown': {
@@ -282,7 +283,7 @@ export class KeydownEvent implements EventHandler {
         return;
       }
 
-      //Up
+      // Up
       case 'PageUp':
       case 'ArrowUp': {
         this.navAnchor = null;
@@ -298,7 +299,7 @@ export class KeydownEvent implements EventHandler {
         return;
       }
 
-      //Left
+      // Left
       case 'Home':
       case 'ArrowLeft': {
         const moveColIdx = this.getLeftColumnIndex(evtCode, isCtrl, currentColIdx, gridStartCol);
@@ -315,7 +316,7 @@ export class KeydownEvent implements EventHandler {
         return;
       }
 
-      //Right
+      // Right
       case 'End':
       case 'Tab':
       case 'ArrowRight': {
@@ -480,7 +481,7 @@ export class KeydownEvent implements EventHandler {
 
     this.selectionInfo.setRangeInfo(evtCode, evt, moveRowIdx, moveColIdx);
 
-    //scroll 계산
+    // scroll 계산
     const checkCode = getScrollDirectionCode(cfg, scrollInfo, moveRowIdx, moveColIdx);
 
     const horizontal = checkCode > 0 ? Math.floor(checkCode / 10) : 0;
@@ -493,13 +494,13 @@ export class KeydownEvent implements EventHandler {
       return false;
     }
 
-    //Horizontal
+    // Horizontal
     if (horizontal > 0) {
       const direction = horizontal === 1 ? ScrollDirectionXMap.LEFT : ScrollDirectionXMap.RIGHT;
       this.scheduleHorizontalScroll(moveColIdx, direction);
     }
 
-    //Vertical
+    // Vertical
     if (scrollRowIdx >= 0) {
       const direction = scrollRowIdx < scrollInfo.startIdx ? ScrollDirectionYMap.UP : ScrollDirectionYMap.DOWN;
 

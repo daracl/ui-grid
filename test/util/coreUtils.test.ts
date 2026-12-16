@@ -126,7 +126,15 @@ describe('core 공통 유틸 연결과 기존 계약', () => {
   it('레이어를 스크롤된 화면의 오른쪽·아래 경계 안에 배치한다', () => {
     const layer = document.createElement('div');
     jest.spyOn(layer, 'getBoundingClientRect').mockReturnValue({
-      top: 0, left: 0, right: 100, bottom: 80, width: 100, height: 80, x: 0, y: 0, toJSON: () => ({}),
+      top: 0,
+      left: 0,
+      right: 100,
+      bottom: 80,
+      width: 100,
+      height: 80,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
     });
     const width = jest.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(300);
     const height = jest.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(200);

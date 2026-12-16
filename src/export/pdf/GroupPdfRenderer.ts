@@ -1,5 +1,5 @@
 import { getSummaryField, formatSummaryValue } from '@/util/groupSummaryUtils';
-import { ViewItem } from '@/types/Common';
+import type { ViewItem } from '@/types/Common';
 import type { PdfTableData } from './PdfConverter';
 import { normalizePdfCellValue } from './PdfValue';
 import { PdfRenderer } from './PdfRenderer';
@@ -23,8 +23,8 @@ export class GroupPdfRenderer extends PdfRenderer {
       groupingFields.forEach((fieldName, groupIndex) => {
         const field = fields.find((candidate) => candidate.name === fieldName);
         const sameGroup =
-          this.previousDataItem !== undefined &&
-          groupingFields
+          this.previousDataItem !== undefined
+          && groupingFields
             .slice(0, groupIndex + 1)
             .every((name) => Object.is(item[name], this.previousDataItem?.[name]));
 

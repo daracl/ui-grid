@@ -1,9 +1,9 @@
 import { ItemStatusMap, ROW_FIELD, ROW_KEY_PREFIX } from '@/constants';
-import { CURRENT_MATCH_INFO, RowId, ViewItem } from '@/types/Common';
-import { FieldItem } from '@/types/GridField';
-import { GridOptions, SortOption } from '@/types/GridOptions';
-import { FieldSortInfo } from '@/types/Header';
-import { GridMain } from '@/view/GridMain';
+import type { CURRENT_MATCH_INFO, RowId, ViewItem } from '@/types/Common';
+import type { FieldItem } from '@/types/GridField';
+import type { GridOptions, SortOption } from '@/types/GridOptions';
+import type { FieldSortInfo } from '@/types/Header';
+import type { GridMain } from '@/view/GridMain';
 import { ListDataManager } from './ListDataManager';
 import { getSummaryField, calculateGroupSummary, getGroupSummaries, getGroupSummaryFields } from '@/util/groupSummaryUtils';
 
@@ -103,8 +103,8 @@ export class GroupDataManager extends ListDataManager {
   ): boolean {
     const changed = super.setChangeValue(rowItem, field, newValue, applyValue);
     if (
-      changed &&
-      ((this.opts.groupingFields ?? []).includes(field.name) || getGroupSummaryFields(this.opts).includes(field.name) || getGroupSummaries(this.opts).some((item) => typeof item.expression === 'function'))
+      changed
+      && ((this.opts.groupingFields ?? []).includes(field.name) || getGroupSummaryFields(this.opts).includes(field.name) || getGroupSummaries(this.opts).some((item) => typeof item.expression === 'function'))
     ) {
       this.groupingRefreshPending = true;
       this.refreshGroupingIfReady();

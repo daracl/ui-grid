@@ -1,6 +1,6 @@
 import type { SummaryItem } from '@/types/Summary';
-import { RowId, ViewItem } from '@/types/Common';
-import { FieldItem } from '@/types/GridField';
+import type { RowId, ViewItem } from '@/types/Common';
+import type { FieldItem } from '@/types/GridField';
 import { TEXT_ALIGN_STYLE } from '@/constantStyles';
 import type { PdfCellBorders, PdfCellChart, PdfCellGradient, PdfTableData } from './PdfConverter';
 import { getExportCellValues } from '../exportCellValues';
@@ -39,12 +39,12 @@ export abstract class PdfRenderer {
         label: field.label,
         width: field.$width,
         align:
-          field.align ??
-          (field.$alignStyle === TEXT_ALIGN_STYLE.right
+          field.align
+          ?? (field.$alignStyle === TEXT_ALIGN_STYLE.right
             ? 'right'
             : field.$alignStyle === TEXT_ALIGN_STYLE.center
-            ? 'center'
-            : 'left'),
+              ? 'center'
+              : 'left'),
       })),
       rows: viewItems.map((viewItem, rowIndex) => {
         const row = this.renderRow(viewItem);

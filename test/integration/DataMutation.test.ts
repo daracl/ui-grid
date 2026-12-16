@@ -1,7 +1,7 @@
 import { ItemStatusMap, ROW_FIELD } from '@/constants';
-import { CustomSortingCallback, GridOptions } from '@/types/GridOptions';
-import { SearchMode } from '@/types/Common';
-import { GridMain } from '@/view/GridMain';
+import type { CustomSortingCallback, GridOptions } from '@/types/GridOptions';
+import type { SearchMode } from '@/types/Common';
+import type { GridMain } from '@/view/GridMain';
 
 describe('데이터 변경과 공개 조회·정렬 계약', () => {
   let DaraGrid: typeof import('@/DaraGrid').DaraGrid;
@@ -94,9 +94,12 @@ describe('데이터 변경과 공개 조회·정렬 계약', () => {
       fields: [
         { name: 'category', width: 160 },
         {
-          name: 'amount', width: 100, editable: true,
+          name: 'amount',
+          width: 100,
+          editable: true,
           editRenderer: {
-            type: 'dependent', change,
+            type: 'dependent',
+            change,
             cases: [{ condition: ({ item }: any) => item.category === 'A', renderer: { type: 'number', required: true } }],
             fallback: { type: 'text' },
           },
@@ -408,8 +411,7 @@ describe('데이터 변경과 공개 조회·정렬 계약', () => {
         manager.dataSort(
           [{ name: 'amount', field, ascOrder: true, sortCell: field.$colSeq }],
           grid.getOptions().header.sort,
-        ),
-      ).toThrow('customSorting');
+        )).toThrow('customSorting');
       expect(grid.getItems().map((item) => item.id)).toEqual(['a', 'b', 'c']);
     }
     expect(() => grid.addItems([{ id: 'd' }])).not.toThrow();

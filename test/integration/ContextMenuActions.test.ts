@@ -57,7 +57,7 @@ describe('컨텍스트 메뉴 기본 동작', () => {
     expect(grid.getOptions().contextMenu.items[0]).toEqual({ key: 'copy' });
     const csv = jest.spyOn(grid, 'exportCsv').mockResolvedValue(new Blob());
     const pdf = jest.spyOn(grid, 'exportPdf').mockResolvedValue(new Blob());
-    const json = jest.spyOn(grid, 'exportJson').mockRejectedValue(new Error('download failed'));
+    jest.spyOn(grid, 'exportJson').mockRejectedValue(new Error('download failed'));
     const excel = jest.spyOn(grid, 'exportExcel').mockResolvedValue(new Blob());
     const error = jest.spyOn(console, 'error').mockImplementation(() => {});
     const click = (key: string) =>

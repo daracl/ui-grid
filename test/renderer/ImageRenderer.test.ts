@@ -36,8 +36,7 @@ describe('ImageRenderer', () => {
     grids.push(grid);
 
     return Array.from(element.querySelectorAll('.dg-region[data-region="center"] .dg-row')).map((row) =>
-      (row.querySelector('img.dg-cell-content') as HTMLImageElement | null)?.getAttribute('src') ?? null,
-    );
+      (row.querySelector('img.dg-cell-content') as HTMLImageElement | null)?.getAttribute('src') ?? null);
   };
 
   it('http(s)·상대 경로·이미지 data URL은 그대로 표시한다', () => {
