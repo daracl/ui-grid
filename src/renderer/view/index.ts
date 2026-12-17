@@ -13,6 +13,7 @@ export { NumberRenderer } from './NumberRenderer';
 export { PasswordRenderer } from './PasswordRenderer';
 export { SparklineRenderer } from './SparklineRenderer';
 export { SparklineRendererBar } from './SparklineRendererBar';
+export { SwitchRenderer } from './SwitchRenderer';
 export { TextRenderer } from './TextRenderer';
 export { TreeRenderer } from './TreeRenderer';
 export { ViewCustomRenderer } from './ViewCustomRenderer';

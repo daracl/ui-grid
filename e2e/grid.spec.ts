@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { cell, COL, collectErrors, columnTexts, createGrid, headerCell } from './helpers';
 
@@ -161,6 +162,52 @@ test.describe('툴바', () => {
 
     await page.getByRole('button', { name: '추가' }).click();
     await expect.poll(() => columnTexts(page, COL.name)).toEqual(['다', '가', '나', '라', '마', '신규']);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('switch renderer', () => {
+  const sliderState = (page: Page, row: number, col: number) =>
+    cell(page, row, col).locator('.dg-slider').evaluate((el) => ({
+      checked: el.classList.contains('dg-checked'),
+      readonly: el.classList.contains('dg-readonly'),
+      label: (el.textContent ?? '').trim(),
+      opacity: Number(getComputedStyle(el).opacity),
+    }));
+
+  test('보기용 switch 는 흐리게 그리고 편집 가능한 그리드에서도 값이 바뀌지 않는다', async ({ page }) => {
+    const errors = collectErrors(page);
+    await createGrid(page, () => ({
+      editable: true,
+      fields: [
+        { name: 'name', label: '이름', width: 150 },
+        { name: 'view', label: '보기', width: 120, renderer: { type: 'switch', trueValue: 'Y', falseValue: 'N', showLabel: true } },
+        { name: 'edit', label: '편집', width: 120, editRenderer: { type: 'switch', trueValue: 'Y', falseValue: 'N', showLabel: true } },
+      ],
+      items: [
+        { id: 1, name: '가', view: 'Y', edit: 'Y' },
+        { id: 2, name: '나', view: 'N', edit: 'N' },
+      ],
+    }));
+
+    // 보기용과 편집용은 같은 구조로 그리고, 보기용만 흐리다
+    expect(await sliderState(page, 0, 2)).toEqual({ checked: true, readonly: true, label: 'Y', opacity: 0.55 });
+    // 꺼진 상태는 label 이 읽히도록 덜 흐리게 그린다
+    expect(await sliderState(page, 1, 2)).toEqual({ checked: false, readonly: true, label: 'N', opacity: 0.75 });
+    expect(await sliderState(page, 0, 3)).toEqual({ checked: true, readonly: false, label: 'Y', opacity: 1 });
+
+    // 보기용은 클릭·더블클릭·키 입력으로 바뀌지 않는다
+    const viewSlider = cell(page, 0, 2).locator('.dg-slider');
+    await viewSlider.click();
+    await viewSlider.dblclick();
+    await page.keyboard.press('Space');
+    expect(await sliderState(page, 0, 2)).toMatchObject({ checked: true, label: 'Y' });
+    expect(await page.evaluate(() => (window as any).grid.getItems().map((item: any) => item.view))).toEqual(['Y', 'N']);
+
+    // 편집용은 클릭하면 바뀐다
+    await cell(page, 0, 3).locator('.dg-slider').click();
+    await expect.poll(() => sliderState(page, 0, 3)).toMatchObject({ checked: false, label: 'N' });
+    expect(await page.evaluate(() => (window as any).grid.getItems().map((item: any) => item.edit))).toEqual(['N', 'N']);
     expect(errors).toEqual([]);
   });
 });

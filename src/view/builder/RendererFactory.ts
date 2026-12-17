@@ -23,7 +23,7 @@ export class RendererFactory {
     }
 
     const cfg = this.gridMain.config();
-    const editable = isFieldEditable(cfg, field);
+    let editable = isFieldEditable(cfg, field);
     let editRenderer;
 
     if (!isUndefined(field.editRenderer)) {
@@ -40,6 +40,12 @@ export class RendererFactory {
 
     if (!field.$renderer) {
       field = this.getViewRenderer(field);
+
+      // 보기 전용 renderer(switch 등)는 그리드가 편집 가능해도 편집하지 않는다.
+      if (field.$renderer.isReadOnly()) {
+        field.editable = false;
+        editable = false;
+      }
     }
 
     if (editable && !field.$editRenderer) {

@@ -44,7 +44,7 @@ describe('Browser audit regressions', () => {
     expect(scroll.centerLeftPosition).toBeGreaterThan(0);
 
     main.setSize(1100, 240, true);
-    expect(scroll.centerLeftPosition).toBeCloseTo(main.config().dimensions.mainCenterOverWidth - 2, 0);
+    expect(scroll.centerLeftPosition).toBeCloseTo(main.config().dimensions.mainCenterOverWidth, 0);
     expect(Math.abs(scroll.left - (scroll.hTrackWidth - scroll.hThumbWidth))).toBeLessThan(1);
   });
   it.each([12, 16])('스크롤 모드에 따라 패널에서 스크롤바 영역을 제외한다 (%spx)', (scrollbarSize) => {

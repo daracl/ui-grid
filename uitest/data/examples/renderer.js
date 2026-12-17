@@ -264,6 +264,18 @@ function getItem(type, itemCount, cellCount) {
         },
       },
       {
+        // 보기 전용 switch: renderer 에만 지정한다. 흐리게 표시되고 클릭해도 값이 바뀌지 않는다.
+        name: 'sw',
+        label: 'switch-view',
+        width: 120,
+        renderer: {
+          type: 'switch',
+          trueValue: '사용함',
+          falseValue: '사용 안 함',
+          showLabel: true,
+        },
+      },
+      {
         name: 'd',
         label: 'dropdown',
         editable: true,

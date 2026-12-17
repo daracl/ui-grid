@@ -25,6 +25,7 @@ export const VIEW_RENDERER: any = {
   password: ViewCellRenderer.PasswordRenderer,
   sparkline: ViewCellRenderer.SparklineRenderer,
   sparklineBar: ViewCellRenderer.SparklineRendererBar,
+  switch: ViewCellRenderer.SwitchRenderer,
   tree: ViewCellRenderer.TreeRenderer, // tree는 TextRenderer로 일단 처리. TreeRenderer는 별도 구현 필요
   custom: ViewCellRenderer.ViewCustomRenderer,
 };

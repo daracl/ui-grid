@@ -87,6 +87,22 @@
         }
       }
 
+      // 보기 전용(view renderer): 흐리게 그려 수정할 수 없음을 나타낸다.
+      &.dg-readonly {
+        opacity: 0.55;
+        cursor: default;
+
+        // 꺼진 상태는 배경이 옅어 label 이 묻힌다. 덜 흐리게 하고, label 은 배경보다 어두운 색으로 표시한다.
+        // (배경색에서 계산하므로 light / dark 테마 모두에서 읽힌다)
+        &:not(.dg-checked) {
+          opacity: 0.75;
+
+          .dg-slider-label {
+            color: color-mix(in srgb, themes.themed(check-bg), #000 70%);
+          }
+        }
+      }
+
       &.dg-disabled {
         background: themes.themed(disabled-bg);
 

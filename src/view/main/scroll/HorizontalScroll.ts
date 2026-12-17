@@ -7,7 +7,7 @@ import type { GridMain } from '@/view/GridMain';
 import { SCROLL_INSET, SCROLL_THUMB_MIN_SIZE, ScrollDirectionXMap } from '@/constants';
 import { eqAttributeValue } from '@/util/domUtils';
 import { eventPosition, isClickEvent, stopPreventCancel } from '@/util/eventUtils';
-import { getCenterContentLeft, getHorizontalScrollPosition } from '@/util/gridUtils';
+import { getCenterContentLeft, getHorizontalScrollPosition, getScrollLeftByCenterLeft } from '@/util/gridUtils';
 import { isFunction, isNumber, isString } from '@/util/utils';
 
 /**
@@ -113,10 +113,11 @@ export class HorizontalScroll {
     scroll.hThumbWidth = thumbWidth;
 
     // 창이 넓어지면 이전 콘텐츠 좌표가 새 최대 스크롤 범위를 넘을 수 있다.
+    // 콘텐츠 좌표는 그대로 유지한다(정확한 역변환). 보정이 들어간 변환을 쓰면 다시 조회할 때마다 왼쪽으로 밀린다.
     const centerLeft = scroll.centerLeftPosition >= dimensions.mainCenterOverWidth - 2
       ? dimensions.mainCenterOverWidth
       : scroll.centerLeftPosition;
-    scroll.left = getHorizontalScrollPosition(cfg, centerLeft);
+    scroll.left = getScrollLeftByCenterLeft(cfg, centerLeft);
     this.setHorizontalPosition(cfg);
   }
 

@@ -7,6 +7,7 @@ import { TEXT_ALIGN_STYLE } from '@/constantStyles';
 import { EditCellRenderer } from '@/renderer/EditCellRenderer';
 import { hasClass } from '@/util/domUtils';
 import { getCellInfo } from '@/util/gridUtils';
+import { ensureSwitchSlider, updateSwitchSlider } from '@/util/rendererUtils';
 
 /**
  * Switch renderer
@@ -32,24 +33,11 @@ export class SwitchRenderer extends EditCellRenderer {
   public render(cellInfo: CellInfo, element: HTMLElement): void {
     const val = this.getValue(cellInfo.item, cellInfo.inputValue);
 
-    let slider = element.firstElementChild as HTMLElement;
+    // 최초 렌더링 시 구조 생성(보기용 switch 와 같은 구조를 쓴다)
+    const { slider, created } = ensureSwitchSlider(element, this.showLabel);
 
-    // 최초 렌더링 시 구조 생성
-    if (!slider) {
-      slider = document.createElement('div');
-      slider.className = 'dg-slider';
-
-      if (this.showLabel) {
-        const label = document.createElement('span');
-        label.className = 'dg-slider-label';
-        slider.appendChild(label);
-      }
-
-      element.appendChild(slider);
-
-      if (this.isEditable()) {
-        this.initClick(slider);
-      }
+    if (created && this.isEditable()) {
+      this.initClick(slider);
     }
 
     this.tooltip(slider, val);
@@ -59,12 +47,11 @@ export class SwitchRenderer extends EditCellRenderer {
   public toggle(sliderElement: HTMLElement, value: string | boolean) {
     const checked = value === this.trueValue;
 
-    if (this.showLabel) {
-      const labelElement = sliderElement.querySelector('.dg-slider-label');
-      if (labelElement) labelElement.textContent = `${checked ? this.trueValue : this.falseValue}`;
-    }
-
-    sliderElement.classList.toggle('dg-checked', checked);
+    updateSwitchSlider(
+      sliderElement,
+      checked,
+      this.showLabel ? `${checked ? this.trueValue : this.falseValue}` : undefined,
+    );
   }
 
   initClick(contentElement: HTMLElement) {

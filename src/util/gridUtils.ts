@@ -247,6 +247,24 @@ export const getHorizontalScrollPosition = (cfg: Config, centerGridLeft: number,
 };
 
 /**
+ * 센터 포지션 값 -> 스크롤 left postion (getCenterContentLeft 의 정확한 역변환).
+ * 스크롤을 다시 계산할 때 쓴다. getHorizontalScrollPosition 은 컬럼 이동용 보정(-2px)이 있어
+ * 재계산에 쓰면 계산할 때마다 콘텐츠가 왼쪽으로 밀린다.
+ *
+ * @param {Config} cfg 그리드 설정 정보
+ * @param {number} centerGridLeft center content left 값
+ * @returns {number}
+ */
+export const getScrollLeftByCenterLeft = (cfg: Config, centerGridLeft: number): number => {
+  const overWidth = cfg.dimensions.mainCenterOverWidth;
+  if (centerGridLeft <= 0 || overWidth <= 0) {
+    return 0;
+  }
+
+  return (Math.min(centerGridLeft, overWidth) / overWidth) * (cfg.scroll.hTrackWidth - cfg.scroll.hThumbWidth);
+};
+
+/**
  * input field check
  * @param tagName html tag name
  * @returns

@@ -233,3 +233,46 @@ export function getLabelsByValue(
 
   return labels;
 }
+
+/**
+ * switch 슬라이더 요소를 얻는다. 없으면 만들어 붙인다.
+ * 편집용·보기용 switch renderer 가 같은 모양을 쓰도록 구조 생성을 한곳에 둔다.
+ *
+ * @param element 셀 renderer 요소
+ * @param showLabel label 표시 여부
+ * @returns 슬라이더 요소와 이번 호출에서 새로 만들었는지 여부
+ */
+export function ensureSwitchSlider(element: HTMLElement, showLabel: boolean): { slider: HTMLElement; created: boolean } {
+  let slider = element.firstElementChild as HTMLElement;
+
+  if (slider) return { slider, created: false };
+
+  slider = document.createElement('div');
+  slider.className = 'dg-slider';
+
+  if (showLabel) {
+    const label = document.createElement('span');
+    label.className = 'dg-slider-label';
+    slider.appendChild(label);
+  }
+
+  element.appendChild(slider);
+
+  return { slider, created: true };
+}
+
+/**
+ * switch 슬라이더의 켜짐 상태와 label 을 반영한다.
+ *
+ * @param slider 슬라이더 요소
+ * @param checked 켜짐 여부
+ * @param label 표시할 label. 생략하면 label 을 바꾸지 않는다.
+ */
+export function updateSwitchSlider(slider: HTMLElement, checked: boolean, label?: string) {
+  if (label !== undefined) {
+    const labelElement = slider.querySelector('.dg-slider-label');
+    if (labelElement) labelElement.textContent = label;
+  }
+
+  slider.classList.toggle('dg-checked', checked);
+}
