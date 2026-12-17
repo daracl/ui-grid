@@ -1,7 +1,7 @@
-import { CellInfo } from '../../../types/GridConfig.js';
-import { FieldItem } from '../../../types/GridField.js';
-import { BodyContext } from './BodyContext';
-import { BodyMatchInfo } from '../../../types/Body.js';
+import type { CellInfo } from '../../../types/GridConfig.js';
+import type { FieldItem } from '../../../types/GridField.js';
+import type { BodyContext } from './BodyContext';
+import type { BodyMatchInfo } from '../../../types/Body.js';
 /**
  * Body Cell 관리
  *

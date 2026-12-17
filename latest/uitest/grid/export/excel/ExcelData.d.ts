@@ -1,6 +1,5 @@
+import type { PdfHeaderCell, PdfTableData } from '../pdf/PdfConverter';
 import type { PdfRendererContext } from '../pdf/PdfRenderer';
-import type { PdfTableData } from '../pdf/PdfConverter';
-import type { PdfHeaderCell } from '../pdf/PdfConverter';
 export interface ExcelRendererContext extends PdfRendererContext {
     rowHeight?: number;
 }

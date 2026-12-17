@@ -1,8 +1,8 @@
-import { RowId, ViewItem } from '../types/Common.js';
-import { FieldItem } from '../types/GridField.js';
-import { GridOptions, SortOption } from '../types/GridOptions.js';
-import { FieldSortInfo } from '../types/Header.js';
-import { GridMain } from '../view/GridMain.js';
+import type { RowId, ViewItem } from '../types/Common.js';
+import type { FieldItem } from '../types/GridField.js';
+import type { GridOptions, SortOption } from '../types/GridOptions.js';
+import type { FieldSortInfo } from '../types/Header.js';
+import type { GridMain } from '../view/GridMain.js';
 import { ListDataManager } from './ListDataManager';
 export declare class GroupDataManager extends ListDataManager {
     private readonly groupRows;

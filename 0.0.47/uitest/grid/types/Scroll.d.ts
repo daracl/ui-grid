@@ -1,4 +1,4 @@
-import { ScrollDirectionX, ScrollDirectionY } from '../constants.js';
+import type { ScrollDirectionX, ScrollDirectionY } from '../constants.js';
 
 export type ScrollMoveOptions = {
   position?: number;

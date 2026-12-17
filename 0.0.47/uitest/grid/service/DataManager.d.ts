@@ -1,10 +1,11 @@
-import { ItemStatus } from '../constants.js';
-import { AddRowOptions, CURRENT_MATCH_INFO, MatchedField, RowId, RowSelectOptions, SearchMatchInfo, SearchMode, SearchResult, ViewItem } from '../types/Common.js';
-import { GridOptions, SortOption } from '../types/GridOptions.js';
-import { FieldSortInfo } from '../types/Header.js';
-import { GridMain } from '../view/GridMain.js';
-import { FieldItem } from '../types/GridField.js';
-import { AddHistoryChange, HistoryChange, HistoryEntry, HistoryManager, RemoveHistoryChange } from './HistoryManager';
+import type { AddHistoryChange, HistoryChange, HistoryEntry, RemoveHistoryChange } from './HistoryManager';
+import type { ItemStatus } from '../constants.js';
+import type { AddRowOptions, CURRENT_MATCH_INFO, MatchedField, RowId, RowSelectOptions, SearchMatchInfo, SearchMode, SearchResult, ViewItem } from '../types/Common.js';
+import type { FieldItem } from '../types/GridField.js';
+import type { GridOptions, SortOption } from '../types/GridOptions.js';
+import type { FieldSortInfo } from '../types/Header.js';
+import type { GridMain } from '../view/GridMain.js';
+import { HistoryManager } from './HistoryManager';
 /** 저장 요청 시점의 행 스냅샷 */
 export interface ChangeSnapshotEntry {
     rowId: RowId;
@@ -55,6 +56,16 @@ export declare abstract class DataManager {
     setChangeValue(rowItem: any, field: FieldItem, newValue: any, applyValue?: (rowItem: any, field: FieldItem, newValue: any) => boolean | void): boolean;
     /** 외부 데이터의 부분 행을 반영한다. 편집 상태와 History는 변경하지 않는다. */
     updateItems(items: Record<string, any>[]): number;
+    /**
+     * 정렬이 켜져 있을 때 소량의 행 수정을 전체 재정렬 없이 반영한다.
+     *
+     * 정렬 기준 값이 바뀌지 않았으면 순서를 그대로 두고, 바뀐 행이 적으면 그 행만 빼서 제자리에 다시 끼운다.
+     * 조건은 applyIncrementalMutation 과 같다(목록형, 검색·페이징·사용자 정렬 함수 없음).
+     *
+     * @param changedList 값이 바뀐 행과 바뀐 필드 이름
+     * @returns 반영했으면 true, 전체 갱신이 필요하면 false
+     */
+    private applyIncrementalUpdate;
     /**
      * item 상태값 변경.
      *
@@ -157,6 +168,18 @@ export declare abstract class DataManager {
      * 값을 다시 읽어 비교하므로 셀 수정·행 추가·삭제로 달라졌으면 캐시를 쓰지 않고 새로 정렬한다.
      */
     private reuseFullSort;
+    /**
+     * 검색 결과처럼 전체 행의 일부(원래 순서)를 정렬할 때, 전체 정렬 캐시가 유효하면 캐시에서 해당 행만 골라 돌려준다.
+     * 안정 정렬이므로 전체를 정렬한 뒤 고른 결과와 일부만 정렬한 결과는 같다.
+     *
+     * @param source 정렬할 행. 원래 순서여야 한다
+     * @param sortInfos 정렬 기준
+     * @param sortOpts 정렬 옵션
+     * @returns 정렬된 행. 캐시를 쓸 수 없으면 null
+     */
+    protected reuseFullSortSubset(source: ViewItem[], sortInfos: FieldSortInfo[], sortOpts: SortOption): ViewItem[] | null;
+    /** 정렬 기준이 같고 행 구성과 정렬 기준 값이 정렬 당시와 같을 때만 캐시를 돌려준다. */
+    private getValidFullSortCache;
     /**
      * 정렬이 켜져 있을 때 소량의 행 추가와 삭제를 전체 재정렬 없이 반영한다.
      *

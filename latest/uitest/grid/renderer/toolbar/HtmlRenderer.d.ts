@@ -1,5 +1,5 @@
-import { ToolbarFieldItem } from '../../types/Toolbar.js';
-import { GridMain } from '../../view/GridMain.js';
+import type { ResolvedToolbarFieldItem } from '../../types/Toolbar.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 /**
  * html renderer
@@ -9,9 +9,9 @@ import { ToolBarRenderer } from '../ToolBarRenderer';
  * @extends {ToolBarRenderer}
  */
 export declare class HtmlRenderer extends ToolBarRenderer {
-    constructor(field: ToolbarFieldItem, gridMain: GridMain);
+    constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain);
     render(element: HTMLElement): void;
     getValue(): string;
     supportsEdit(): boolean;
-    setValue(value: string): void;
+    setValue(_value: string): void;
 }

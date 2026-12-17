@@ -1,8 +1,8 @@
-import { ColumnWidthMeasurement } from '../util/ColumnWidthMeasurement.js';
-import { FieldItem } from '../types/GridField.js';
-import { RefValue } from '../types/RefValue.js';
-import { GridMain } from '../view/GridMain.js';
-import { CellInfo, Config } from '../types/GridConfig.js';
+import type { CellInfo, Config } from '../types/GridConfig.js';
+import type { FieldItem } from '../types/GridField.js';
+import type { RefValue } from '../types/RefValue.js';
+import type { ColumnWidthMeasurement } from '../util/ColumnWidthMeasurement.js';
+import type { GridMain } from '../view/GridMain.js';
 import { CellRenderer } from './CellRenderer';
 export declare abstract class ViewCellRenderer extends CellRenderer {
     private readonly isRefFunction;

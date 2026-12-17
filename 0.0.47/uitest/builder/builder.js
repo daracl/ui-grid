@@ -1,6 +1,6 @@
-import { DaraGrid } from '../grid-entry.js';
-import { BODY_STYLE } from '../body-styles.js';
 import { datasets, settings } from '../data/builder/index.js';
+import { BODY_STYLE } from '../body-styles.js';
+import { DaraGrid } from '../grid-entry.js';
 
 const $ = (id) => document.getElementById(id);
 let grid;
@@ -56,7 +56,7 @@ function sample(type) {
       groups.get(key).push(item);
     }
     items = [...groups].map(([label, children], index) => ({
-      id: 'parent-' + index,
+      id: `parent-${index}`,
       [data.groupField]: label,
       [data.treeField]: label,
       children,

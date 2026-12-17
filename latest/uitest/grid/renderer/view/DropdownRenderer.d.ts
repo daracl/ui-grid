@@ -1,8 +1,8 @@
-import { GridMain } from '../../view/GridMain.js';
-import { CellInfo, Config } from '../../types/GridConfig.js';
-import { FieldItem } from '../../types/GridField.js';
+import type { CellInfo, Config } from '../../types/GridConfig.js';
+import type { FieldItem } from '../../types/GridField.js';
+import type { GridOptions } from '../../types/GridOptions.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { ViewCellRenderer } from '../ViewCellRenderer.js';
-import { GridOptions } from '../../types/GridOptions.js';
 /**
  * dropdown renderer
  *
@@ -28,5 +28,5 @@ export declare class DropdownRenderer extends ViewCellRenderer {
     click(e: Event, cellElement: HTMLElement, cellInfo: CellInfo): void;
     supportsEdit(): boolean;
     alignStyle(): string;
-    getMinWidth(cfg: Config, opts: GridOptions): number;
+    getMinWidth(_cfg: Config, _opts: GridOptions): number;
 }

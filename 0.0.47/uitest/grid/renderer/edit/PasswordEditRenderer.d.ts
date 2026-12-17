@@ -1,6 +1,6 @@
-import { GridMain } from '../../view/GridMain.js';
-import { CellInfo } from '../../types/GridConfig.js';
-import { FieldItem } from '../../types/GridField.js';
+import type { CellInfo } from '../../types/GridConfig.js';
+import type { FieldItem } from '../../types/GridField.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { TextAbstractRenderer } from './TextAbstractRenderer';
 /**
  * password renderer

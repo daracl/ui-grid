@@ -1,5 +1,5 @@
-import { DaraElement } from '../../../element/DaraElement.js';
-import { GridMain } from '../../GridMain.js';
+import type { DaraElement } from '../../../element/DaraElement.js';
+import type { GridMain } from '../../GridMain.js';
 /**
  * Header class
  *

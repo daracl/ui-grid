@@ -1,6 +1,6 @@
-import { ValidResult } from '../types/ValidResult.js';
-import { FieldItem } from '../types/GridField.js';
-import { Config } from '../types/GridConfig.js';
+import type { Config } from '../types/GridConfig.js';
+import type { FieldItem } from '../types/GridField.js';
+import type { ValidResult } from '../types/ValidResult.js';
 /**
  * 숫자 유효성 체크
  *

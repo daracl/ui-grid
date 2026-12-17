@@ -1,7 +1,7 @@
-import { Config } from '../types/GridConfig.js';
-import { PointerContext } from './PointerContext';
-import { PointerSession } from './PointerSession';
-import { GridOptions } from '../types/GridOptions.js';
+import type { PointerContext } from './PointerContext';
+import type { PointerSession } from './PointerSession';
+import type { Config } from '../types/GridConfig.js';
+import type { GridOptions } from '../types/GridOptions.js';
 export interface PointerHandler {
     priority: number;
     /** 이 세션을 처리할 수 있는가 */
@@ -13,7 +13,7 @@ export declare abstract class BasePointerHandler implements PointerHandler {
     protected readonly cfg: Config;
     protected readonly opts: GridOptions;
     constructor(context: PointerContext);
-    canHandle(session: PointerSession): boolean | void;
+    canHandle(_session: PointerSession): boolean | void;
     /** pointer down 시점 */
     onPointerDown?(session: PointerSession): boolean | void;
     /** 실제 활성화 (drag 시작 등) */

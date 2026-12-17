@@ -1,6 +1,6 @@
-import { ToolbarOptions } from '../../types/GridOptions.js';
-import { ToolbarFieldItem, ToolbarLayout } from '../../types/Toolbar.js';
-import { GridMain } from '../GridMain.js';
+import type { ToolbarOptions } from '../../types/GridOptions.js';
+import type { ResolvedToolbarFieldItem, ResolvedToolbarLayout } from '../../types/Toolbar.js';
+import type { GridMain } from '../GridMain.js';
 export declare class ToolbarRenderer {
     private readonly gridMain;
     private readonly toolbarElement;
@@ -11,9 +11,9 @@ export declare class ToolbarRenderer {
     private toolbarLayouts;
     constructor(gridMain: GridMain, toolbarElement: HTMLElement, toolbarOpts: ToolbarOptions);
     init(): void;
-    getLayouts(): ToolbarLayout[][];
-    getFields(): ToolbarFieldItem[];
-    getConditionFields(): ToolbarFieldItem[];
+    getLayouts(): ResolvedToolbarLayout[][];
+    getFields(): ResolvedToolbarFieldItem[];
+    getConditionFields(): ResolvedToolbarFieldItem[];
     setValues(values: Record<string, unknown>): void;
     getValues(): Record<string, unknown>;
     refreshConditionFields(): void;

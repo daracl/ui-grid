@@ -1,9 +1,9 @@
+import type { CellInfo, Config } from '../../types/GridConfig.js';
+import type { FieldItem } from '../../types/GridField.js';
+import type { GridOptions } from '../../types/GridOptions.js';
+import type { ValidResult } from '../../types/ValidResult.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { EditCellRenderer } from '../EditCellRenderer.js';
-import { GridOptions } from '../../types/GridOptions.js';
-import { ValidResult } from '../../types/ValidResult.js';
-import { GridMain } from '../../view/GridMain.js';
-import { CellInfo, Config } from '../../types/GridConfig.js';
-import { FieldItem } from '../../types/GridField.js';
 /**
  * Switch renderer
  *
@@ -19,8 +19,8 @@ export declare class SwitchRenderer extends EditCellRenderer {
     render(cellInfo: CellInfo, element: HTMLElement): void;
     toggle(sliderElement: HTMLElement, value: string | boolean): void;
     initClick(contentElement: HTMLElement): void;
-    valid(value: any): ValidResult | boolean;
+    valid(_value: any): ValidResult | boolean;
     supportsInteraction(): boolean;
     alignStyle(): string;
-    getMinWidth(cfg: Config, opts: GridOptions): number;
+    getMinWidth(_cfg: Config, _opts: GridOptions): number;
 }

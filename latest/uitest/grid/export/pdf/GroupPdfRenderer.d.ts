@@ -1,5 +1,5 @@
-import { ViewItem } from '../../types/Common.js';
 import type { PdfTableData } from './PdfConverter';
+import type { ViewItem } from '../../types/Common.js';
 import { PdfRenderer } from './PdfRenderer';
 export declare class GroupPdfRenderer extends PdfRenderer {
     private previousDataItem?;

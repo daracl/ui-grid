@@ -1,5 +1,5 @@
-import { GridOptions } from '../../types/GridOptions.js';
-import { GridMain } from '../GridMain';
+import type { GridMain } from '../GridMain';
+import type { GridOptions } from '../../types/GridOptions.js';
 export declare class StructureBuilder {
     private readonly opts;
     private readonly gridMain;

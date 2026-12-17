@@ -1,6 +1,6 @@
-import { FieldItem } from '../types/GridField.js';
-import { GridMain } from '../view/GridMain.js';
-import { ValidResult } from '../types/ValidResult.js';
+import type { FieldItem } from '../types/GridField.js';
+import type { ValidResult } from '../types/ValidResult.js';
+import type { GridMain } from '../view/GridMain.js';
 import { CellRenderer } from './CellRenderer';
 export declare abstract class EditCellRenderer extends CellRenderer {
     protected readonly rendererContainer: HTMLElement;

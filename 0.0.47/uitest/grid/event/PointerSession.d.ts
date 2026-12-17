@@ -1,6 +1,6 @@
-import { CellInfo, HeaderCellInfo } from '../types/GridConfig.js';
-import { BasePointerHandler } from './PointerHandler.js';
-import { ClickManager } from './ClickManager';
+import type { ClickManager } from './ClickManager';
+import type { BasePointerHandler } from './PointerHandler.js';
+import type { CellInfo, HeaderCellInfo } from '../types/GridConfig.js';
 export interface PointerPosition {
     x: number;
     y: number;

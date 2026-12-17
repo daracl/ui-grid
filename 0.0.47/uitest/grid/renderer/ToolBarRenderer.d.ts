@@ -1,14 +1,14 @@
-import { OptionCallback } from '../types/Common.js';
-import { ToolbarFieldItem } from '../types/Toolbar.js';
-import { GridMain } from '../view/GridMain.js';
-import { Config } from '../types/GridConfig.js';
+import type { Config } from '../types/GridConfig.js';
+import type { OptionCallback } from '../types/Common.js';
+import type { ResolvedToolbarFieldItem } from '../types/Toolbar.js';
+import type { GridMain } from '../view/GridMain.js';
 /**
  *
  */
 export declare abstract class ToolBarRenderer {
     protected isClick: boolean;
     protected readonly cfg: Config;
-    protected field: ToolbarFieldItem;
+    protected field: ResolvedToolbarFieldItem;
     protected fieldName: string;
     protected gridMain: GridMain;
     protected language: import("../util/Language").Language;
@@ -18,7 +18,7 @@ export declare abstract class ToolBarRenderer {
     private validatorElement;
     private isInit;
     private beforeValue;
-    constructor(field: ToolbarFieldItem, gridMain: GridMain);
+    constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain);
     /**
      * event class
      *

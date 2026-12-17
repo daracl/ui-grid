@@ -1,7 +1,7 @@
-import { EditRendererInfo, ViewRendererInfo } from './types/RendererInfo.js';
-import { FieldItem } from './types/GridField.js';
-import { GridOptions } from './types/GridOptions.js';
-import { ToolbarFieldItem } from './types/Toolbar';
+import type { FieldItem } from './types/GridField.js';
+import type { GridOptions } from './types/GridOptions.js';
+import type { ToolbarFieldItem } from './types/Toolbar';
+import type { EditRendererInfo, ViewRendererInfo } from './types/RendererInfo.js';
 export declare function initGridOptions(options: GridOptions): GridOptions;
 /**
  * 전역으로 옵션 설정.

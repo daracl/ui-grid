@@ -1,8 +1,8 @@
-import { DaraElement } from '../../../element/DaraElement.js';
-import { GridMain } from '../../GridMain.js';
-import { Config } from '../../../types/GridConfig.js';
-import { Scroll } from './Scroll';
-import { ScrollMoveOptions } from '../../../types/Scroll.js';
+import type { Config } from '../../../types/GridConfig.js';
+import type { Scroll } from './Scroll';
+import type { DaraElement } from '../../../element/DaraElement.js';
+import type { ScrollMoveOptions } from '../../../types/Scroll.js';
+import type { GridMain } from '../../GridMain.js';
 /**
  * horizontal scroll event
  */

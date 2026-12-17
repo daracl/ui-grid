@@ -1,9 +1,8 @@
-import { TextAlignType, WhiteSpaceType } from '../constantStyles.js';
-import { EditCellRenderer } from '../renderer/EditCellRenderer.js';
-import { CellRenderer } from '../renderer/CellRenderer.js';
-import { FieldItem } from './GridField.js';
-import { DisplayFormatOptions, OptionCallback } from './Common';
-import { EditRendererInfo, ViewRendererInfo } from './RendererInfo';
+import type { DisplayFormatOptions, OptionCallback } from './Common';
+import type { EditRendererInfo, ViewRendererInfo } from './RendererInfo';
+import type { TextAlignType, WhiteSpaceType } from '../constantStyles.js';
+import type { CellRenderer } from '../renderer/CellRenderer.js';
+import type { EditCellRenderer } from '../renderer/EditCellRenderer.js';
 
 /**
  * Field info

@@ -1,7 +1,7 @@
-import { EditCellRenderer } from '../../renderer/EditCellRenderer.js';
-import { FieldItem } from '../../types/GridField.js';
-import { EditRendererInfo } from '../../types/RendererInfo.js';
-import { GridMain } from '../GridMain';
+import type { GridMain } from '../GridMain';
+import type { EditCellRenderer } from '../../renderer/EditCellRenderer.js';
+import type { FieldItem } from '../../types/GridField.js';
+import type { EditRendererInfo } from '../../types/RendererInfo.js';
 export declare class RendererFactory {
     private readonly gridMain;
     constructor(gridMain: GridMain);

@@ -1,4 +1,4 @@
-import { ContextMenuItem } from '../../types/ContenxtMenu.js';
+import type { ContextMenuItem } from '../../types/ContenxtMenu.js';
 import { GridMain } from '../GridMain';
 /**
  * Body class

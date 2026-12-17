@@ -1,6 +1,6 @@
-import { RowId } from '../../../types/Common.js';
-import { BodyContext } from './BodyContext';
-import { BodyRenderer } from './BodyRenderer';
+import type { BodyContext } from './BodyContext';
+import type { BodyRenderer } from './BodyRenderer';
+import type { RowId } from '../../../types/Common.js';
 /**
  * Body Row Check / Selection 관리
  */

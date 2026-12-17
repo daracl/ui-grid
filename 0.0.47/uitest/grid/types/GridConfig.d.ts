@@ -1,10 +1,10 @@
-import { DaraElement } from '../element/DaraElement.js';
-import { EventManager } from '../event/EventManager.js';
-import { DataManager } from '../service/DataManager.js';
-import { FieldSortInfo } from './Header';
-import { AnyKeyMap, SearchFields, SearchMatchInfo, ViewItem } from './Common';
-import { FieldItem } from './GridField';
-import { PagingInfo } from './PagingInfo';
+import type { AnyKeyMap, SearchFields, SearchMatchInfo, ViewItem } from './Common';
+import type { FieldItem } from './GridField';
+import type { FieldSortInfo } from './Header';
+import type { PagingInfo } from './PagingInfo';
+import type { DaraElement } from '../element/DaraElement.js';
+import type { EventManager } from '../event/EventManager.js';
+import type { DataManager } from '../service/DataManager.js';
 
 /**
  * grid config info

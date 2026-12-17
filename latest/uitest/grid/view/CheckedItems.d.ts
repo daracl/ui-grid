@@ -1,4 +1,4 @@
-import { DataManager } from '../service/DataManager.js';
+import type { DataManager } from '../service/DataManager.js';
 /**
  * 체크된 행을 화면 표시 순서대로 모은다.
  *

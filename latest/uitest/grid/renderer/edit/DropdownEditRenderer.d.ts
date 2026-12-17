@@ -1,7 +1,7 @@
-import { ValidResult } from '../../types/ValidResult.js';
-import { GridMain } from '../../view/GridMain.js';
-import { CellInfo } from '../../types/GridConfig.js';
-import { FieldItem } from '../../types/GridField.js';
+import type { CellInfo } from '../../types/GridConfig.js';
+import type { FieldItem } from '../../types/GridField.js';
+import type { ValidResult } from '../../types/ValidResult.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { EditCellRenderer } from '../EditCellRenderer.js';
 /**
  * dropdown edit renderer
@@ -22,7 +22,7 @@ export declare class DropdownEditRenderer extends EditCellRenderer {
     private readonly required;
     private currentCellInfo;
     constructor(field: FieldItem, gridMain: GridMain);
-    valid(value: any): ValidResult | boolean;
+    valid(_value: any): ValidResult | boolean;
     render(cellInfo: CellInfo, cellElement: HTMLElement): void;
     initDropdownEvt(): void;
     /**

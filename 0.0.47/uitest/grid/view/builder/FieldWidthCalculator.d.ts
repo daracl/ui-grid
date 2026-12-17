@@ -1,6 +1,6 @@
-import { FieldItem } from '../../types/GridField.js';
-import { GridOptions } from '../../types/GridOptions.js';
-import { GridMain } from '../GridMain';
+import type { GridMain } from '../GridMain';
+import type { FieldItem } from '../../types/GridField.js';
+import type { GridOptions } from '../../types/GridOptions.js';
 export declare class FieldWidthCalculator {
     private readonly opts;
     private readonly gridMain;

@@ -1,2 +1,2 @@
-import { DisplayFormatOptions } from '../types/Common.js';
+import type { DisplayFormatOptions } from '../types/Common.js';
 export declare function formatValue(value: any, displayFormat: DisplayFormatOptions): any;

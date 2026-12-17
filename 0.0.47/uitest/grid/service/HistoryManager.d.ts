@@ -1,5 +1,5 @@
-import { ItemStatus } from '../constants.js';
-import { RowId, ViewItem } from '../types/Common.js';
+import type { ItemStatus } from '../constants.js';
+import type { RowId, ViewItem } from '../types/Common.js';
 /**
  * Undo / Redo 이후 복원할 Selection 정보입니다.
  * row index는 저장하지 않고 rowId를 저장합니다.

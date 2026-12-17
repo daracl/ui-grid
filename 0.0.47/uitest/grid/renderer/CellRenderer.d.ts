@@ -1,8 +1,8 @@
-import { ColumnWidthMeasurement } from '../util/ColumnWidthMeasurement.js';
-import { CellInfo, Config } from '../types/GridConfig.js';
-import { GridOptions } from '../types/GridOptions.js';
-import { GridMain } from '../view/GridMain.js';
-import { FieldItem } from '../types/GridField.js';
+import type { FieldItem } from '../types/GridField.js';
+import type { CellInfo, Config } from '../types/GridConfig.js';
+import type { GridOptions } from '../types/GridOptions.js';
+import type { ColumnWidthMeasurement } from '../util/ColumnWidthMeasurement.js';
+import type { GridMain } from '../view/GridMain.js';
 export declare abstract class CellRenderer {
     protected field: FieldItem;
     protected fieldName: string;
@@ -31,7 +31,7 @@ export declare abstract class CellRenderer {
      * 그리드를 파괴할 때 호출된다. 그리드 바깥(document 등)에 만든 요소가 있으면 여기서 제거한다.
      */
     destroy(): void;
-    bindEvents(eventType: string, cellInfo: CellInfo, element: HTMLElement): boolean;
+    bindEvents(_eventType: string, _cellInfo: CellInfo, _element: HTMLElement): boolean;
     /**
      *  값 정렬 스타일
      * @returns {string} align style

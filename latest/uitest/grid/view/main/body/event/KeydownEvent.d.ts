@@ -1,7 +1,7 @@
-import { EventHandler } from '../../../../event/EventHandler.js';
-import { SelectionInfo } from '../../../../selection/selection.js';
-import { GridMain } from '../../../GridMain.js';
-import { Body } from '../Body';
+import type { Body } from '../Body';
+import type { EventHandler } from '../../../../event/EventHandler.js';
+import type { SelectionInfo } from '../../../../selection/selection.js';
+import type { GridMain } from '../../../GridMain.js';
 /**
  * keydown event class
  *

@@ -1,6 +1,6 @@
-import { Message } from '../types/Message.js';
-import { ValidResult } from '../types/ValidResult.js';
-import { FieldItem } from '../types/GridField';
+import type { Message } from '../types/Message.js';
+import type { ValidResult } from '../types/ValidResult.js';
+import type { FieldItem } from '../types/GridField';
 /**
  * validation 메시지 처리.
  *

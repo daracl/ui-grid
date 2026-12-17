@@ -1,6 +1,6 @@
-import { BodyStyle, ThemeType } from '../constantStyles.js';
-import { DaraElement } from '../element/DaraElement.js';
-import { Config } from '../types/GridConfig.js';
+import type { Config } from '../types/GridConfig.js';
+import type { BodyStyle, ThemeType } from '../constantStyles.js';
+import type { DaraElement } from '../element/DaraElement.js';
 /**
  * 그리드 테마를 적용한다.
  *

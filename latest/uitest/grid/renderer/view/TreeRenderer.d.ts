@@ -1,9 +1,9 @@
-import { ColumnWidthMeasurement } from '../../util/ColumnWidthMeasurement.js';
-import { GridMain } from '../../view/GridMain.js';
-import { CellInfo, Config } from '../../types/GridConfig.js';
-import { FieldItem } from '../../types/GridField.js';
+import type { CellInfo, Config } from '../../types/GridConfig.js';
+import type { FieldItem } from '../../types/GridField.js';
+import type { GridOptions } from '../../types/GridOptions.js';
+import type { ColumnWidthMeasurement } from '../../util/ColumnWidthMeasurement.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { ViewCellRenderer } from '../ViewCellRenderer.js';
-import { GridOptions } from '../../types/GridOptions.js';
 /**
  * tree renderer
  *
@@ -25,8 +25,8 @@ export declare class TreeRenderer extends ViewCellRenderer {
     private renderContent;
     initExpanderEvent(expander: HTMLSpanElement): void;
     private toggle;
-    bindEvents(eventType: string, cellInfo: CellInfo, element: HTMLElement): boolean;
+    bindEvents(eventType: string, cellInfo: CellInfo, _element: HTMLElement): boolean;
     alignStyle(): "dg-text-al";
     supportsEdit(): boolean;
-    getMinWidth(cfg: Config, opts: GridOptions): number;
+    getMinWidth(_cfg: Config, _opts: GridOptions): number;
 }

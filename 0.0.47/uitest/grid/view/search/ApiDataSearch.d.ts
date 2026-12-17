@@ -1,5 +1,5 @@
-import { SearchMode } from '../../types/Common.js';
-import { GridMain } from '../GridMain.js';
+import type { SearchMode } from '../../types/Common.js';
+import type { GridMain } from '../GridMain.js';
 import { DataSearch } from './DataSearch';
 /**
  * api search class
@@ -14,5 +14,5 @@ export declare class ApiDataSearch extends DataSearch {
         count: number;
         matchIndex: number;
     };
-    setMatchCountText(clear?: boolean): void;
+    setMatchCountText(_clear?: boolean): void;
 }

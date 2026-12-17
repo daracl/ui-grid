@@ -1,6 +1,6 @@
-import { ToolbarFieldItem } from '../../types/Toolbar.js';
-import { ValidResult } from '../../types/ValidResult.js';
-import { GridMain } from '../../view/GridMain.js';
+import type { ResolvedToolbarFieldItem } from '../../types/Toolbar.js';
+import type { ValidResult } from '../../types/ValidResult.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 /**
  * dropdown renderer
@@ -21,11 +21,11 @@ export declare class DropdownRenderer extends ToolBarRenderer {
     private selectValues;
     private readonly required;
     private readonly useIncludeAllOption;
-    constructor(field: ToolbarFieldItem, gridMain: GridMain);
+    constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain);
     getListItems(): void;
     render(element: HTMLElement): void;
     initEvent(buttonElement: HTMLElement): void;
-    valid(value: any): ValidResult | boolean;
+    valid(_value: any): ValidResult | boolean;
     private editRender;
     /**
      * dropdown list open

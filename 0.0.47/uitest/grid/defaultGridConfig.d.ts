@@ -1,5 +1,5 @@
-import { GridOptions } from './types/GridOptions.js';
-import { Config, EditInfo, FieldHeaderGroupInfo, ScrollInfo, Selection, SelectionRange } from './types/GridConfig';
+import type { GridOptions } from './types/GridOptions.js';
+import type { Config, EditInfo, FieldHeaderGroupInfo, ScrollInfo, Selection, SelectionRange } from './types/GridConfig';
 /**
  * grid default config
  */

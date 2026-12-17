@@ -1,7 +1,7 @@
+import type { CellInfo } from '../../types/GridConfig.js';
+import type { FieldItem } from '../../types/GridField.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { EditCellRenderer } from '../EditCellRenderer.js';
-import { GridMain } from '../../view/GridMain.js';
-import { CellInfo } from '../../types/GridConfig.js';
-import { FieldItem } from '../../types/GridField.js';
 /**
  * text renderer
  *
@@ -15,7 +15,7 @@ export declare abstract class TextAbstractRenderer extends EditCellRenderer {
     protected cellInfo: CellInfo;
     protected isShow: boolean;
     constructor(field: FieldItem, gridMain: GridMain);
-    initEvt(editElement: HTMLElement, item: any): void;
+    initEvt(editElement: HTMLElement, _item: any): void;
     getElementValue(): string;
     setValue(e: Event, item: any, value: any, refresh?: boolean): false | undefined;
     setChangeValue(e: Event, cancelFlag?: boolean): false | undefined;

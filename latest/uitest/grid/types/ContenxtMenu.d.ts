@@ -1,4 +1,4 @@
-import { OptionCallback } from './Common';
+import type { OptionCallback } from './Common';
 import type { ExportFileOptions } from '../export/exportGridFile.js';
 
 /**

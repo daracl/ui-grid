@@ -1,5 +1,5 @@
-import { hasClass, getBrowserSize, getScrollPosition, outerLayerPosition } from '@daracl/core/utils';
-export { hasClass, getBrowserSize, getScrollPosition, outerLayerPosition };
+import { getBrowserSize, getScrollPosition, hasClass, outerLayerPosition } from '@daracl/core/utils';
+export { getBrowserSize, getScrollPosition, hasClass, outerLayerPosition };
 export declare function eqAttributeValue(element: HTMLElement, attr: string, value: string): boolean;
 /**
  * 주어진 요소의 위치 및 크기를 반환합니다.

@@ -1,8 +1,8 @@
+import type { CellInfo, Config } from '../../types/GridConfig.js';
+import type { FieldItem } from '../../types/GridField.js';
+import type { GridOptions } from '../../types/GridOptions.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { ViewCellRenderer } from '../ViewCellRenderer.js';
-import { GridOptions } from '../../types/GridOptions.js';
-import { GridMain } from '../../view/GridMain.js';
-import { CellInfo, Config } from '../../types/GridConfig.js';
-import { FieldItem } from '../../types/GridField.js';
 /**
  * bar renderer
  *
@@ -15,5 +15,5 @@ export declare class BarRenderer extends ViewCellRenderer {
     private readonly max;
     constructor(field: FieldItem, gridMain: GridMain);
     render(cellInfo: CellInfo, element: HTMLElement): void;
-    getMinWidth(cfg: Config, opts: GridOptions): number;
+    getMinWidth(_cfg: Config, _opts: GridOptions): number;
 }

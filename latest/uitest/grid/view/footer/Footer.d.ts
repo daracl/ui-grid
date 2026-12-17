@@ -1,5 +1,5 @@
-import { PagingInfo } from '../../types/PagingInfo.js';
-import { GridMain } from '../GridMain';
+import type { PagingInfo } from '../../types/PagingInfo.js';
+import type { GridMain } from '../GridMain';
 /**
  * Footer class
  *
@@ -32,9 +32,9 @@ export declare class Footer {
      * selection status info
      *
      * @public
-     @param {*} dataInfo selection info
+     @param {*} _dataInfo selection info
      */
-    setSelectionStatus(dataInfo?: any): void;
+    setSelectionStatus(_dataInfo?: any): void;
     /**
      * set paging info
      *

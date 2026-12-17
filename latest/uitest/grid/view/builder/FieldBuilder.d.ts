@@ -1,6 +1,6 @@
-import { GridOptions } from '../../types/GridOptions.js';
-import { GridMain } from '../GridMain';
-import { RendererFactory } from './RendererFactory';
+import type { GridMain } from '../GridMain';
+import type { RendererFactory } from './RendererFactory';
+import type { GridOptions } from '../../types/GridOptions.js';
 export declare class FieldBuilder {
     private readonly opts;
     private readonly gridMain;

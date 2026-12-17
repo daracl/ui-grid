@@ -1,9 +1,9 @@
-import { ValidResult } from '../types/ValidResult.js';
-import { FieldItem } from '../types/GridField.js';
-import { Config } from '../types/GridConfig.js';
+import type { Config } from '../types/GridConfig.js';
+import type { FieldItem } from '../types/GridField.js';
+import type { ValidResult } from '../types/ValidResult.js';
 /**
  *  validator  ,  regexp 체크 .
- 
+
 * @param {*} rowItem
  * @param {FieldItem} field
  * @param {ValidResult} result

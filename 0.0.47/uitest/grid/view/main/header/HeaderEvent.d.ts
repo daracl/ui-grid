@@ -1,5 +1,5 @@
-import { GridMain } from '../../GridMain.js';
-import { Header } from './Header';
+import type { Header } from './Header';
+import type { GridMain } from '../../GridMain.js';
 /**
  * Header class
  *

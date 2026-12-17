@@ -1,10 +1,10 @@
-import { ScrollDirectionX, ScrollDirectionY } from '../../../../constants.js';
-import { PointerContext } from '../../../../event/PointerContext.js';
+import type { BodyEvent } from './BodyEvent';
+import type { ScrollDirectionX, ScrollDirectionY } from '../../../../constants.js';
+import type { PointerContext } from '../../../../event/PointerContext.js';
+import type { PointerSession } from '../../../../event/PointerSession.js';
+import type { SelectionInfo } from '../../../../selection/selection.js';
+import type { CellInfo } from '../../../../types/GridConfig.js';
 import { BasePointerHandler } from '../../../../event/PointerHandler.js';
-import { PointerSession } from '../../../../event/PointerSession.js';
-import { SelectionInfo } from '../../../../selection/selection.js';
-import { CellInfo } from '../../../../types/GridConfig.js';
-import { BodyEvent } from './BodyEvent';
 /**
  * CellClickHandler class
  *
@@ -41,15 +41,15 @@ export declare class CellClickHandler extends BasePointerHandler {
     private readonly cellDblClick;
     private readonly isCellDbClickEvent;
     private readonly bodyElement;
-    constructor(context: PointerContext, bodyEvent: BodyEvent);
+    constructor(context: PointerContext, _bodyEvent: BodyEvent);
     onPointerDown(session: PointerSession): void;
-    onActivate(session: PointerSession): void;
+    onActivate(_session: PointerSession): void;
     onPointerMove(session: PointerSession): void;
     protected startAutoScroll(selection?: boolean): void;
     /** 드래그 자동 스크롤이 남아 있으면 멈춘다. */
     destroy(): void;
     protected stopAutoScroll(): void;
-    onPointerUp(session: PointerSession): void;
+    onPointerUp(_session: PointerSession): void;
     onClick(session: PointerSession): void;
     onDoubleClick(session: PointerSession): void;
     protected setCellClick(e: Event, cellInfo: CellInfo, multipleFlag: boolean, selectionMode: string, cellElement: HTMLElement): void;

@@ -1,7 +1,7 @@
-import { GridMain } from '../view/GridMain.js';
-import { Config, Selection, SelectionRange } from '../types/GridConfig.js';
-import { GridOptions } from '../types/GridOptions.js';
-import { RowId } from '../types/Common.js';
+import type { Config, Selection, SelectionRange } from '../types/GridConfig.js';
+import type { GridOptions } from '../types/GridOptions.js';
+import type { RowId } from '../types/Common.js';
+import type { GridMain } from '../view/GridMain.js';
 export declare class SelectionInfo {
     private readonly gridMain;
     private readonly options;
@@ -124,7 +124,7 @@ export declare class SelectionInfo {
      */
     setCellSelection(): void;
     /**
-     
+  
      */
     getColumnLine(): Set<number>;
     getRowLine(): Set<number>;

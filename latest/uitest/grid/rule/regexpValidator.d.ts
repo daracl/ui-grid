@@ -1,5 +1,5 @@
-import { FieldItem } from '../types/GridField.js';
-import { ValidResult } from '../types/ValidResult.js';
+import type { FieldItem } from '../types/GridField.js';
+import type { ValidResult } from '../types/ValidResult.js';
 /**
  * 정규식 유효성 체크.
  *

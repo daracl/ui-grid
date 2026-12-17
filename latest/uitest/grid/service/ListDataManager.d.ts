@@ -1,8 +1,8 @@
+import type { AddRowOptions, CURRENT_MATCH_INFO, MatchedField, RowId, SearchMatchInfo, SearchMode, SearchResult, ViewItem } from '../types/Common.js';
+import type { GridOptions, SortOption } from '../types/GridOptions.js';
+import type { FieldSortInfo } from '../types/Header.js';
+import type { GridMain } from '../view/GridMain.js';
 import { DataManager } from './DataManager.js';
-import { AddRowOptions, CURRENT_MATCH_INFO, MatchedField, RowId, SearchMatchInfo, SearchMode, SearchResult, ViewItem } from '../types/Common.js';
-import { GridOptions, SortOption } from '../types/GridOptions.js';
-import { FieldSortInfo } from '../types/Header.js';
-import { GridMain } from '../view/GridMain.js';
 export declare class ListDataManager extends DataManager {
     private pagingViewItems;
     constructor(opts: GridOptions, gridMain: GridMain, type?: string);
@@ -39,5 +39,5 @@ export declare class ListDataManager extends DataManager {
      * @returns 실제 삭제된 행 ID 배열
      */
     removeItems(ids: RowId[]): RowId[];
-    expandRow(rowId: RowId): void;
+    expandRow(_rowId: RowId): void;
 }

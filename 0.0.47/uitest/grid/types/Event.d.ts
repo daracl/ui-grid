@@ -1,4 +1,4 @@
-import { Config } from './GridConfig';
+import type { Config } from './GridConfig';
 
 export type EventElementType = Element | string | NodeListOf<Element> | null | Document | Element[];
 /**

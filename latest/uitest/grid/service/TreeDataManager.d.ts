@@ -1,9 +1,9 @@
-import { AddRowOptions, CURRENT_MATCH_INFO, MatchedField, RowId, SearchMatchInfo, SearchMode, SearchResult, TreeLoadState, TreeViewItem, ViewItem } from '../types/Common.js';
-import { GridOptions, SortOption } from '../types/GridOptions.js';
-import { FieldSortInfo } from '../types/Header.js';
-import { GridMain } from '../view/GridMain.js';
+import type { HistoryEntry } from './HistoryManager';
+import type { AddRowOptions, CURRENT_MATCH_INFO, MatchedField, RowId, SearchMatchInfo, SearchMode, SearchResult, TreeLoadState, TreeViewItem, ViewItem } from '../types/Common.js';
+import type { GridOptions, SortOption } from '../types/GridOptions.js';
+import type { FieldSortInfo } from '../types/Header.js';
+import type { GridMain } from '../view/GridMain.js';
 import { DataManager } from './DataManager';
-import { HistoryEntry } from './HistoryManager';
 export declare class TreeDataManager extends DataManager {
     private readonly idViewItemMap;
     private readonly idKey;

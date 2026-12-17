@@ -1,4 +1,4 @@
-import { FieldItem } from './GridField';
+import type { FieldItem } from './GridField';
 
 /**
  * field 정렬

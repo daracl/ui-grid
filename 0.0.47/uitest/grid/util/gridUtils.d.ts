@@ -1,9 +1,9 @@
+import type { CellInfo, Config, HeaderCellInfo, ScrollInfo } from '../types/GridConfig.js';
+import type { FieldItem } from '../types/GridField.js';
+import type { GridOptions } from '../types/GridOptions.js';
+import type { EditRendererInfo } from '../types/RendererInfo.js';
 import { isMouseMoved, parseClipboard } from '@daracl/core/utils';
 export { isMouseMoved, parseClipboard };
-import { CellInfo, Config, HeaderCellInfo, ScrollInfo } from '../types/GridConfig.js';
-import { FieldItem } from '../types/GridField.js';
-import { GridOptions } from '../types/GridOptions.js';
-import { EditRendererInfo } from '../types/RendererInfo.js';
 /**
  * 왼쪽 고정 컬럼 여부 체크.
  *
@@ -152,10 +152,10 @@ export declare const dragVerticalMovePosition: (cfg: Config, moveY: number, rowH
  * @param {number} positionX grid left position
  * @param {number} _l  left end position
  * @param {number} _r right start position
- @param {number} beforeEndCol 이전 마지막 col
+ @param {number} _beforeEndCol 이전 마지막 col
  * @returns {{ scrollDirectionX: string; overCell: number; }}
  */
-export declare const dragHorizontalMovePosition: (cfg: Config, moveX: number, positionX: number, _l: number, _r: number, beforeEndCol: number) => {
+export declare const dragHorizontalMovePosition: (cfg: Config, moveX: number, positionX: number, _l: number, _r: number, _beforeEndCol: number) => {
     scrollDirectionX: "R" | "L" | null;
     overCell: number;
 };
@@ -198,10 +198,10 @@ export declare const valuesLabelValue: (label: string, val: any) => any;
  *
  * @export
  * @param {(number | number[] | undefined)} heightOption  height option value
- * @param {number} defaultHeight default height
+ * @param {number} _defaultHeight default height
  * @returns {{ height: number; heights: {}; }}
  */
-export declare const heightOptionValue: (heightOption: number | number[] | undefined, defaultHeight: number) => {
+export declare const heightOptionValue: (heightOption: number | number[] | undefined, _defaultHeight: number) => {
     height: number;
     heights: number[];
 };

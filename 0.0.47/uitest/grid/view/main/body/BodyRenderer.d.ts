@@ -1,7 +1,7 @@
-import { BodyCell } from './BodyCell';
-import { BodyContext } from './BodyContext';
-import { BodyTemplate } from './BodyTemplate';
-import { ViewItem } from '../../../types/Common.js';
+import type { BodyCell } from './BodyCell';
+import type { BodyContext } from './BodyContext';
+import type { BodyTemplate } from './BodyTemplate';
+import type { ViewItem } from '../../../types/Common.js';
 /**
  * Body의 virtualized row / cell 렌더링을 담당
  */

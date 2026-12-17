@@ -1,5 +1,5 @@
-import { PagingParam } from '../types/GridOptions.js';
-import { PagingInfo } from '../types/PagingInfo.js';
+import type { PagingInfo } from '../types/PagingInfo.js';
+import type { PagingParam } from '../types/GridOptions.js';
 /**
  *  페이징 파라미터를 페이징 정보로 변환
  * @param pagingParam 페이징 파라미터

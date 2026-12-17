@@ -1,7 +1,7 @@
-import { ClickManager } from '../event/ClickManager.js';
-import { PointerPosition, PointerSession } from '../event/PointerSession.js';
-import { EventElementType } from '../types/Event.js';
-import { CellInfo, HeaderCellInfo } from '../types/GridConfig.js';
+import type { ClickManager } from '../event/ClickManager.js';
+import type { PointerPosition, PointerSession } from '../event/PointerSession.js';
+import type { EventElementType } from '../types/Event.js';
+import type { CellInfo, HeaderCellInfo } from '../types/GridConfig.js';
 /**
  * shift key check
  *

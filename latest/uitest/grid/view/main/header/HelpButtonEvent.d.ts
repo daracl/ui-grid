@@ -1,7 +1,7 @@
-import { Config } from '../../../types/GridConfig.js';
-import { EventHandler } from '../../../event/EventHandler.js';
-import { GridMain } from '../../GridMain.js';
-import { Header } from './Header';
+import type { Config } from '../../../types/GridConfig.js';
+import type { Header } from './Header';
+import type { EventHandler } from '../../../event/EventHandler.js';
+import type { GridMain } from '../../GridMain.js';
 /**
  * help button event class
  *

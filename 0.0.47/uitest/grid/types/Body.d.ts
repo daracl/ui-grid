@@ -1,4 +1,4 @@
-import { HorizontalRegion } from '../constants.js';
+import type { HorizontalRegion } from '../constants.js';
 
 export interface BodyMatchInfo {
   searchEnabled: boolean;

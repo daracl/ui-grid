@@ -1,5 +1,5 @@
-import { RowId, ViewItem } from '../types/Common.js';
-import { Config } from '../types/GridConfig.js';
+import type { Config } from '../types/GridConfig.js';
+import type { RowId, ViewItem } from '../types/Common.js';
 type GetRowItem = (rowId: RowId) => any;
 export interface RowSpanRange {
     /** 병합 블록 시작 행 index */

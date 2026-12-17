@@ -14,6 +14,167 @@ function downloadExport(blob, fileName, defaultFileName, extension) {
     setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
   }
 }
+function createChartDrawing(data, color2, xml2, headerCount = 1) {
+  const anchors = [];
+  let id = 1;
+  const rgb = (value, fallback = "FF222222") => color2(value, fallback).slice(2);
+  const integer = (value) => Math.round(value);
+  data.cellCharts?.forEach((charts, row) => charts.forEach((chart, column) => {
+    if (!chart || !data.columns[column]) return;
+    const width = Math.max(12, data.columns[column].width ?? 100);
+    const height = Math.max(12, data.rowHeight ?? 26);
+    const w = width - 8, h = height - 8;
+    const shapes = [];
+    const transform = (x, y, cx, cy) => `<a:xfrm><a:off x="${integer(x)}" y="${integer(y)}"/><a:ext cx="${Math.max(1, integer(cx))}" cy="${Math.max(
+      1,
+      integer(cy)
+    )}"/></a:xfrm>`;
+    const shape = (geometry, x, y, cx, cy, fill) => {
+      shapes.push(
+        `<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="${id++}" name="${geometry} ${id}"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr>${transform(
+          x,
+          y,
+          cx,
+          cy
+        )}<a:prstGeom prst="${geometry}"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></xdr:spPr></xdr:sp>`
+      );
+    };
+    if (chart.type === "bar") {
+      if (![chart.value, chart.minimum, chart.maximum].every(Number.isFinite)) return;
+      const min = Math.min(chart.minimum, chart.maximum), max = Math.max(chart.minimum, chart.maximum);
+      const range = max - min || 1;
+      const value = Math.max(min, Math.min(max, chart.value));
+      const zero = min < 0 && max > 0 ? -min / range * w : min >= 0 ? 0 : w;
+      const extent = min < 0 && max > 0 ? Math.abs(value) / range * w : min >= 0 ? (value - min) / range * w : Math.abs(value - max) / range * w;
+      if (extent > 0)
+        shape("rect", 4 + zero - (min < 0 && value < 0 || max <= 0 ? extent : 0), 4, extent, h, rgb(chart.color));
+      const textColor = rgb(data.cellTextColors?.[row]?.[column]);
+      shapes.push(
+        `<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="${id++}" name="Bar label"/><xdr:cNvSpPr txBox="1"/></xdr:nvSpPr><xdr:spPr>${transform(
+          0,
+          0,
+          width,
+          height
+        )}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></xdr:spPr><xdr:txBody><a:bodyPr wrap="none" anchor="ctr" lIns="0" rIns="0" tIns="0" bIns="0"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="ko-KR" sz="900"><a:solidFill><a:srgbClr val="${textColor}"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>${xml2(
+          chart.label
+        )}</a:t></a:r><a:endParaRPr lang="ko-KR"/></a:p></xdr:txBody></xdr:sp>`
+      );
+    } else {
+      const values = chart.values;
+      if (!values.length || !values.every(Number.isFinite)) return;
+      let min = Infinity, max = -Infinity;
+      for (const value of values) {
+        min = Math.min(min, value);
+        max = Math.max(max, value);
+      }
+      const range = max - min || 1;
+      const pointColor = (value, index) => value === max ? "28A745" : value === min ? "DC3545" : index === 0 || index === values.length - 1 ? "0000FF" : "FF9900";
+      if (chart.type === "sparklineBar") {
+        const step = w / values.length;
+        values.forEach((value, index) => {
+          const barHeight = (value - min) / range * h;
+          if (barHeight > 0)
+            shape(
+              "rect",
+              4 + index * step + Math.min(1, step / 4),
+              4 + h - barHeight,
+              Math.max(0.5, step - 2),
+              barHeight,
+              pointColor(value, index)
+            );
+        });
+      } else {
+        const points = values.map((value, index) => ({
+          x: 4 + (values.length > 1 ? index / (values.length - 1) * w : w / 2),
+          y: 4 + (1 - (value - min) / range) * h
+        }));
+        const path = points.map(
+          (point, index) => `<a:${index ? "lnTo" : "moveTo"}><a:pt x="${integer(point.x)}" y="${integer(point.y)}"/></a:${index ? "lnTo" : "moveTo"}>`
+        ).join("");
+        shapes.push(
+          `<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="${id++}" name="Sparkline"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr>${transform(
+            0,
+            0,
+            width,
+            height
+          )}<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst><a:path w="${integer(
+            width
+          )}" h="${integer(
+            height
+          )}" fill="none">${path}</a:path></a:pathLst></a:custGeom><a:noFill/><a:ln w="7144"><a:solidFill><a:srgbClr val="007ACC"/></a:solidFill></a:ln></xdr:spPr></xdr:sp>`
+        );
+        points.forEach((point, index) => shape("ellipse", point.x - 1.875, point.y - 1.875, 3.75, 3.75, pointColor(values[index], index)));
+      }
+    }
+    if (!shapes.length) return;
+    anchors.push(
+      `<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>${column}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${row + headerCount}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${column + 1}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${row + headerCount + 1}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:grpSp><xdr:nvGrpSpPr><xdr:cNvPr id="${id++}" name="Cell chart ${row + headerCount + 1}-${column + 1}"/><xdr:cNvGrpSpPr/></xdr:nvGrpSpPr><xdr:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${integer(
+        width * 9525
+      )}" cy="${integer(height * 9525)}"/><a:chOff x="0" y="0"/><a:chExt cx="${integer(width)}" cy="${integer(
+        height
+      )}"/></a:xfrm></xdr:grpSpPr>${shapes.join("")}</xdr:grpSp><xdr:clientData/></xdr:twoCellAnchor>`
+    );
+  }));
+  return anchors.length ? `<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">${anchors.join(
+    ""
+  )}</xdr:wsDr>` : void 0;
+}
+function getRowSpanKeys(rowSpanFields, fieldName) {
+  const level = fieldName && rowSpanFields ? rowSpanFields.indexOf(fieldName) : -1;
+  return level < 0 ? [] : rowSpanFields.slice(0, level + 1);
+}
+function createRowSpanMatcher(viewItems, getRowItem, keys, groupingFields) {
+  const groupIndexes = keys.map((key) => groupingFields.indexOf(key));
+  const maxGroupIndex = groupIndexes.some((index) => index < 0) ? Infinity : Math.max(-1, ...groupIndexes);
+  const valuesAt = (rowIdx) => {
+    const viewItem = viewItems[rowIdx];
+    if (!viewItem) {
+      return void 0;
+    }
+    if (!viewItem.groupRowType) {
+      const item = getRowItem(viewItem.id);
+      return keys.map((key) => item?.[key]);
+    }
+    if (viewItem.groupRowType !== "groupSummary" || !viewItem.groupValues || (viewItem.groupDepth ?? -1) <= maxGroupIndex) {
+      return void 0;
+    }
+    return groupIndexes.map((index) => viewItem.groupValues?.[index]);
+  };
+  const isSame = (baseValues, rowIdx) => {
+    if (!baseValues) {
+      return false;
+    }
+    const values = valuesAt(rowIdx);
+    return !!values && baseValues.every((value, index) => Object.is(value, values[index]));
+  };
+  return { valuesAt, isSame };
+}
+function getRowSpanEnd(viewItems, getRowItem, keys, start, limit = viewItems.length, groupingFields = []) {
+  let end = start + 1;
+  if (keys.length === 0 || end >= limit || viewItems[start]?.groupRowType) {
+    return end;
+  }
+  const matcher = createRowSpanMatcher(viewItems, getRowItem, keys, groupingFields);
+  const baseValues = matcher.valuesAt(start);
+  while (end < limit && matcher.isSame(baseValues, end)) {
+    end++;
+  }
+  return end;
+}
+function getRowSpanMerges(viewItems, getRowItem, rowSpanFields, groupingFields = []) {
+  const merges = [];
+  for (const field of rowSpanFields) {
+    const keys = getRowSpanKeys(rowSpanFields, field);
+    for (let start = 0; start < viewItems.length; ) {
+      const end = getRowSpanEnd(viewItems, getRowItem, keys, start, viewItems.length, groupingFields);
+      if (end - start > 1) {
+        merges.push({ field, start, end: end - 1 });
+      }
+      start = end;
+    }
+  }
+  return merges;
+}
 function formatNumber(value, format) {
   const numberPatternRegex = /[0,.]+/;
   const numberPatternMatch = numberPatternRegex.exec(format);
@@ -30,7 +191,7 @@ function formatNumber(value, format) {
     const trimmedDec = decPart.replace(/0+$/, "");
     result = useComma ? addComma(intPart) : intPart;
     if (trimmedDec.length > 0) {
-      result += "." + trimmedDec;
+      result += `.${trimmedDec}`;
     }
   } else {
     const rounded = Math.round(value).toString();
@@ -43,30 +204,17 @@ function addComma(numStr) {
 }
 function formatValue(value, displayFormat) {
   const type = displayFormat.type;
-  if (type == "number" && !isNaN(value)) {
+  if (type === "number" && !isNaN(value)) {
     return formatNumber(value, displayFormat.format ?? "0,0");
   }
   return value;
 }
-const ALL_SELECT_VALUE = "$all$";
 function getSummaryField(summary) {
   return summary.field ?? summary.name ?? "";
 }
 function formatSummaryValue(value, summary, field) {
   const displayFormat = summary?.displayFormat ?? field.displayFormat;
   return String(displayFormat ? formatValue(value, displayFormat) : value);
-}
-function normalizeExportValue(value) {
-  if (value === null || value === void 0) {
-    return "";
-  }
-  if (value instanceof Date) {
-    return value.toISOString();
-  }
-  if (typeof value === "object") {
-    return JSON.stringify(value);
-  }
-  return String(value);
 }
 const TEXT_ALIGN_STYLE = {
   left: "dg-text-al",
@@ -151,38 +299,6 @@ function isNil(value) {
 function stringSplit(value, delimiter) {
   return (value || "").split(delimiter);
 }
-const intValue = (val) => Number.parseInt(val, 10);
-const isEmpty = (value) => isNil(value);
-const getCellInfo = (cfg, cellElement) => {
-  const posInfo = getCellPosition(cellElement);
-  const rowIndex = cfg.scroll.startIdx + posInfo.r;
-  const col = posInfo.c;
-  const viewItem = cfg.dataManager.getViewItems()[rowIndex];
-  return {
-    r: posInfo.r,
-    c: col,
-    rowIndex,
-    field: cfg.currentFields[posInfo.c],
-    item: cfg.dataManager.getRowItem(viewItem.id),
-    viewItem
-  };
-};
-const getCellPosition = (cellElement) => {
-  const posInfo = (getCellPositionAttr(cellElement) ?? "").split(",");
-  return {
-    r: intValue(posInfo[0]),
-    c: intValue(posInfo[1])
-  };
-};
-const getCellPositionAttr = (cellElement) => {
-  return cellElement.dataset.cellPosition;
-};
-const valuesValueKey = (rendererInfo) => {
-  return rendererInfo?.listItem?.valueField ?? "value";
-};
-const valuesLabelKey = (rendererInfo) => {
-  return rendererInfo?.listItem?.labelField ?? "label";
-};
 function html(strings, ...values) {
   return strings.reduce((result, str, i) => {
     const value = values[i];
@@ -511,6 +627,9 @@ function html(strings, ...values) {
     />
   </svg>`
 });
+const ALL_SELECT_VALUE = "$all$";
+const intValue = (val) => Number.parseInt(val, 10);
+const isEmpty = (value) => isNil(value);
 const styleClassSplit = (classNames) => {
   if (!classNames) {
     return [];
@@ -525,7 +644,7 @@ const resolveClassName = (className, params) => {
   if (isFunction(className)) {
     reval = className(params);
   } else {
-    reval = className + "";
+    reval = `${className}`;
   }
   return styleClassSplit(reval);
 };
@@ -554,44 +673,6 @@ const getRendererVariantClass = (renderer) => {
   const rendererType = renderer.type;
   return RENDERER_VARIANTS[rendererType]?.[variant] ?? "";
 };
-function normalizeChoiceOptions(list, labelKey, valueKey) {
-  const valueLabelMap = /* @__PURE__ */ new Map();
-  const isStringValue = isString(list[0]);
-  const newList = [];
-  for (const item of list) {
-    let val;
-    let label;
-    if (isStringValue) {
-      val = item;
-      label = item;
-      const newItem = {};
-      newItem[valueKey] = item;
-      newItem[labelKey] = item;
-      newList.push(newItem);
-    } else {
-      val = item?.[valueKey] ?? "";
-      label = item?.[labelKey] ?? "";
-      newList.push(item);
-    }
-    valueLabelMap.set(val, label);
-  }
-  return { list: newList, map: valueLabelMap };
-}
-function getLabelsByValue(value, valueDelimiter, valueLabelMap) {
-  const values = isString(value) ? stringSplit(value || "", valueDelimiter) : Array.isArray(value) ? value : [value];
-  const valueSet = new Set(values.map(String));
-  if (valueSet.has(ALL_SELECT_VALUE)) {
-    return [...valueLabelMap.values()];
-  }
-  const labels = [];
-  for (const val of valueSet) {
-    const label = valueLabelMap.get(val);
-    if (label !== void 0) {
-      labels.push(label);
-    }
-  }
-  return labels;
-}
 class CellRenderer {
   constructor(field, gridMain) {
     this.field = field;
@@ -611,7 +692,7 @@ class CellRenderer {
    */
   destroy() {
   }
-  bindEvents(eventType, cellInfo, element) {
+  bindEvents(_eventType, _cellInfo, _element) {
     return false;
   }
   /**
@@ -640,7 +721,7 @@ class CellRenderer {
     if (!measurement) return context.measureText(text).width + 16;
     if (!measurement.textStyleReady) {
       const col = cfg.currentFields.indexOf(this.field);
-      const element = this.gridMain.element().getElement().querySelector('.dg-body .dg-cell[data-cell-position$=",' + col + '"] > .dg-cell-renderer');
+      const element = this.gridMain.element().getElement().querySelector(`.dg-body .dg-cell[data-cell-position$=",${col}"] > .dg-cell-renderer`);
       if (element) {
         const style = getComputedStyle(element);
         const font = [
@@ -702,7 +783,7 @@ class ViewCellRenderer extends CellRenderer {
     const root = this.gridMain.element().getElement();
     const col = this.cfg.currentFields.indexOf(this.field);
     const regionName = col < this.cfg.fixedLeftIndex ? "left" : this.cfg.fixedRightIndex > 0 && col >= this.cfg.fixedRightIndex ? "right" : "center";
-    const region = root.querySelector('.dg-body > .dg-region[data-region="' + regionName + '"]');
+    const region = root.querySelector(`.dg-body > .dg-region[data-region="${regionName}"]`);
     if (!region) return super.measureContentWidth(this.cfg, item, rowIndex, measurement);
     const table = document.createElement("table");
     table.className = "dg-body-table";
@@ -722,7 +803,7 @@ class ViewCellRenderer extends CellRenderer {
     element.className = [
       "dg-cell-renderer",
       "dg-ellipsis",
-      "dg-" + this.field.renderer.type,
+      `dg-${this.field.renderer.type}`,
       this.field.$alignStyle,
       whiteSpace.className,
       getRendererVariantClass(this.field.renderer)
@@ -797,6 +878,74 @@ class ViewCellRenderer extends CellRenderer {
     return this.isClick;
   }
 }
+const getCellInfo = (cfg, cellElement) => {
+  const posInfo = getCellPosition(cellElement);
+  const rowIndex = cfg.scroll.startIdx + posInfo.r;
+  const col = posInfo.c;
+  const viewItem = cfg.dataManager.getViewItems()[rowIndex];
+  return {
+    r: posInfo.r,
+    c: col,
+    rowIndex,
+    field: cfg.currentFields[posInfo.c],
+    item: cfg.dataManager.getRowItem(viewItem.id),
+    viewItem
+  };
+};
+const getCellPosition = (cellElement) => {
+  const posInfo = (getCellPositionAttr(cellElement) ?? "").split(",");
+  return {
+    r: intValue(posInfo[0]),
+    c: intValue(posInfo[1])
+  };
+};
+const getCellPositionAttr = (cellElement) => {
+  return cellElement.dataset.cellPosition;
+};
+const valuesValueKey = (rendererInfo) => {
+  return rendererInfo?.listItem?.valueField ?? "value";
+};
+const valuesLabelKey = (rendererInfo) => {
+  return rendererInfo?.listItem?.labelField ?? "label";
+};
+function normalizeChoiceOptions(list, labelKey, valueKey) {
+  const valueLabelMap = /* @__PURE__ */ new Map();
+  const isStringValue = isString(list[0]);
+  const newList = [];
+  for (const item of list) {
+    let val;
+    let label;
+    if (isStringValue) {
+      val = item;
+      label = item;
+      const newItem = {};
+      newItem[valueKey] = item;
+      newItem[labelKey] = item;
+      newList.push(newItem);
+    } else {
+      val = item?.[valueKey] ?? "";
+      label = item?.[labelKey] ?? "";
+      newList.push(item);
+    }
+    valueLabelMap.set(val, label);
+  }
+  return { list: newList, map: valueLabelMap };
+}
+function getLabelsByValue(value, valueDelimiter, valueLabelMap) {
+  const values = isString(value) ? stringSplit(value || "", valueDelimiter) : Array.isArray(value) ? value : [value];
+  const valueSet = new Set(values.map(String));
+  if (valueSet.has(ALL_SELECT_VALUE)) {
+    return [...valueLabelMap.values()];
+  }
+  const labels = [];
+  for (const val of valueSet) {
+    const label = valueLabelMap.get(val);
+    if (label !== void 0) {
+      labels.push(label);
+    }
+  }
+  return labels;
+}
 class DropdownRenderer extends ViewCellRenderer {
   constructor(field, gridMain) {
     super(field, gridMain);
@@ -832,7 +981,7 @@ class DropdownRenderer extends ViewCellRenderer {
       contentElement = document.createElement("div");
       contentElement.className = "dg-cell-content";
       const text = document.createElement("div");
-      text.className = "dg-cell-content-label " + this.field.$alignStyle;
+      text.className = `dg-cell-content-label ${this.field.$alignStyle}`;
       const icon = document.createElement("div");
       icon.className = "dg-cell-content-icon";
       contentElement.appendChild(text);
@@ -888,9 +1037,21 @@ class DropdownRenderer extends ViewCellRenderer {
   alignStyle() {
     return TEXT_ALIGN_STYLE.center;
   }
-  getMinWidth(cfg, opts) {
+  getMinWidth(_cfg, _opts) {
     return 70;
   }
+}
+function normalizeExportValue(value) {
+  if (value === null || value === void 0) {
+    return "";
+  }
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  if (typeof value === "object") {
+    return JSON.stringify(value);
+  }
+  return String(value);
 }
 function getExportCellValues(fields, item) {
   return fields.map((field) => {
@@ -1020,62 +1181,6 @@ class GroupPdfRenderer extends PdfRenderer {
 }
 class SimplePdfRenderer extends PdfRenderer {
 }
-function getRowSpanKeys(rowSpanFields, fieldName) {
-  const level = fieldName && rowSpanFields ? rowSpanFields.indexOf(fieldName) : -1;
-  return level < 0 ? [] : rowSpanFields.slice(0, level + 1);
-}
-function createRowSpanMatcher(viewItems, getRowItem, keys, groupingFields) {
-  const groupIndexes = keys.map((key) => groupingFields.indexOf(key));
-  const maxGroupIndex = groupIndexes.some((index) => index < 0) ? Infinity : Math.max(-1, ...groupIndexes);
-  const valuesAt = (rowIdx) => {
-    const viewItem = viewItems[rowIdx];
-    if (!viewItem) {
-      return void 0;
-    }
-    if (!viewItem.groupRowType) {
-      const item = getRowItem(viewItem.id);
-      return keys.map((key) => item?.[key]);
-    }
-    if (viewItem.groupRowType !== "groupSummary" || !viewItem.groupValues || (viewItem.groupDepth ?? -1) <= maxGroupIndex) {
-      return void 0;
-    }
-    return groupIndexes.map((index) => viewItem.groupValues?.[index]);
-  };
-  const isSame = (baseValues, rowIdx) => {
-    if (!baseValues) {
-      return false;
-    }
-    const values = valuesAt(rowIdx);
-    return !!values && baseValues.every((value, index) => Object.is(value, values[index]));
-  };
-  return { valuesAt, isSame };
-}
-function getRowSpanEnd(viewItems, getRowItem, keys, start, limit = viewItems.length, groupingFields = []) {
-  let end = start + 1;
-  if (keys.length === 0 || end >= limit || viewItems[start]?.groupRowType) {
-    return end;
-  }
-  const matcher = createRowSpanMatcher(viewItems, getRowItem, keys, groupingFields);
-  const baseValues = matcher.valuesAt(start);
-  while (end < limit && matcher.isSame(baseValues, end)) {
-    end++;
-  }
-  return end;
-}
-function getRowSpanMerges(viewItems, getRowItem, rowSpanFields, groupingFields = []) {
-  const merges = [];
-  for (const field of rowSpanFields) {
-    const keys = getRowSpanKeys(rowSpanFields, field);
-    for (let start = 0; start < viewItems.length; ) {
-      const end = getRowSpanEnd(viewItems, getRowItem, keys, start, viewItems.length, groupingFields);
-      if (end - start > 1) {
-        merges.push({ field, start, end: end - 1 });
-      }
-      start = end;
-    }
-  }
-  return merges;
-}
 function columnName(index) {
   let name = "";
   for (let value = index + 1; value > 0; value = Math.floor((value - 1) / 26)) {
@@ -1113,11 +1218,9 @@ function createExcelData(context, rowSpanFields = []) {
     return values;
   });
   const merges = [];
-  table.cellCharts?.forEach(
-    (charts, row) => charts.forEach((chart, column) => {
-      if (chart) rows[row][column] = "";
-    })
-  );
+  table.cellCharts?.forEach((charts, row) => charts.forEach((chart, column) => {
+    if (chart) rows[row][column] = "";
+  }));
   getRowSpanMerges(context.viewItems, context.getRowItem, rowSpanFields, context.groupingFields).forEach(
     ({ field: name, start, end }) => {
       const column = context.fields.findIndex((field) => field.name === name);
@@ -1197,115 +1300,6 @@ function createZip(files) {
   view.setUint32(offset + 16, directoryOffset, true);
   return bytes;
 }
-function createChartDrawing(data, color2, xml2, headerCount = 1) {
-  const anchors = [];
-  let id = 1;
-  const rgb = (value, fallback = "FF222222") => color2(value, fallback).slice(2);
-  const integer = (value) => Math.round(value);
-  data.cellCharts?.forEach(
-    (charts, row) => charts.forEach((chart, column) => {
-      if (!chart || !data.columns[column]) return;
-      const width = Math.max(12, data.columns[column].width ?? 100);
-      const height = Math.max(12, data.rowHeight ?? 26);
-      const w = width - 8, h = height - 8;
-      const shapes = [];
-      const transform = (x, y, cx, cy) => `<a:xfrm><a:off x="${integer(x)}" y="${integer(y)}"/><a:ext cx="${Math.max(1, integer(cx))}" cy="${Math.max(
-        1,
-        integer(cy)
-      )}"/></a:xfrm>`;
-      const shape = (geometry, x, y, cx, cy, fill) => {
-        shapes.push(
-          `<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="${id++}" name="${geometry} ${id}"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr>${transform(
-            x,
-            y,
-            cx,
-            cy
-          )}<a:prstGeom prst="${geometry}"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></xdr:spPr></xdr:sp>`
-        );
-      };
-      if (chart.type === "bar") {
-        if (![chart.value, chart.minimum, chart.maximum].every(Number.isFinite)) return;
-        const min = Math.min(chart.minimum, chart.maximum), max = Math.max(chart.minimum, chart.maximum);
-        const range = max - min || 1;
-        const value = Math.max(min, Math.min(max, chart.value));
-        const zero = min < 0 && max > 0 ? -min / range * w : min >= 0 ? 0 : w;
-        const extent = min < 0 && max > 0 ? Math.abs(value) / range * w : min >= 0 ? (value - min) / range * w : Math.abs(value - max) / range * w;
-        if (extent > 0)
-          shape("rect", 4 + zero - (min < 0 && value < 0 || max <= 0 ? extent : 0), 4, extent, h, rgb(chart.color));
-        const textColor = rgb(data.cellTextColors?.[row]?.[column]);
-        shapes.push(
-          `<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="${id++}" name="Bar label"/><xdr:cNvSpPr txBox="1"/></xdr:nvSpPr><xdr:spPr>${transform(
-            0,
-            0,
-            width,
-            height
-          )}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></xdr:spPr><xdr:txBody><a:bodyPr wrap="none" anchor="ctr" lIns="0" rIns="0" tIns="0" bIns="0"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="ko-KR" sz="900"><a:solidFill><a:srgbClr val="${textColor}"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>${xml2(
-            chart.label
-          )}</a:t></a:r><a:endParaRPr lang="ko-KR"/></a:p></xdr:txBody></xdr:sp>`
-        );
-      } else {
-        const values = chart.values;
-        if (!values.length || !values.every(Number.isFinite)) return;
-        let min = Infinity, max = -Infinity;
-        for (const value of values) {
-          min = Math.min(min, value);
-          max = Math.max(max, value);
-        }
-        const range = max - min || 1;
-        const pointColor = (value, index) => value === max ? "28A745" : value === min ? "DC3545" : index === 0 || index === values.length - 1 ? "0000FF" : "FF9900";
-        if (chart.type === "sparklineBar") {
-          const step = w / values.length;
-          values.forEach((value, index) => {
-            const barHeight = (value - min) / range * h;
-            if (barHeight > 0)
-              shape(
-                "rect",
-                4 + index * step + Math.min(1, step / 4),
-                4 + h - barHeight,
-                Math.max(0.5, step - 2),
-                barHeight,
-                pointColor(value, index)
-              );
-          });
-        } else {
-          const points = values.map((value, index) => ({
-            x: 4 + (values.length > 1 ? index / (values.length - 1) * w : w / 2),
-            y: 4 + (1 - (value - min) / range) * h
-          }));
-          const path = points.map(
-            (point, index) => `<a:${index ? "lnTo" : "moveTo"}><a:pt x="${integer(point.x)}" y="${integer(point.y)}"/></a:${index ? "lnTo" : "moveTo"}>`
-          ).join("");
-          shapes.push(
-            `<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="${id++}" name="Sparkline"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr>${transform(
-              0,
-              0,
-              width,
-              height
-            )}<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst><a:path w="${integer(
-              width
-            )}" h="${integer(
-              height
-            )}" fill="none">${path}</a:path></a:pathLst></a:custGeom><a:noFill/><a:ln w="7144"><a:solidFill><a:srgbClr val="007ACC"/></a:solidFill></a:ln></xdr:spPr></xdr:sp>`
-          );
-          points.forEach(
-            (point, index) => shape("ellipse", point.x - 1.875, point.y - 1.875, 3.75, 3.75, pointColor(values[index], index))
-          );
-        }
-      }
-      if (!shapes.length) return;
-      anchors.push(
-        `<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>${column}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${row + headerCount}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${column + 1}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${row + headerCount + 1}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:grpSp><xdr:nvGrpSpPr><xdr:cNvPr id="${id++}" name="Cell chart ${row + headerCount + 1}-${column + 1}"/><xdr:cNvGrpSpPr/></xdr:nvGrpSpPr><xdr:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${integer(
-          width * 9525
-        )}" cy="${integer(height * 9525)}"/><a:chOff x="0" y="0"/><a:chExt cx="${integer(width)}" cy="${integer(
-          height
-        )}"/></a:xfrm></xdr:grpSpPr>${shapes.join("")}</xdr:grpSp><xdr:clientData/></xdr:twoCellAnchor>`
-      );
-    })
-  );
-  return anchors.length ? `<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">${anchors.join(
-    ""
-  )}</xdr:wsDr>` : void 0;
-}
 const MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -1316,7 +1310,7 @@ const xml = (value) => Array.from(value).filter((char) => {
 function color(value, fallback) {
   if (!value) return fallback;
   const hex = value.match(/^#([\da-f]{3}|[\da-f]{6})$/i);
-  if (hex) return "FF" + (hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join("") : hex[1]).toUpperCase();
+  if (hex) return `FF${(hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join("") : hex[1]).toUpperCase()}`;
   const rgb = value.match(/^rgba?\(([^)]+)\)$/i);
   if (!rgb) return fallback;
   const parts = rgb[1].split(/[,\s/]+/).filter(Boolean);
@@ -1324,9 +1318,7 @@ function color(value, fallback) {
   const channels = parts.slice(0, 3).map((part) => Math.max(0, Math.min(255, parseFloat(part) * (part.endsWith("%") ? 2.55 : 1))));
   if (channels.length !== 3 || channels.some((channel) => !Number.isFinite(channel)) || !Number.isFinite(alpha))
     return fallback;
-  return "FF" + channels.map(
-    (channel) => Math.round(channel * alpha + 255 * (1 - alpha)).toString(16).padStart(2, "0")
-  ).join("").toUpperCase();
+  return `FF${channels.map((channel) => Math.round(channel * alpha + 255 * (1 - alpha)).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 class ExcelConverter {
   convert(data, options = {}) {
@@ -1388,12 +1380,12 @@ class ExcelConverter {
       ) : 0;
       const border = register(
         borders,
-        "<border>" + ["left", "right", "top", "bottom"].map((side) => {
+        `<border>${["left", "right", "top", "bottom"].map((side) => {
           const value = sides[side];
           if (!value || !Number.isFinite(value.width) || value.width <= 0) return `<${side}/>`;
           const kind = value.style === "dashed" || value.style === "dotted" || value.style === "double" ? value.style : value.width >= 3 ? "thick" : value.width >= 2 ? "medium" : "thin";
           return `<${side} style="${kind}"><color rgb="${color(value.color, "FFCDCDCD")}"/></${side}>`;
-        }).join("") + "<diagonal/></border>"
+        }).join("")}<diagonal/></border>`
       );
       const index = xfs.length;
       xfs.push(
@@ -1420,19 +1412,17 @@ class ExcelConverter {
     const headerOwners = Array.from({ length: headerCount }, () => []);
     const headerMerges = [];
     if (data.headerRows?.length) {
-      data.headerRows.forEach(
-        (cells, row) => cells.forEach((item) => {
-          headers[row][item.column] = item.label;
-          for (let r = row; r < row + item.rowSpan; r++) {
-            for (let c = item.column; c < item.column + item.colSpan; c++) headerOwners[r][c] = item;
-          }
-          if (item.rowSpan > 1 || item.colSpan > 1) {
-            headerMerges.push(
-              `${columnName(item.column)}${row + 1}:${columnName(item.column + item.colSpan - 1)}${row + item.rowSpan}`
-            );
-          }
-        })
-      );
+      data.headerRows.forEach((cells, row) => cells.forEach((item) => {
+        headers[row][item.column] = item.label;
+        for (let r = row; r < row + item.rowSpan; r++) {
+          for (let c = item.column; c < item.column + item.colSpan; c++) headerOwners[r][c] = item;
+        }
+        if (item.rowSpan > 1 || item.colSpan > 1) {
+          headerMerges.push(
+            `${columnName(item.column)}${row + 1}:${columnName(item.column + item.colSpan - 1)}${row + item.rowSpan}`
+          );
+        }
+      }));
     } else headers[0] = data.columns.map((column) => column.label ?? "");
     const rowHeight = Math.max(12, data.rowHeight ?? 26) * 0.75;
     const sheetRows = [...headers, ...data.rows].map(
@@ -1441,9 +1431,7 @@ class ExcelConverter {
     const end = `${columnName(data.columns.length - 1)}${data.rows.length + headerCount}`;
     const merges = options.mergeCells === false ? [] : [
       ...headerMerges,
-      ...data.merges.map(
-        (ref) => ref.replace(/([A-Z]+)(\d+)/g, (_, column, row) => `${column}${Number(row) + headerCount - 1}`)
-      )
+      ...data.merges.map((ref) => ref.replace(/([A-Z]+)(\d+)/g, (_, column, row) => `${column}${Number(row) + headerCount - 1}`))
     ];
     const drawing = createChartDrawing(data, color, xml, headerCount);
     const outlineLevel = data.outlineLevels?.reduce((max, level) => Math.max(max, level), 0) ?? 0;

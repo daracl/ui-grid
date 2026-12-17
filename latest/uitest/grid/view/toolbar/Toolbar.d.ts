@@ -1,4 +1,4 @@
-import { GridMain } from '../GridMain.js';
+import type { GridMain } from '../GridMain.js';
 /**
  *
  * grid Toolbar 관리

@@ -1,5 +1,5 @@
-import { GridMain } from '../../GridMain.js';
-import { ScrollMoveOptions } from '../../../types/Scroll.js';
+import type { ScrollMoveOptions } from '../../../types/Scroll.js';
+import type { GridMain } from '../../GridMain.js';
 export declare class Scroll {
     destroy(): void;
     private readonly gridMain;

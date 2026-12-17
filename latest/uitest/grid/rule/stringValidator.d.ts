@@ -1,6 +1,6 @@
-import { Config } from '../types/GridConfig.js';
-import { FieldItem } from '../types/GridField.js';
-import { ValidResult } from '../types/ValidResult.js';
+import type { Config } from '../types/GridConfig.js';
+import type { FieldItem } from '../types/GridField.js';
+import type { ValidResult } from '../types/ValidResult.js';
 /**
  * string validator
  *

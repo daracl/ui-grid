@@ -1,6 +1,6 @@
-import { PointerContext } from '../../../../event/PointerContext.js';
-import { PointerSession } from '../../../../event/PointerSession.js';
-import { BodyEvent } from './BodyEvent';
+import type { BodyEvent } from './BodyEvent';
+import type { PointerContext } from '../../../../event/PointerContext.js';
+import type { PointerSession } from '../../../../event/PointerSession.js';
 import { CellClickHandler } from './CellClickHandler';
 /**
  * RowMoveHandler class
@@ -27,7 +27,7 @@ export declare class RowMoveHandler extends CellClickHandler {
     canHandle(session: PointerSession): boolean;
     /** 숨김 컨테이너에 붙여 둔 드래그 도우미 요소를 제거한다. */
     destroy(): void;
-    onClick(session: PointerSession): void;
+    onClick(_session: PointerSession): void;
     onActivate(session: PointerSession): false | undefined;
     /** move 중 */
     onPointerMove(session: PointerSession): void;

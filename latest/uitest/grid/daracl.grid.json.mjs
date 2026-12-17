@@ -62,6 +62,40 @@ const RENDERER_VARIANTS = {
   /** Tree Renderer */
   tree: {}
 };
+function formatNumber(value, format) {
+  const numberPatternRegex = /[0,.]+/;
+  const numberPatternMatch = numberPatternRegex.exec(format);
+  if (!numberPatternMatch) return format;
+  const numberPattern = numberPatternMatch[0];
+  const prefix = format.slice(0, format.indexOf(numberPattern));
+  const suffix = format.slice(format.indexOf(numberPattern) + numberPattern.length);
+  const [intFmt, decFmt] = numberPattern.split(".");
+  const useComma = intFmt.includes(",");
+  let result = "";
+  if (decFmt) {
+    const rounded = value.toFixed(decFmt.length);
+    const [intPart, decPart] = rounded.split(".");
+    const trimmedDec = decPart.replace(/0+$/, "");
+    result = useComma ? addComma(intPart) : intPart;
+    if (trimmedDec.length > 0) {
+      result += `.${trimmedDec}`;
+    }
+  } else {
+    const rounded = Math.round(value).toString();
+    result = useComma ? addComma(rounded) : rounded;
+  }
+  return `${prefix}${result}${suffix}`;
+}
+function addComma(numStr) {
+  return numStr.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+function formatValue(value, displayFormat) {
+  const type = displayFormat.type;
+  if (type === "number" && !isNaN(value)) {
+    return formatNumber(value, displayFormat.format ?? "0,0");
+  }
+  return value;
+}
 function isArray(value) {
   return Array.isArray(value);
 }
@@ -80,39 +114,6 @@ function isNil(value) {
 function stringSplit(value, delimiter) {
   return (value || "").split(delimiter);
 }
-const ALL_SELECT_VALUE = "$all$";
-const intValue = (val) => Number.parseInt(val, 10);
-const isEmpty = (value) => isNil(value);
-const getCellInfo = (cfg, cellElement) => {
-  const posInfo = getCellPosition(cellElement);
-  const rowIndex = cfg.scroll.startIdx + posInfo.r;
-  const col = posInfo.c;
-  const viewItem = cfg.dataManager.getViewItems()[rowIndex];
-  return {
-    r: posInfo.r,
-    c: col,
-    rowIndex,
-    field: cfg.currentFields[posInfo.c],
-    item: cfg.dataManager.getRowItem(viewItem.id),
-    viewItem
-  };
-};
-const getCellPosition = (cellElement) => {
-  const posInfo = (getCellPositionAttr(cellElement) ?? "").split(",");
-  return {
-    r: intValue(posInfo[0]),
-    c: intValue(posInfo[1])
-  };
-};
-const getCellPositionAttr = (cellElement) => {
-  return cellElement.dataset.cellPosition;
-};
-const valuesValueKey = (rendererInfo) => {
-  return rendererInfo?.listItem?.valueField ?? "value";
-};
-const valuesLabelKey = (rendererInfo) => {
-  return rendererInfo?.listItem?.labelField ?? "label";
-};
 function html(strings, ...values) {
   return strings.reduce((result, str, i) => {
     const value = values[i];
@@ -441,6 +442,9 @@ function html(strings, ...values) {
     />
   </svg>`
 });
+const ALL_SELECT_VALUE = "$all$";
+const intValue = (val) => Number.parseInt(val, 10);
+const isEmpty = (value) => isNil(value);
 const styleClassSplit = (classNames) => {
   if (!classNames) {
     return [];
@@ -455,7 +459,7 @@ const resolveClassName = (className, params) => {
   if (isFunction(className)) {
     reval = className(params);
   } else {
-    reval = className + "";
+    reval = `${className}`;
   }
   return styleClassSplit(reval);
 };
@@ -484,78 +488,6 @@ const getRendererVariantClass = (renderer) => {
   const rendererType = renderer.type;
   return RENDERER_VARIANTS[rendererType]?.[variant] ?? "";
 };
-function normalizeChoiceOptions(list, labelKey, valueKey) {
-  const valueLabelMap = /* @__PURE__ */ new Map();
-  const isStringValue = isString(list[0]);
-  const newList = [];
-  for (const item of list) {
-    let val;
-    let label;
-    if (isStringValue) {
-      val = item;
-      label = item;
-      const newItem = {};
-      newItem[valueKey] = item;
-      newItem[labelKey] = item;
-      newList.push(newItem);
-    } else {
-      val = item?.[valueKey] ?? "";
-      label = item?.[labelKey] ?? "";
-      newList.push(item);
-    }
-    valueLabelMap.set(val, label);
-  }
-  return { list: newList, map: valueLabelMap };
-}
-function getLabelsByValue(value, valueDelimiter, valueLabelMap) {
-  const values = isString(value) ? stringSplit(value || "", valueDelimiter) : Array.isArray(value) ? value : [value];
-  const valueSet = new Set(values.map(String));
-  if (valueSet.has(ALL_SELECT_VALUE)) {
-    return [...valueLabelMap.values()];
-  }
-  const labels = [];
-  for (const val of valueSet) {
-    const label = valueLabelMap.get(val);
-    if (label !== void 0) {
-      labels.push(label);
-    }
-  }
-  return labels;
-}
-function formatNumber(value, format) {
-  const numberPatternRegex = /[0,.]+/;
-  const numberPatternMatch = numberPatternRegex.exec(format);
-  if (!numberPatternMatch) return format;
-  const numberPattern = numberPatternMatch[0];
-  const prefix = format.slice(0, format.indexOf(numberPattern));
-  const suffix = format.slice(format.indexOf(numberPattern) + numberPattern.length);
-  const [intFmt, decFmt] = numberPattern.split(".");
-  const useComma = intFmt.includes(",");
-  let result = "";
-  if (decFmt) {
-    const rounded = value.toFixed(decFmt.length);
-    const [intPart, decPart] = rounded.split(".");
-    const trimmedDec = decPart.replace(/0+$/, "");
-    result = useComma ? addComma(intPart) : intPart;
-    if (trimmedDec.length > 0) {
-      result += "." + trimmedDec;
-    }
-  } else {
-    const rounded = Math.round(value).toString();
-    result = useComma ? addComma(rounded) : rounded;
-  }
-  return `${prefix}${result}${suffix}`;
-}
-function addComma(numStr) {
-  return numStr.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
-function formatValue(value, displayFormat) {
-  const type = displayFormat.type;
-  if (type == "number" && !isNaN(value)) {
-    return formatNumber(value, displayFormat.format ?? "0,0");
-  }
-  return value;
-}
 class CellRenderer {
   constructor(field, gridMain) {
     this.field = field;
@@ -575,7 +507,7 @@ class CellRenderer {
    */
   destroy() {
   }
-  bindEvents(eventType, cellInfo, element) {
+  bindEvents(_eventType, _cellInfo, _element) {
     return false;
   }
   /**
@@ -604,7 +536,7 @@ class CellRenderer {
     if (!measurement) return context.measureText(text).width + 16;
     if (!measurement.textStyleReady) {
       const col = cfg.currentFields.indexOf(this.field);
-      const element = this.gridMain.element().getElement().querySelector('.dg-body .dg-cell[data-cell-position$=",' + col + '"] > .dg-cell-renderer');
+      const element = this.gridMain.element().getElement().querySelector(`.dg-body .dg-cell[data-cell-position$=",${col}"] > .dg-cell-renderer`);
       if (element) {
         const style = getComputedStyle(element);
         const font = [
@@ -666,7 +598,7 @@ class ViewCellRenderer extends CellRenderer {
     const root = this.gridMain.element().getElement();
     const col = this.cfg.currentFields.indexOf(this.field);
     const regionName = col < this.cfg.fixedLeftIndex ? "left" : this.cfg.fixedRightIndex > 0 && col >= this.cfg.fixedRightIndex ? "right" : "center";
-    const region = root.querySelector('.dg-body > .dg-region[data-region="' + regionName + '"]');
+    const region = root.querySelector(`.dg-body > .dg-region[data-region="${regionName}"]`);
     if (!region) return super.measureContentWidth(this.cfg, item, rowIndex, measurement);
     const table = document.createElement("table");
     table.className = "dg-body-table";
@@ -686,7 +618,7 @@ class ViewCellRenderer extends CellRenderer {
     element.className = [
       "dg-cell-renderer",
       "dg-ellipsis",
-      "dg-" + this.field.renderer.type,
+      `dg-${this.field.renderer.type}`,
       this.field.$alignStyle,
       whiteSpace.className,
       getRendererVariantClass(this.field.renderer)
@@ -761,6 +693,74 @@ class ViewCellRenderer extends CellRenderer {
     return this.isClick;
   }
 }
+const getCellInfo = (cfg, cellElement) => {
+  const posInfo = getCellPosition(cellElement);
+  const rowIndex = cfg.scroll.startIdx + posInfo.r;
+  const col = posInfo.c;
+  const viewItem = cfg.dataManager.getViewItems()[rowIndex];
+  return {
+    r: posInfo.r,
+    c: col,
+    rowIndex,
+    field: cfg.currentFields[posInfo.c],
+    item: cfg.dataManager.getRowItem(viewItem.id),
+    viewItem
+  };
+};
+const getCellPosition = (cellElement) => {
+  const posInfo = (getCellPositionAttr(cellElement) ?? "").split(",");
+  return {
+    r: intValue(posInfo[0]),
+    c: intValue(posInfo[1])
+  };
+};
+const getCellPositionAttr = (cellElement) => {
+  return cellElement.dataset.cellPosition;
+};
+const valuesValueKey = (rendererInfo) => {
+  return rendererInfo?.listItem?.valueField ?? "value";
+};
+const valuesLabelKey = (rendererInfo) => {
+  return rendererInfo?.listItem?.labelField ?? "label";
+};
+function normalizeChoiceOptions(list, labelKey, valueKey) {
+  const valueLabelMap = /* @__PURE__ */ new Map();
+  const isStringValue = isString(list[0]);
+  const newList = [];
+  for (const item of list) {
+    let val;
+    let label;
+    if (isStringValue) {
+      val = item;
+      label = item;
+      const newItem = {};
+      newItem[valueKey] = item;
+      newItem[labelKey] = item;
+      newList.push(newItem);
+    } else {
+      val = item?.[valueKey] ?? "";
+      label = item?.[labelKey] ?? "";
+      newList.push(item);
+    }
+    valueLabelMap.set(val, label);
+  }
+  return { list: newList, map: valueLabelMap };
+}
+function getLabelsByValue(value, valueDelimiter, valueLabelMap) {
+  const values = isString(value) ? stringSplit(value || "", valueDelimiter) : Array.isArray(value) ? value : [value];
+  const valueSet = new Set(values.map(String));
+  if (valueSet.has(ALL_SELECT_VALUE)) {
+    return [...valueLabelMap.values()];
+  }
+  const labels = [];
+  for (const val of valueSet) {
+    const label = valueLabelMap.get(val);
+    if (label !== void 0) {
+      labels.push(label);
+    }
+  }
+  return labels;
+}
 class DropdownRenderer extends ViewCellRenderer {
   constructor(field, gridMain) {
     super(field, gridMain);
@@ -796,7 +796,7 @@ class DropdownRenderer extends ViewCellRenderer {
       contentElement = document.createElement("div");
       contentElement.className = "dg-cell-content";
       const text = document.createElement("div");
-      text.className = "dg-cell-content-label " + this.field.$alignStyle;
+      text.className = `dg-cell-content-label ${this.field.$alignStyle}`;
       const icon = document.createElement("div");
       icon.className = "dg-cell-content-icon";
       contentElement.appendChild(text);
@@ -852,7 +852,7 @@ class DropdownRenderer extends ViewCellRenderer {
   alignStyle() {
     return TEXT_ALIGN_STYLE.center;
   }
-  getMinWidth(cfg, opts) {
+  getMinWidth(_cfg, _opts) {
     return 70;
   }
 }

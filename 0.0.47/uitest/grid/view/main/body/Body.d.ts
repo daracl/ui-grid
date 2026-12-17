@@ -1,5 +1,5 @@
-import { RowId } from '../../../types/Common.js';
-import { GridMain } from '../../GridMain.js';
+import type { RowId } from '../../../types/Common.js';
+import type { GridMain } from '../../GridMain.js';
 /**
  * Grid Body
  *

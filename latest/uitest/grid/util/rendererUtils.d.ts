@@ -1,5 +1,5 @@
-import { EventManager } from '../event/EventManager.js';
-import { OptionCallback } from '../types/Common.js';
+import type { EventManager } from '../event/EventManager.js';
+import type { OptionCallback } from '../types/Common.js';
 /**
  * 선택형 컴포넌트(Select, Checkbox, Radio 등)에서 사용할 옵션을 정규화한다.
  *
@@ -73,7 +73,7 @@ export declare function uniqueListItem(list: any[], valueKey: string): any[];
  * @param enabledValues 선택 가능한 값 목록(비활성 항목 제외)
  * @returns 갱신된 선택 값 목록
  */
-export declare function updateSelectValues<T>(selectedValues: any[], clickedValue: string, isMultiple: boolean, enabledValues: any[], required: boolean): any[];
+export declare function updateSelectValues(selectedValues: any[], clickedValue: string, isMultiple: boolean, enabledValues: any[], required: boolean): any[];
 /**
  * 드롭다운 아이템의 선택 상태를 갱신한다.
  *

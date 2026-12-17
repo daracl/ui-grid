@@ -1,8 +1,8 @@
-import { CellPositionInfo } from '../../types/GridConfig.js';
-import { GridMain } from '../../view/GridMain.js';
-import { FieldItem } from '../../types/GridField.js';
+import type { FieldItem } from '../../types/GridField.js';
+import type { CellPositionInfo } from '../../types/GridConfig.js';
+import type { SummaryItem } from '../../types/Summary.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { SummaryRenderer } from '../SummaryRenderer';
-import { SummaryItem } from '../../types/Summary.js';
 /**
  * text renderer
  *

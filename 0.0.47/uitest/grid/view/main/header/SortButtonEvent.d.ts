@@ -1,6 +1,6 @@
-import { EventHandler } from '../../../event/EventHandler.js';
-import { GridMain } from '../../GridMain.js';
-import { Header } from './Header';
+import type { Header } from './Header';
+import type { EventHandler } from '../../../event/EventHandler.js';
+import type { GridMain } from '../../GridMain.js';
 /**
  * sort button event class
  *

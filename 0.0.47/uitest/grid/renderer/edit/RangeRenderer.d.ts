@@ -1,7 +1,7 @@
+import type { CellInfo } from '../../types/GridConfig.js';
+import type { FieldItem } from '../../types/GridField.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { EditCellRenderer } from '../EditCellRenderer.js';
-import { FieldItem } from '../../types/GridField.js';
-import { GridMain } from '../../view/GridMain.js';
-import { CellInfo } from '../../types/GridConfig.js';
 /**
  * range renderer
  *
@@ -12,5 +12,5 @@ import { CellInfo } from '../../types/GridConfig.js';
 export declare class RangeRenderer extends EditCellRenderer {
     constructor(field: FieldItem, gridMain: GridMain);
     render(cellInfo: CellInfo, element: HTMLElement): void;
-    valid(element: HTMLElement): any;
+    valid(_element: HTMLElement): any;
 }

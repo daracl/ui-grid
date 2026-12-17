@@ -1,19 +1,3 @@
-const REVOKE_DELAY_MS = 1e4;
-function downloadExport(blob, fileName, defaultFileName, extension) {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  const name = fileName.trim() || defaultFileName;
-  anchor.href = url;
-  anchor.download = name.toLowerCase().endsWith(`.${extension}`) ? name : `${name}.${extension}`;
-  anchor.style.display = "none";
-  try {
-    document.body.appendChild(anchor);
-    anchor.click();
-  } finally {
-    anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
-  }
-}
 /*! noble-hashes - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 function isBytes$2(a) {
   return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";
@@ -27822,6 +27806,22 @@ function getKoreanFontUrl() {
   }
   return new URL(fontAssetPath, import.meta.url).href;
 }
+const REVOKE_DELAY_MS = 1e4;
+function downloadExport(blob, fileName, defaultFileName, extension) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  const name = fileName.trim() || defaultFileName;
+  anchor.href = url;
+  anchor.download = name.toLowerCase().endsWith(`.${extension}`) ? name : `${name}.${extension}`;
+  anchor.style.display = "none";
+  try {
+    document.body.appendChild(anchor);
+    anchor.click();
+  } finally {
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
+  }
+}
 function normalizeExportValue(value) {
   if (value === null || value === void 0) {
     return "";
@@ -27987,21 +27987,7 @@ class PdfConverter {
             const x2 = margin + columnWidths.slice(0, cell.column).reduce((sum, width2) => sum + width2, 0);
             const width = columnWidths.slice(cell.column, cell.column + cell.colSpan).reduce((sum, width2) => sum + width2, 0);
             const height = headerRowHeights.slice(row, row + cell.rowSpan).reduce((sum, height2) => sum + height2, 0);
-            this.drawRow(
-              doc,
-              [cell.label],
-              [width],
-              x2,
-              rowY,
-              fontSize,
-              true,
-              height,
-              [cell.background],
-              void 0,
-              void 0,
-              [cell.textColor],
-              [cell.gradient]
-            );
+            this.drawRow(doc, [cell.label], [width], x2, rowY, fontSize, true, height, [cell.background], void 0, void 0, [cell.textColor], [cell.gradient]);
             mergedHeaderBorders.push({ x: x2, y: rowY, width, height, borders: cell.borders });
           }
           rowY += headerRowHeights[row];

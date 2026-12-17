@@ -1,6 +1,6 @@
-import { GridOptions } from '../../types/GridOptions.js';
-import { GridMain } from '../GridMain';
-import { FieldWidthCalculator } from './FieldWidthCalculator';
+import type { GridMain } from '../GridMain';
+import type { FieldWidthCalculator } from './FieldWidthCalculator';
+import type { GridOptions } from '../../types/GridOptions.js';
 /**
  * 그리드 dimension 계산
  */

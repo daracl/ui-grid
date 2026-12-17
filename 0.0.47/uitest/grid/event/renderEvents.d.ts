@@ -1,6 +1,5 @@
-import { ViewCellRenderer } from '../renderer/ViewCellRenderer.js';
-import { Config } from '../types/GridConfig.js';
-import { CellInfo } from '../types/GridConfig.js';
+import type { ViewCellRenderer } from '../renderer/ViewCellRenderer.js';
+import type { CellInfo, Config } from '../types/GridConfig.js';
 /**
  * click event
  * @param cfg config

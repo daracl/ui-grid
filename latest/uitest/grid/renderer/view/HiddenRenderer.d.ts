@@ -1,7 +1,7 @@
-import { FieldItem } from '../../types/GridField.js';
+import type { CellInfo } from '../../types/GridConfig.js';
+import type { FieldItem } from '../../types/GridField.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { ViewCellRenderer } from '../ViewCellRenderer.js';
-import { GridMain } from '../../view/GridMain.js';
-import { CellInfo } from '../../types/GridConfig.js';
 /**
  * hidden renderer
  *
@@ -11,5 +11,5 @@ import { CellInfo } from '../../types/GridConfig.js';
  */
 export declare class HiddenRenderer extends ViewCellRenderer {
     constructor(field: FieldItem, gridMain: GridMain);
-    render(cellInfo: CellInfo, element: HTMLElement): void;
+    render(_cellInfo: CellInfo, _element: HTMLElement): void;
 }

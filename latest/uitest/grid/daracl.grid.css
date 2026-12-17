@@ -322,7 +322,7 @@
 }
 
 .daracl-grid, [data-daracl-theme=light] .daracl-grid, .daracl-grid[data-daracl-theme=light], .dg-hidden-layers, [data-daracl-theme=light] .dg-hidden-layers, .dg-hidden-layers[data-daracl-theme=light] {
-  --dg-header-gradient1: #ffffff;
+  --dg-header-gradient1: #fff;
   --dg-header-gradient2: #f1f1f1;
   --dg-header-bg-selection: #e9e9e9;
   --dg-header-help-bg: #6789f1;
@@ -606,8 +606,8 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 0px;
-  margin: 0px;
+  padding: 0;
+  margin: 0;
   min-width: 0;
 }
 .daracl-grid .dg-choice,
@@ -621,7 +621,7 @@
   gap: 5px;
   cursor: pointer;
   user-select: none;
-  margin: 0px 5px 0px 0px;
+  margin: 0 5px 0 0;
 }
 .daracl-grid .dg-choice > .dg-choice-item .dg-label,
 .dg-hidden-layers .dg-choice > .dg-choice-item .dg-label {
@@ -1114,7 +1114,7 @@
   width: 36px;
   height: 100%;
   z-index: 100;
-  right: 0px;
+  right: 0;
   display: none;
   align-items: center;
   justify-content: center;
@@ -1125,15 +1125,14 @@
   border: 0;
   height: 100%;
   width: 18px;
-  padding: 0px;
+  padding: 0;
   cursor: pointer;
 }
 .daracl-grid .dg-toolbar .dg-toolbar-arrow > .dg-button:hover {
   box-shadow: 0 2px 6px rgba(37, 99, 235, 0.18);
 }
 .daracl-grid .dg-toolbar .dg-toolbar-scroll {
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: auto hidden;
   scroll-behavior: smooth;
   scrollbar-width: none;
   height: 100%;
@@ -1278,15 +1277,15 @@
 }
 .daracl-grid .dg-main .dg-fixed-column-line {
   position: absolute;
-  right: 0px;
-  top: 0px;
+  right: 0;
+  top: 0;
   width: 1px;
   height: 100%;
   z-index: 2;
   background-color: var(--dg-fixed-column-bg);
 }
 .daracl-grid .dg-main {
-  /*scroll 처리*/
+  /* scroll 처리 */
 }
 .daracl-grid .dg-main[data-scroll=horizontal] .dg-scroll.dg-horizontal {
   display: flex !important;
@@ -1295,7 +1294,7 @@
   display: flex !important;
 }
 .daracl-grid .dg-main[data-scroll=vertical] .dg-region[data-region=right] {
-  right: 0px !important;
+  right: 0 !important;
 }
 .daracl-grid .dg-main[data-scroll=both] .dg-scroll {
   display: flex !important;
@@ -1304,7 +1303,7 @@
   display: block !important;
 }
 .daracl-grid .dg-main[data-scroll=both] .dg-region[data-region=right] {
-  right: 0px !important;
+  right: 0 !important;
 }
 .daracl-grid .dg-main.dg-body-hover-none .dg-row > .dg-cell:hover {
   --dg-cell-bg-hover: transparent;
@@ -1327,11 +1326,11 @@
   position: absolute;
 }
 .daracl-grid .dg-main .dg-panels > .dg-panel > .dg-region[data-region=left] {
-  left: 0px;
+  left: 0;
   z-index: 1;
 }
 .daracl-grid .dg-main .dg-panels > .dg-panel > .dg-region[data-region=left] .dg-fixed-column-line {
-  right: 0px;
+  right: 0;
 }
 .daracl-grid .dg-main .dg-panels > .dg-panel > .dg-region[data-region=left] .dg-row > .dg-cell.dg-aside.dg-selection:first-child {
   background: var(--dg-header-bg-selection) !important;
@@ -1344,12 +1343,12 @@
   z-index: 1;
 }
 .daracl-grid .dg-main .dg-panels > .dg-panel > .dg-region[data-region=right] .dg-fixed-column-line {
-  left: 0px;
+  left: 0;
 }
 .daracl-grid .dg-main .dg-panels > .dg-panel > .dg-region > .dg-body-table,
 .daracl-grid .dg-main .dg-panels > .dg-panel > .dg-region > .dg-header-table {
   table-layout: fixed;
-  width: 0px !important;
+  width: 0 !important;
   min-width: auto !important;
   border-collapse: separate !important;
 }
@@ -1359,7 +1358,7 @@
   border-top: none !important;
   border-left: none !important;
   position: relative;
-  padding: 0px !important;
+  padding: 0 !important;
   margin: 0 !important;
   overflow: hidden;
 }
@@ -1379,8 +1378,8 @@
   border-top: none !important;
   border-left: none !important;
   position: relative;
-  margin: 0px !important;
-  padding: 0px !important;
+  margin: 0 !important;
+  padding: 0 !important;
   overflow: hidden;
 }
 .daracl-grid .dg-main .dg-panels .dg-header > .dg-region > .dg-header-table .dg-header-cell.dg-selection {
@@ -1394,7 +1393,7 @@
   gap: 5px;
   align-items: center;
   justify-content: center;
-  margin: 0px;
+  margin: 0;
 }
 .daracl-grid .dg-main .dg-panels .dg-header > .dg-region > .dg-header-table .dg-label-wrapper {
   position: relative;
@@ -1412,11 +1411,11 @@
   position: absolute;
   width: 10px;
   height: 100%;
-  top: 0px;
+  top: 0;
   right: 3px;
   display: none;
   z-index: 3;
-  font-size: 0pt;
+  font-size: 0;
   cursor: pointer;
 }
 .daracl-grid .dg-main .dg-panels .dg-header > .dg-region > .dg-header-table .dg-label-wrapper .dg-sort-icon path {
@@ -1460,8 +1459,8 @@
   height: 12px;
   cursor: pointer;
   position: absolute;
-  top: 0px;
-  left: 0px;
+  top: 0;
+  left: 0;
 }
 .daracl-grid .dg-main .dg-panels .dg-header > .dg-region > .dg-header-table .dg-search-icon.dg-on > svg {
   stroke: #ff5e5e !important;
@@ -1482,7 +1481,7 @@
 }
 .daracl-grid .dg-main .dg-panels .dg-header > .dg-region > .dg-header-table .dg-header-label .dg-inner .centered {
   position: relative;
-  padding: 0px 8px 0px 5px;
+  padding: 0 8px 0 5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1493,7 +1492,7 @@
 .daracl-grid .dg-main .dg-panels .dg-header > .dg-region > .dg-header-table .dg-header-resizer {
   position: absolute;
   right: -2px;
-  top: 0px;
+  top: 0;
   width: 4px;
   height: 100%;
   cursor: col-resize;
@@ -1505,14 +1504,14 @@
 }
 .daracl-grid .dg-main .dg-panels .dg-header > .dg-region > .dg-header-table .dg-header-help-button {
   position: absolute;
-  top: 0px;
+  top: 0;
   z-index: 3;
   cursor: pointer;
 }
 .daracl-grid .dg-main .dg-panels .dg-header > .dg-region > .dg-header-table .dg-header-help-button .dg-header-help {
   position: absolute;
-  top: 0px;
-  left: 0px;
+  top: 0;
+  left: 0;
   width: 12px;
   height: 12px;
   z-index: 1;
@@ -1624,7 +1623,7 @@
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell .dg-cell-renderer {
   position: relative;
-  margin: 0px 5px !important;
+  margin: 0 5px !important;
   padding-top: 1px;
   min-height: 20px;
   color: var(--dui-font-soft-color, #4a4a4a);
@@ -1636,7 +1635,7 @@
   align-items: flex-start;
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell .dg-cell-renderer .dg-choice-item {
-  margin: 0px !important;
+  margin: 0 !important;
   padding-top: 3px !important;
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell.dg-line-number {
@@ -1661,9 +1660,9 @@
   color: var(--dui-font-color, #222222);
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell.dg-start-cell {
-  -webkit-box-shadow: inset 0px 0px 0px 1.3px var(--dui-selected-border-color, #4762fa);
-  -moz-box-shadow: inset 0px 0px 0px 1.3px var(--dui-selected-border-color, #4762fa);
-  box-shadow: inset 0px 0px 0px 1.3px var(--dui-selected-border-color, #4762fa);
+  -webkit-box-shadow: inset 0 0 0 1.3px var(--dui-selected-border-color, #4762fa);
+  -moz-box-shadow: inset 0 0 0 1.3px var(--dui-selected-border-color, #4762fa);
+  box-shadow: inset 0 0 0 1.3px var(--dui-selected-border-color, #4762fa);
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell .dg-cell-click {
   text-decoration: underline;
@@ -1785,7 +1784,7 @@
   z-index: 2;
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell {
-  /*dg-checkbox */
+  /* dg-checkbox */
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell .dg-checkbox {
   display: flex;
@@ -1796,10 +1795,10 @@
   justify-content: center;
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell {
-  /*dg-switch */
+  /* dg-switch */
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell .dg-switch .dg-slider {
-  margin: 0px 2px 0px 2px !important;
+  margin: 0 2px !important;
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell {
   /* dropdown */
@@ -1807,10 +1806,10 @@
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell .dg-dropdown {
   display: flex;
   justify-content: center;
-  margin: 0px 2px 0px 2px !important;
+  margin: 0 2px !important;
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell .dg-dropdown .dg-cell-content {
-  padding: 2px 2px;
+  padding: 2px;
   width: 100%;
   min-height: 20px;
   border: 1px solid var(--dui-border-color, #d9dde3);
@@ -1821,7 +1820,7 @@
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell .dg-dropdown .dg-cell-content .dg-cell-content-label {
   flex: 1;
-  padding: 0px 0px 0px 5px;
+  padding: 0 0 0 5px;
   text-align: center;
   overflow: hidden; /* (선택) 넘칠 때 대비 */
   white-space: nowrap;
@@ -1846,7 +1845,7 @@
   font-size: 1em;
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell {
-  /* aside row drag handle*/
+  /* aside row drag handle */
 }
 .daracl-grid .dg-main .dg-panels .dg-body > .dg-region > .dg-body-table .dg-row > .dg-cell .dg-row-drag-handle {
   cursor: move;
@@ -1916,10 +1915,7 @@
 .daracl-grid .dg-main .dg-panels .dg-body .dg-empty-overlay {
   display: none;
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  inset: 0;
   z-index: 10;
   background-color: var(--dui-body-bg, #ffffff);
   align-items: center;
@@ -1976,7 +1972,7 @@
   background-color: var(--dg-summary-bg);
 }
 .daracl-grid .dg-main .dg-panels .dg-summary > .dg-region > .dg-body-table .dg-row > .dg-cell > .dg-cell-renderer {
-  padding: 0px 5px;
+  padding: 0 5px;
   margin-top: -2px;
 }
 .daracl-grid .dg-main .dg-panels .dg-summary > .dg-region > .dg-body-table .dg-row > .dg-cell > .dg-cell-renderer.single-line {
@@ -1990,13 +1986,13 @@
   display: block;
 }
 .daracl-grid .dg-main .dg-panels .dg-summary.dg-top > div {
-  border-top: 0px solid transparent;
+  border-top: 0 solid transparent;
   border-bottom: 1px solid var(--dui-border-color, #d9dde3);
-  padding-top: 0px;
+  padding-top: 0;
   padding-bottom: 1px;
 }
 .daracl-grid .dg-main .dg-panels .dg-summary.dg-top > div > .dg-body-table {
-  border-top: 0px solid transparent;
+  border-top: 0 solid transparent;
 }
 .daracl-grid .dg-main .dg-panels .dg-summary.dg-top > div > .dg-body-table .dg-row > .dg-cell {
   border: 1px solid var(--dui-border-color, #d9dde3);
@@ -2006,7 +2002,7 @@
   position: absolute;
   display: none;
   height: 100%;
-  top: 0px;
+  top: 0;
   margin-left: -2px;
   z-index: 100;
   border-left: 3px dotted #bcbcbd;
@@ -2019,7 +2015,7 @@
   position: absolute;
   display: none;
   height: 3px;
-  top: 0px;
+  top: 0;
   z-index: 100;
   background-color: #b6b6b6 !important;
 }
@@ -2136,7 +2132,7 @@
 .daracl-grid .dg-footer {
   border: 1px solid var(--dui-border-color, #d9dde3);
   background: var(--dui-body-bg, #ffffff);
-  border-top-width: 0px;
+  border-top-width: 0;
   position: relative;
   vertical-align: top;
   height: 40px;
@@ -2180,8 +2176,7 @@
 .daracl-grid .dg-footer .dg-paging {
   max-width: 100%;
   white-space: nowrap;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: auto hidden;
   scrollbar-width: none;
 }
 .daracl-grid .dg-footer .dg-paging::-webkit-scrollbar {
@@ -2190,8 +2185,8 @@
 .daracl-grid .dg-footer .dg-paging > ul {
   display: table-cell;
   vertical-align: middle;
-  padding: 0px;
-  margin: 0px;
+  padding: 0;
+  margin: 0;
   white-space: nowrap;
 }
 .daracl-grid .dg-footer .dg-paging > ul > li {
@@ -2200,7 +2195,7 @@
 .daracl-grid .dg-footer .dg-paging > ul > li a,
 .daracl-grid .dg-footer .dg-paging > ul > li span {
   padding: 3px 7px;
-  margin: 0px 1px;
+  margin: 0 1px;
   text-decoration: none;
   border-radius: 5px;
   vertical-align: middle;
@@ -2281,7 +2276,7 @@
   display: none;
 }
 .daracl-grid .dg-layers {
-  /*search-simple*/
+  /* search-simple */
 }
 .daracl-grid .dg-layers .dg-search-simple {
   border: 1px solid var(--dui-border-color, #d9dde3);
@@ -2296,7 +2291,7 @@
 .daracl-grid .dg-layers .dg-search-simple > .dg-search-field {
   width: 50px;
   margin-right: 5px;
-  padding: 0px;
+  padding: 0;
   height: 25px;
   vertical-align: middle;
 }
@@ -2314,7 +2309,7 @@
   width: calc(100% - 60px);
   height: 22px;
   background-color: var(--dui-body-bg, #ffffff);
-  border-width: 0px;
+  border-width: 0;
   font-size: 13px;
   outline: none;
   box-sizing: border-box;
@@ -2389,7 +2384,7 @@
   justify-content: center;
   border-radius: 3px;
 }
-.daracl-grid .dg-layers .dg-search-simple .dg-search-btn > span:before {
+.daracl-grid .dg-layers .dg-search-simple .dg-search-btn > span::before {
   content: "";
   width: 7px;
   height: 7px;
@@ -2400,7 +2395,7 @@
 .daracl-grid .dg-layers .dg-search-simple .dg-search-btn > span:hover {
   background-color: var(--dui-button-hover-bg, #e3e3e3);
 }
-.daracl-grid .dg-layers .dg-search-simple .dg-search-btn > span:hover:before {
+.daracl-grid .dg-layers .dg-search-simple .dg-search-btn > span:hover::before {
   border-color: var(--dui-font-hover-color, #000000);
 }
 .daracl-grid .dg-layers .dg-search-simple .dg-search-btn > span {
@@ -2436,18 +2431,18 @@
   border-radius: 5px;
 }
 .daracl-grid .dg-layers {
-  /*edit */
+  /* edit */
 }
 .daracl-grid .dg-layers .dg-edit-input {
   background-color: var(--dui-body-bg, #ffffff);
   user-select: none !important;
-  padding: 0px 5px;
+  padding: 0 5px;
   overflow: hidden;
   border: 2px solid var(--dui-selected-border-color, #4762fa);
   outline: none;
 }
 .daracl-grid .dg-layers {
-  /*dropdown menu*/
+  /* dropdown menu */
 }
 .daracl-grid .dg-layers .dg-dropdown-menu {
   user-select: none;
@@ -2463,7 +2458,7 @@
 }
 .daracl-grid .dg-layers .dg-dropdown-menu .dg-dropdown-item {
   cursor: pointer;
-  padding: 3px 12px 3px 12px;
+  padding: 3px 12px;
   text-align: center;
   opacity: 0.8;
 }
@@ -2534,8 +2529,8 @@
   top: calc(50% - 1px);
   left: 0;
   width: 100%;
-  padding: 0px;
-  margin: 0px;
+  padding: 0;
+  margin: 0;
   border-top: 1px solid var(--dui-border-thick-color, #b9bdc1);
 }
 .dg-hidden-layers .dg-contextmenu > .dg-contextmenu-check > a {
@@ -2546,7 +2541,7 @@
   white-space: nowrap;
   text-decoration: none;
   outline: none;
-  margin: 0px 5px;
+  margin: 0 5px;
   display: flex;
   height: 20px;
 }
@@ -2574,7 +2569,7 @@
   white-space: nowrap;
   text-decoration: none;
   outline: none;
-  margin: 0px 5px;
+  margin: 0 5px;
   border-radius: 4px;
 }
 .dg-hidden-layers .dg-contextmenu > .dg-contextmenu-item > a:hover {
@@ -2632,7 +2627,7 @@
   float: right;
   width: 0;
   height: 0;
-  margin-top: 0px;
+  margin-top: 0;
   margin-right: -10px;
   border-color: transparent;
   border-left-color: var(--dui-border-thick-color, #b9bdc1);
@@ -2660,7 +2655,7 @@
   display: table-cell;
 }
 .dg-hidden-layers {
-  /*search-simple*/
+  /* search-simple */
 }
 .dg-hidden-layers .dg-row-move-helper {
   position: absolute;
@@ -2669,7 +2664,7 @@
   z-index: 1000;
   margin-left: 15px;
   margin-top: 10px;
-  padding: 0px 10px;
+  padding: 0 10px;
   color: var(--dui-font-color, #222222);
   background-color: var(--dui-body-bg, #ffffff);
   align-items: center;

@@ -1,4 +1,4 @@
-import { EventElementType, EventOptions } from '../types/Event.js';
+import type { EventElementType, EventOptions } from '../types/Event.js';
 export declare class EventManager {
     private readonly EVENT_HANDLER_MAP;
     private readonly ELEMENTS;

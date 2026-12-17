@@ -1,5 +1,5 @@
-import { ToolbarFieldItem } from '../../types/Toolbar.js';
-import { GridMain } from '../../view/GridMain.js';
+import type { ResolvedToolbarFieldItem } from '../../types/Toolbar.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 /**
  * hidden renderer
@@ -9,8 +9,8 @@ import { ToolBarRenderer } from '../ToolBarRenderer';
  */
 export declare class HiddenRenderer extends ToolBarRenderer {
     private value;
-    constructor(field: ToolbarFieldItem, gridMain: GridMain);
-    render(element: HTMLElement): void;
+    constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain);
+    render(_element: HTMLElement): void;
     getValue(): any;
     supportsEdit(): boolean;
     setValue(value: string | string[]): void;

@@ -1,6 +1,6 @@
-import { ToolbarFieldItem } from '../../types/Toolbar.js';
-import { ValidResult } from '../../types/ValidResult.js';
-import { GridMain } from '../../view/GridMain.js';
+import type { ResolvedToolbarFieldItem } from '../../types/Toolbar.js';
+import type { ValidResult } from '../../types/ValidResult.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { ToolBarRenderer } from '../ToolBarRenderer';
 /**
  * Selection renderer
@@ -20,11 +20,11 @@ export declare class ChoiceRenderer extends ToolBarRenderer {
     private selectValues;
     private readonly labelOnly;
     private choiceContainer;
-    constructor(field: ToolbarFieldItem, gridMain: GridMain);
+    constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain);
     render(element: HTMLElement): void;
     initTextEvt(contentElement: HTMLElement): void;
     getValue(): any;
     setValue(value: string | string[]): void;
     private template;
-    valid(value: any): ValidResult | boolean;
+    valid(_value: any): ValidResult | boolean;
 }

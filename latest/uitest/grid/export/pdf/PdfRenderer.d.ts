@@ -1,7 +1,7 @@
-import type { SummaryItem } from '../../types/Summary.js';
-import { RowId, ViewItem } from '../../types/Common.js';
-import { FieldItem } from '../../types/GridField.js';
 import type { PdfCellBorders, PdfCellChart, PdfCellGradient, PdfTableData } from './PdfConverter';
+import type { RowId, ViewItem } from '../../types/Common.js';
+import type { FieldItem } from '../../types/GridField.js';
+import type { SummaryItem } from '../../types/Summary.js';
 export interface PdfCellStyles {
     backgrounds: (string | undefined)[];
     borders: (PdfCellBorders | undefined)[];

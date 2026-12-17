@@ -1,5 +1,5 @@
-import { BasePointerHandler } from './PointerHandler.js';
-import { PointerPosition, PointerSession } from './PointerSession.js';
+import type { BasePointerHandler } from './PointerHandler.js';
+import type { PointerPosition, PointerSession } from './PointerSession.js';
 export declare class ClickManager {
     private lastClickTime;
     private clickCount;

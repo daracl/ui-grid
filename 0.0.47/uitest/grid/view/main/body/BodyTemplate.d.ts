@@ -1,6 +1,6 @@
-import { FieldItem } from '../../../types/GridField.js';
-import { HorizontalRegion } from '../../../constants.js';
-import { BodyContext } from './BodyContext';
+import type { FieldItem } from '../../../types/GridField.js';
+import type { BodyContext } from './BodyContext';
+import type { HorizontalRegion } from '../../../constants.js';
 /**
  * Body의 table / row DOM template 생성
  */

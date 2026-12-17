@@ -1,5 +1,5 @@
-import { ToolbarOptions } from '../../types/GridOptions.js';
-import { GridMain } from '../GridMain';
+import type { GridMain } from '../GridMain';
+import type { ToolbarOptions } from '../../types/GridOptions.js';
 export declare class ToolbarScroll {
     private readonly gridMain;
     private readonly toolbarElement;

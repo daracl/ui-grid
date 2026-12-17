@@ -1,7 +1,7 @@
+import type { CellInfo } from '../../types/GridConfig.js';
+import type { FieldItem } from '../../types/GridField.js';
+import type { GridMain } from '../../view/GridMain.js';
 import { ViewCellRenderer } from '../ViewCellRenderer.js';
-import { GridMain } from '../../view/GridMain.js';
-import { CellInfo } from '../../types/GridConfig.js';
-import { FieldItem } from '../../types/GridField.js';
 /**
  * Aside RowCheck Renderer
  *
@@ -21,7 +21,7 @@ export declare class AsideRowCheckRenderer extends ViewCellRenderer {
      *
      * @param contentElement 체크박스 요소
      * @param cellInfo 현재 Cell 정보
-     * @param currentChecked 현재 체크 여부
+     * @param _currentChecked 현재 체크 여부
      */
     private singleRowCheck;
     /**

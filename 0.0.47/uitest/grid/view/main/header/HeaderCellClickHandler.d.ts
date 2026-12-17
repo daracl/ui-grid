@@ -1,10 +1,10 @@
-import { ScrollDirectionX } from '../../../constants.js';
-import { PointerContext } from '../../../event/PointerContext.js';
+import type { HeaderEvent } from './HeaderEvent';
+import type { ScrollDirectionX } from '../../../constants.js';
+import type { PointerContext } from '../../../event/PointerContext.js';
+import type { PointerSession } from '../../../event/PointerSession.js';
+import type { SelectionInfo } from '../../../selection/selection.js';
+import type { CellInfo } from '../../../types/GridConfig.js';
 import { BasePointerHandler } from '../../../event/PointerHandler.js';
-import { PointerSession } from '../../../event/PointerSession.js';
-import { SelectionInfo } from '../../../selection/selection.js';
-import { CellInfo } from '../../../types/GridConfig.js';
-import { HeaderEvent } from './HeaderEvent';
 /**
  * HeaderCellClickHandler class
  *
@@ -36,13 +36,13 @@ export declare class HeaderCellClickHandler extends BasePointerHandler {
     private lastScrollTime;
     private currentSelectionMode;
     private readonly headerElement;
-    constructor(context: PointerContext, headerEvent: HeaderEvent);
+    constructor(context: PointerContext, _headerEvent: HeaderEvent);
     canHandle(session: PointerSession): void | boolean;
-    onPointerDown(session: PointerSession): void | boolean;
+    onPointerDown(_session: PointerSession): void | boolean;
     onActivate(session: PointerSession): false | undefined;
     onPointerMove(session: PointerSession): void;
-    protected startAutoScroll(selection?: boolean): void;
+    protected startAutoScroll(_selection?: boolean): void;
     protected stopAutoScroll(): void;
-    onPointerUp(session: PointerSession): void;
+    onPointerUp(_session: PointerSession): void;
     onClick(session: PointerSession): void;
 }

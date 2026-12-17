@@ -1,6 +1,6 @@
-import { EventHandler } from '../../../../event/EventHandler.js';
-import { SelectionInfo } from '../../../../selection/selection.js';
-import { GridMain } from '../../../GridMain.js';
+import type { EventHandler } from '../../../../event/EventHandler.js';
+import type { SelectionInfo } from '../../../../selection/selection.js';
+import type { GridMain } from '../../../GridMain.js';
 /**
  * paste event class
  */
