@@ -56,6 +56,7 @@ function generateItems(itemCount, batchSize = 500) {
         i: 'SKU-' + String(i + 1).padStart(5, '0'),
         j: businessStatus(i),
         k: i % 2 === 0 ? 'Y' : 'N',
+        sw: i % 3 === 0 ? '사용 안 함' : '사용함',
         m: businessNote(i),
         s: generateRandomNumbers(1, 100, 6),
         t: generateRandomNumbers(1, 100, 6),
@@ -239,7 +240,7 @@ function getItem(type, itemCount, cellCount) {
       },
       {
         name: 'k',
-        //editable: false,
+        editable: true,
         label: 'switch',
         width: 60,
         editRenderer: {
@@ -247,6 +248,19 @@ function getItem(type, itemCount, cellCount) {
           trueValue: 'Y',
           falseValue: 'N',
           // showLabel: true
+        },
+      },
+      {
+        // label 길이에 맞춰 스위치 너비가 자동으로 늘어난다
+        name: 'sw',
+        label: 'switch-label',
+        width: 120,
+        editable: true,
+        editRenderer: {
+          type: 'switch',
+          trueValue: '사용함',
+          falseValue: '사용 안 함',
+          showLabel: true,
         },
       },
       {
