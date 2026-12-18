@@ -2,7 +2,7 @@
   typeof define === "function" && define.amd ? define(factory) : factory();
 })((function() {
   "use strict";/*!
-* @daracl/grid v0.0.49
+* @daracl/grid v1.0.0
 * Copyright 2023-2026 darainfo;
 * Licensed MIT
 */
@@ -493,7 +493,8 @@
   };
   const MovePositionMap = {
     BEFORE: "before",
-    AFTER: "after"
+    AFTER: "after",
+    INSIDE: "inside"
   };
   const CELL_PADDING = {
     horizontal: 10,
@@ -1503,6 +1504,13 @@
     }
     return left / cfg.dimensions.mainCenterOverWidth * 100 * (cfg.scroll.hTrackWidth - cfg.scroll.hThumbWidth) / 100;
   };
+  const getScrollLeftByCenterLeft = (cfg, centerGridLeft) => {
+    const overWidth = cfg.dimensions.mainCenterOverWidth;
+    if (centerGridLeft <= 0 || overWidth <= 0) {
+      return 0;
+    }
+    return Math.min(centerGridLeft, overWidth) / overWidth * (cfg.scroll.hTrackWidth - cfg.scroll.hThumbWidth);
+  };
   const isInputField = (tagName) => {
     return tagName.search(/(input|select|textarea)/i) > -1;
   };
@@ -1690,6 +1698,15 @@
       return target.closest(".dg-cell");
     }
     supportsInteraction() {
+      return false;
+    }
+    /**
+     * 보기 전용 renderer 인지 여부.
+     * true 이면 그리드가 편집 가능해도 이 필드는 편집하지 않는다.
+     *
+     * @returns {boolean}
+     */
+    isReadOnly() {
       return false;
     }
     /**
@@ -2170,7 +2187,7 @@
         return field;
       }
       const cfg = this.gridMain.config();
-      const editable = isFieldEditable(cfg, field);
+      let editable = isFieldEditable(cfg, field);
       let editRenderer;
       if (!isUndefined(field.editRenderer)) {
         editRenderer = this.getEditRenderer(field, field.editRenderer, "");
@@ -2184,6 +2201,10 @@
       }
       if (!field.$renderer) {
         field = this.getViewRenderer(field);
+        if (field.$renderer.isReadOnly()) {
+          field.editable = false;
+          editable = false;
+        }
       }
       if (editable && !field.$editRenderer) {
         field.$editRenderer = this.getEditRenderer(field, field.editRenderer, field.renderer.type);
@@ -2430,6 +2451,26 @@
       }
     }
     return labels;
+  }
+  function ensureSwitchSlider(element, showLabel) {
+    let slider = element.firstElementChild;
+    if (slider) return { slider, created: false };
+    slider = document.createElement("div");
+    slider.className = "dg-slider";
+    if (showLabel) {
+      const label = document.createElement("span");
+      label.className = "dg-slider-label";
+      slider.appendChild(label);
+    }
+    element.appendChild(slider);
+    return { slider, created: true };
+  }
+  function updateSwitchSlider(slider, checked, label) {
+    if (label !== void 0) {
+      const labelElement = slider.querySelector(".dg-slider-label");
+      if (labelElement) labelElement.textContent = label;
+    }
+    slider.classList.toggle("dg-checked", checked);
   }
   class DropdownEditRenderer extends EditCellRenderer {
     constructor(field, gridMain) {
@@ -2701,7 +2742,7 @@
       return true;
     }
   }
-  let SwitchRenderer$1 = class SwitchRenderer extends EditCellRenderer {
+  let SwitchRenderer$2 = class SwitchRenderer extends EditCellRenderer {
     constructor(field, gridMain) {
       super(field, gridMain);
       const rendererInfo = this.field.editRenderer;
@@ -2711,30 +2752,20 @@
     }
     render(cellInfo, element) {
       const val = this.getValue(cellInfo.item, cellInfo.inputValue);
-      let slider = element.firstElementChild;
-      if (!slider) {
-        slider = document.createElement("div");
-        slider.className = "dg-slider";
-        if (this.showLabel) {
-          const label = document.createElement("span");
-          label.className = "dg-slider-label";
-          slider.appendChild(label);
-        }
-        element.appendChild(slider);
-        if (this.isEditable()) {
-          this.initClick(slider);
-        }
+      const { slider, created } = ensureSwitchSlider(element, this.showLabel);
+      if (created && this.isEditable()) {
+        this.initClick(slider);
       }
       this.tooltip(slider, val);
       this.toggle(slider, val);
     }
     toggle(sliderElement, value) {
       const checked = value === this.trueValue;
-      if (this.showLabel) {
-        const labelElement = sliderElement.querySelector(".dg-slider-label");
-        if (labelElement) labelElement.textContent = `${checked ? this.trueValue : this.falseValue}`;
-      }
-      sliderElement.classList.toggle("dg-checked", checked);
+      updateSwitchSlider(
+        sliderElement,
+        checked,
+        this.showLabel ? `${checked ? this.trueValue : this.falseValue}` : void 0
+      );
     }
     initClick(contentElement) {
       const cfg = this.gridMain.config();
@@ -5359,6 +5390,10 @@
       this.searchDirty = true;
       this.applyViewItems(next.slice());
       return true;
+    }
+    /** 사용자 정렬이 적용된 상태인지 여부 */
+    isSortApplied() {
+      return this.sortOrders.length > 0;
     }
     getSortBaseItems() {
       return this.sortBaseItems;
@@ -9750,6 +9785,188 @@
       this.refreshViewAfterMutation();
       return removedIds;
     }
+    /**
+     * 이동할 노드를 정리한다.
+     * 없는 행은 빼고, 조상이 함께 선택된 노드는 조상을 따라가므로 제외하며, 트리 순서로 정렬한다.
+     *
+     * @param ids 이동할 행 ID 배열
+     * @param byId 전체 노드 조회용 Map
+     * @param order 트리 순서(행 ID → 순번)
+     * @returns 실제로 옮길 최상위 노드 배열
+     */
+    resolveMoveNodes(ids, byId, order) {
+      const idSet = new Set(ids);
+      const nodes = [];
+      for (const id of idSet) {
+        const node = byId.get(id);
+        if (!node) continue;
+        let ancestor = byId.get(node.pid);
+        while (ancestor && !idSet.has(ancestor.id)) ancestor = byId.get(ancestor.pid);
+        if (!ancestor) nodes.push(node);
+      }
+      return nodes.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+    }
+    /**
+     * 노드 이동 계획을 세운다. 이동할 수 없으면 undefined 를 반환한다.
+     *
+     * - 자기 자신이나 자기 자손 안으로는 옮길 수 없다.
+     * - allowChangeParent 가 false 이면 같은 부모 안에서만 옮길 수 있다.
+     * - 아직 하위를 불러오지 않은 지연 로딩 노드 안으로는 옮길 수 없다.
+     *
+     * @param ids 이동할 행 ID 배열
+     * @param targetId 기준 행 ID
+     * @param position 기준 행의 앞(before)·뒤(after)·안(inside)
+     * @param allowChangeParent 부모 변경 허용 여부
+     */
+    planMoveNodes(ids, targetId, position, allowChangeParent, index = this.createMoveIndex()) {
+      const { byId, order } = index;
+      const target = byId.get(targetId);
+      const nodes = this.resolveMoveNodes(ids, byId, order);
+      if (!target || nodes.length === 0) return void 0;
+      const moveSet = new Set(nodes.map((node) => node.id));
+      for (let current = target; current; current = byId.get(current.pid)) {
+        if (moveSet.has(current.id)) return void 0;
+      }
+      const inside = position === MovePositionMap.INSIDE;
+      if (inside && (target.loadState === "none" || target.loadState === "loading" || target.loadState === "error")) {
+        return void 0;
+      }
+      const parent = inside ? target : byId.get(target.pid);
+      const parentId = parent ? parent.id : ROOT_PARENT_ID;
+      const sameParent = (node) => (byId.has(node.pid) ? node.pid : ROOT_PARENT_ID) === parentId;
+      const keepParent = nodes.every(sameParent);
+      if (!allowChangeParent && !keepParent) return void 0;
+      if (keepParent && this.isSortApplied()) return void 0;
+      const siblings = parent ? parent.children ?? [] : this.originalTreeItems;
+      const rest = siblings.filter((node) => !moveSet.has(node.id));
+      let insertIndex = rest.length;
+      if (!inside) {
+        const targetIndex = rest.indexOf(target);
+        insertIndex = position === MovePositionMap.BEFORE ? targetIndex : targetIndex + 1;
+      }
+      const moved = [...rest.slice(0, insertIndex), ...nodes, ...rest.slice(insertIndex)];
+      const unchanged = moved.length === siblings.length && moved.every((node, index2) => node === siblings[index2]);
+      if (unchanged) return void 0;
+      return { nodes, parent, parentId, moved, byId };
+    }
+    /**
+     * 노드 이동 확인에 쓰는 색인(행 ID → 노드, 행 ID → 트리 순번)을 만든다.
+     * 전체 노드를 한 번 순회하므로 드래그를 시작할 때 한 번 만들어 canMoveNodes 에 넘긴다.
+     * 트리 구조가 바뀌면 다시 만들어야 한다.
+     */
+    createMoveIndex() {
+      const byId = /* @__PURE__ */ new Map();
+      const order = /* @__PURE__ */ new Map();
+      this.getOriginalTreeViewItems().forEach((node, index) => {
+        byId.set(node.id, node);
+        order.set(node.id, index);
+      });
+      return { byId, order };
+    }
+    /**
+     * 지정한 행으로 끝나는 조상들을 가까운 순서로 반환한다.
+     * 행이 부모의 마지막 자식이면 화면에서 "그 행의 뒤"와 "부모의 뒤"가 같은 자리이므로,
+     * 드롭 위치를 해석할 때 함께 후보로 쓴다.
+     *
+     * @param rowId 행 ID
+     * @returns 조상 행 ID 배열(가까운 조상부터)
+     */
+    getTrailingAncestorIds(rowId) {
+      const result = [];
+      let node = this.idViewItemMap.get(rowId);
+      while (node) {
+        const parent = this.idViewItemMap.get(node.pid);
+        const siblings = parent?.children;
+        if (!parent || !siblings || siblings[siblings.length - 1] !== node) break;
+        result.push(parent.id);
+        node = parent;
+      }
+      return result;
+    }
+    /**
+     * 노드를 지정한 위치로 옮길 수 있는지 확인한다.
+     *
+     * @param ids 이동할 행 ID 배열
+     * @param targetId 기준 행 ID
+     * @param position 기준 행의 앞(before)·뒤(after)·안(inside)
+     * @param allowChangeParent 부모 변경 허용 여부
+     * @param index createMoveIndex 로 미리 만든 색인. 같은 드래그에서 여러 번 확인할 때 넘기면 전체 순회를 줄인다.
+     * @returns 옮길 수 있으면 true
+     */
+    canMoveNodes(ids, targetId, position, allowChangeParent = false, index) {
+      return this.planMoveNodes(ids, targetId, position, allowChangeParent, index) !== void 0;
+    }
+    /**
+     * 노드를 자손과 함께 지정한 위치로 옮긴다.
+     * 트리 구조(부모·깊이·형제 순서)와 원본 행의 부모 ID 필드를 함께 바꾼다. History 에는 기록하지 않는다.
+     *
+     * @param ids 이동할 행 ID 배열. 조상이 함께 들어 있는 노드는 조상을 따라간다.
+     * @param targetId 기준 행 ID
+     * @param position 기준 행의 앞(before)·뒤(after)·안(inside, 마지막 자식으로 추가)
+     * @param allowChangeParent 부모 변경 허용 여부
+     * @returns 실제로 옮긴 최상위 행 ID 배열. 옮기지 못했으면 빈 배열
+     */
+    moveNodes(ids, targetId, position, allowChangeParent = false) {
+      const plan = this.planMoveNodes(ids, targetId, position, allowChangeParent);
+      if (!plan) return [];
+      const { nodes, parent, parentId, moved, byId } = plan;
+      const moveSet = new Set(nodes.map((node) => node.id));
+      const sorted = this.isSortApplied();
+      const oldParents = /* @__PURE__ */ new Set();
+      for (const node of nodes) {
+        const oldParent = byId.get(node.pid);
+        if (oldParent && oldParent !== parent) oldParents.add(oldParent);
+      }
+      this.originalTreeItems = this.originalTreeItems.filter((node) => !moveSet.has(node.id));
+      for (const oldParent of oldParents) {
+        oldParent.children = (oldParent.children ?? []).filter((node) => !moveSet.has(node.id));
+        if (!sorted) {
+          oldParent.children.forEach((node, index) => {
+            node.sortOrder = index;
+          });
+        }
+        if (oldParent.children.length === 0) {
+          oldParent.isLeaf = true;
+          oldParent.expanded = 0;
+        }
+      }
+      if (parent) {
+        parent.children = moved;
+        parent.isLeaf = false;
+        if (position === MovePositionMap.INSIDE) parent.expanded = EXPAND_TYPE.USER;
+      } else {
+        this.originalTreeItems = moved;
+      }
+      if (sorted) {
+        let last = moved.reduce((max, node) => moveSet.has(node.id) ? max : Math.max(max, node.sortOrder ?? -1), -1);
+        for (const node of nodes) node.sortOrder = ++last;
+      } else {
+        moved.forEach((node, index) => {
+          node.sortOrder = index;
+        });
+      }
+      const parentItem = parent ? this.getRowItem(parent.id) : void 0;
+      const parentValue = parentItem ? parentItem[this.idKey] ?? parent.id : null;
+      const writeParentField = this.opts.tree?.isFlatData === true;
+      const baseDepth = parent ? parent.depth + 1 : 0;
+      const updateDepth = (node, depth) => {
+        node.depth = depth;
+        const item = this.getRowItem(node.id);
+        if (item) item[ROW_FIELD.DEPTH] = depth;
+        for (const child of node.children ?? []) updateDepth(child, depth + 1);
+      };
+      for (const node of nodes) {
+        const item = this.getRowItem(node.id);
+        if (node.pid !== parentId && item && (writeParentField || this.pidKey in item)) {
+          item[this.pidKey] = parentValue;
+        }
+        node.pid = parentId;
+        updateDepth(node, baseDepth);
+      }
+      this.setOriginalViewItems(this.getOriginalTreeViewItems());
+      this.refreshViewAfterMutation();
+      return nodes.map((node) => node.id);
+    }
   }
   let localeMessage = {
     required: "필수 입력사항 입니다.",
@@ -11999,10 +12216,14 @@
             this.selectionInfo.setSelectionRangeInfo({ range: moveRangeInfo }, false, false);
           }
           body.dataDraw("dragscroll");
+          this.onAutoScrolled();
         }
         this.dragAnimationId = requestAnimationFrame(loop);
       };
       this.dragAnimationId = requestAnimationFrame(loop);
+    }
+    /** 드래그 자동 스크롤로 화면이 움직인 직후 호출된다. 하위 클래스가 위치를 다시 계산할 때 쓴다. */
+    onAutoScrolled() {
     }
     /** 드래그 자동 스크롤이 남아 있으면 멈춘다. */
     destroy() {
@@ -12666,6 +12887,10 @@
       this.moveViewItems = [];
       this.isDropForbidden = true;
       this.isMoveRowSequential = false;
+      this.dragActive = false;
+      this.lastDropItemIdx = -1;
+      this.lastPosition = MovePositionMap.BEFORE;
+      this.treeDropKey = "";
       this.language = context.gridMain.i18n();
       this.rowMoveOptions = this.opts.body.rowMove;
       this.isSelectionRowMode = isRowSelectionMode(this.selectionMode);
@@ -12685,6 +12910,11 @@
       document.querySelector(HIDDEN_ELEMENT_SELECTOR)?.appendChild(rowMoveElement);
       this.rowMoveElement = rowMoveElement;
     }
+    /** 트리 그리드이면 트리 데이터 매니저를 반환한다. */
+    getTreeManager() {
+      const dataManager = this.cfg.dataManager;
+      return dataManager instanceof TreeDataManager ? dataManager : void 0;
+    }
     canHandle(session) {
       const moveRowItem = session.cellInfo;
       if (moveRowItem.viewItem?.groupRowType) {
@@ -12696,12 +12926,20 @@
       if (dragHandle !== "ALL" && dragHandle !== fieldName && !(rowMoveOptions?.enabledDragHandle !== false && fieldName === ROW_DRAG_HANDLE_NAME)) {
         return false;
       }
+      if (rowMoveOptions?.draggable?.(moveRowItem.item, moveRowItem.rowIndex) === false) {
+        return false;
+      }
       this.moveRowIndexs.length = 0;
       this.moveViewItems.length = 0;
       this.dropRowIdx = -1;
       this.scrollDirectionX = null;
       this.scrollDirectionY = null;
       this.isDropForbidden = true;
+      this.dragActive = false;
+      this.lastDropItemIdx = -1;
+      this.lastPosition = MovePositionMap.BEFORE;
+      this.treeDropKey = "";
+      this.treeDrop = void 0;
       return true;
     }
     /** 숨김 컨테이너에 붙여 둔 드래그 도우미 요소를 제거한다. */
@@ -12783,6 +13021,10 @@
         moveRowIndexs.push(moveStartItem.rowIndex);
         moveItems.push(moveStartItem.item);
       }
+      const draggable = rowMoveOptions?.draggable;
+      if (draggable && moveRowIndexs.some((rowIdx, index) => draggable(moveItems[index], rowIdx) === false)) {
+        return false;
+      }
       if (rowMoveOptions?.dragStart?.({ moveItems }) === false) {
         return false;
       }
@@ -12809,10 +13051,22 @@
         helperContent.textContent = `${this.moveViewItems.length} ${this.language.getMessage("row")}`;
       }
       this.rowMoveElement.style.display = "flex";
+      this.treeMoveIndex = this.getTreeManager()?.createMoveIndex();
+      this.dragActive = true;
+    }
+    /** 자동 스크롤로 행이 밀리면 포인터가 멈춰 있어도 드롭 위치를 다시 계산한다. */
+    onAutoScrolled() {
+      const session = this.lastMoveSession;
+      if (!session || !this.dragActive) return;
+      this.dropRowIdx = -1;
+      this.treeDropKey = "";
+      this.treeDrop = void 0;
+      this.onPointerMove(session);
     }
     /** move 중 */
     onPointerMove(session) {
       if (session.state !== PointerStateMap.DRAGGING) return;
+      this.lastMoveSession = session;
       const cfg = this.cfg;
       const bounds = this.gridBounds;
       const { x, y } = session.currentPos;
@@ -12821,6 +13075,9 @@
       if (x < bounds.gridLeft - 3 || x > bounds.gridRight + 3 || y < bounds.top - 30 || y > bounds.bottom + 30) {
         this.stopAutoScroll();
         this.preventDrop();
+        this.dropRowIdx = -1;
+        this.treeDropKey = "";
+        this.treeDrop = void 0;
         return;
       }
       const rowHeight = this.rowHeight;
@@ -12839,6 +13096,10 @@
       const viewRowIdx = verticalMovePosition.viewRowIdx;
       const moveViewRowY = y - this.bodyPosition.top;
       const offsetInRow = moveViewRowY - viewRowIdx * rowHeight;
+      if (this.getTreeManager()) {
+        this.onTreePointerMove(viewRowIdx, offsetInRow);
+        return;
+      }
       const isMoveUp = offsetInRow < rowHeight / this.ROW_DRAG_RATIO;
       const isMoveDown = rowHeight - offsetInRow < rowHeight / this.ROW_DRAG_RATIO;
       let helperViewIndex = this.dropRowIdx === -1 ? viewRowIdx : verticalMovePosition.rowIdx - cfg.scroll.startIdx;
@@ -12873,6 +13134,8 @@
         position = MovePositionMap.AFTER;
         dropItemIdx = currentDropRowIdx - 1;
       }
+      this.lastDropItemIdx = dropItemIdx;
+      this.lastPosition = position;
       if (this.rowMoveOptions.dragOver?.({
         moveItems: this.moveViewItems,
         dropItemIdx,
@@ -12880,6 +13143,150 @@
       }) === false) {
         this.preventDrop();
       }
+    }
+    /**
+     * 트리 그리드의 드롭 위치 계산.
+     * 마우스가 올라간 행을 기준으로 앞(before)·뒤(after)·안(inside)을 정한다.
+     * inside 는 allowChangeParent 가 true 일 때만 행 가운데 영역에서 선택된다.
+     *
+     * @param viewRowIdx 화면에서의 행 순번
+     * @param offsetInRow 행 안에서의 세로 위치(px)
+     */
+    onTreePointerMove(viewRowIdx, offsetInRow) {
+      const cfg = this.cfg;
+      const tree = this.getTreeManager();
+      const viewItems = cfg.dataManager.getViewItems();
+      if (viewItems.length === 0) {
+        this.preventDrop();
+        return;
+      }
+      const rowHeight = this.rowHeight;
+      let rowIdx = cfg.scroll.startIdx + viewRowIdx;
+      let ratio = offsetInRow / rowHeight;
+      if (rowIdx > viewItems.length - 1) {
+        rowIdx = viewItems.length - 1;
+        ratio = 1;
+      } else if (rowIdx < 0) {
+        rowIdx = 0;
+        ratio = 0;
+      }
+      const allowChangeParent = this.rowMoveOptions.allowChangeParent === true;
+      let position = ratio < 0.5 ? MovePositionMap.BEFORE : MovePositionMap.AFTER;
+      if (allowChangeParent && ratio >= 0.25 && ratio <= 0.75) {
+        position = MovePositionMap.INSIDE;
+      }
+      const key = `${rowIdx}:${position}`;
+      if (key === this.treeDropKey) {
+        return;
+      }
+      this.treeDropKey = key;
+      this.treeDrop = void 0;
+      this.lastDropItemIdx = rowIdx;
+      this.lastPosition = position;
+      const moveIds = this.moveViewItems.map((item) => item[ROW_FIELD.ID]);
+      const hoverItem = viewItems[rowIdx];
+      const candidates = [];
+      const pushAfter = (id) => {
+        candidates.push({ id, position: MovePositionMap.AFTER });
+        for (const ancestorId of tree.getTrailingAncestorIds(id)) {
+          candidates.push({ id: ancestorId, position: MovePositionMap.AFTER });
+        }
+      };
+      if (position === MovePositionMap.INSIDE) {
+        candidates.push({ id: hoverItem.id, position });
+      } else if (allowChangeParent) {
+        const next = viewItems[rowIdx + 1];
+        if (position === MovePositionMap.AFTER && next && next.depth > hoverItem.depth) {
+          candidates.push({ id: next.id, position: MovePositionMap.BEFORE });
+        } else {
+          candidates.push({ id: hoverItem.id, position });
+        }
+      } else if (position === MovePositionMap.AFTER) {
+        pushAfter(hoverItem.id);
+      } else {
+        candidates.push({ id: hoverItem.id, position });
+        const prev = viewItems[rowIdx - 1];
+        if (prev) pushAfter(prev.id);
+      }
+      const resolved = candidates.find((item) => tree.canMoveNodes(moveIds, item.id, item.position, allowChangeParent, this.treeMoveIndex));
+      if (!resolved) {
+        this.preventDrop();
+        return;
+      }
+      const target = { id: resolved.id };
+      const targetPosition = resolved.position;
+      const classlist = this.rowMoveElement.querySelector(".dg-row-move-status").classList;
+      classlist.remove("dg-drop-invalid");
+      classlist.add("dg-drop-valid");
+      this.isDropForbidden = false;
+      this.dropRowIdx = rowIdx;
+      this.treeDrop = { targetId: target.id, targetPosition, rowIdx, position };
+      const indicator = this.rowMoveDropHelperElement;
+      const viewRow = rowIdx - cfg.scroll.startIdx;
+      const isInside = position === MovePositionMap.INSIDE;
+      indicator.classList.toggle("dg-drop-inside", isInside);
+      indicator.style.height = isInside ? `${rowHeight}px` : "";
+      indicator.style.transform = `translateY(${(viewRow + (position === MovePositionMap.AFTER ? 1 : 0)) * rowHeight}px)`;
+      indicator.style.display = "block";
+      if (this.rowMoveOptions.dragOver?.({ moveItems: this.moveViewItems, dropItemIdx: rowIdx, position }) === false) {
+        this.preventDrop();
+      }
+    }
+    /**
+     * 트리 그리드에서 놓았을 때 노드를 자손과 함께 옮긴다.
+     */
+    dropTreeNodes(tree) {
+      const rowMoveOptions = this.rowMoveOptions;
+      const moveItems = this.moveViewItems;
+      const treeDrop = this.treeDrop;
+      if (!treeDrop) {
+        this.callDragEnd();
+        return;
+      }
+      const params = { moveItems, dropItemIdx: treeDrop.rowIdx, position: treeDrop.position };
+      if (rowMoveOptions?.drop?.(params) === false) {
+        rowMoveOptions?.dragEnd?.(params);
+        return;
+      }
+      const movedIds = tree.moveNodes(
+        moveItems.map((item) => item[ROW_FIELD.ID]),
+        treeDrop.targetId,
+        treeDrop.targetPosition,
+        rowMoveOptions.allowChangeParent === true
+      );
+      if (movedIds.length > 0) {
+        const indexes = movedIds.map((id) => tree.getViewItemIndex(id)).filter((index) => index >= 0);
+        if (indexes.length > 0) {
+          let startCol = this.cfg.dataInfo.startCol;
+          let endCol = this.cfg.dataInfo.colLength - 1;
+          if (isCellSelectionMode(this.selectionMode)) {
+            startCol = this.cfg.selection.range.startCol;
+            endCol = startCol;
+          }
+          this.selectionInfo.setSelectionRangeInfo(
+            {
+              range: {
+                startIdx: Math.min(...indexes),
+                endIdx: Math.max(...indexes),
+                startCol,
+                endCol
+              }
+            },
+            true,
+            true
+          );
+        }
+        this.context.gridMain.refreshBody(true, "dragmove_redraw");
+      }
+      rowMoveOptions?.dragEnd?.(params);
+    }
+    /** 드롭하지 못하고 끝난 드래그의 dragEnd 를 호출한다(마지막으로 계산한 위치를 넘긴다). */
+    callDragEnd() {
+      this.rowMoveOptions?.dragEnd?.({
+        moveItems: this.moveViewItems,
+        dropItemIdx: this.lastDropItemIdx,
+        position: this.lastPosition
+      });
     }
     /**
      * drop 금지 시, 드롭 위치에 X 표시, 허용 시 O 표시
@@ -12895,11 +13302,23 @@
       this.stopAutoScroll();
       let dropRowIdx = this.dropRowIdx;
       this.rowMoveDropHelperElement.style.display = "none";
+      this.rowMoveDropHelperElement.style.height = "";
+      this.rowMoveDropHelperElement.classList.remove("dg-drop-inside");
       this.rowMoveElement.style.display = "none";
+      this.treeMoveIndex = void 0;
+      this.lastMoveSession = void 0;
+      const dragActive = this.dragActive;
+      this.dragActive = false;
       if (this.isDropForbidden || dropRowIdx === -1) {
         if (!this.cfg.isBodyDragging && session.clickManager.getClickCount() === 1) {
           this.setCellClick(session.event, this.startCellInfo, this.multipleFlag, this.selectionMode, session.cellEl);
         }
+        if (dragActive) this.callDragEnd();
+        return;
+      }
+      const treeManager = this.getTreeManager();
+      if (treeManager) {
+        this.dropTreeNodes(treeManager);
         return;
       }
       const cfg = this.cfg;
@@ -12910,11 +13329,13 @@
       if (moveStartItem.rowIndex < dropRowIdx) {
         position = MovePositionMap.AFTER;
       }
-      if (rowMoveOptions?.drop?.({
+      const dropParams = {
         moveItems,
         dropItemIdx: position === MovePositionMap.AFTER ? dropRowIdx - 1 : dropRowIdx,
         position
-      }) === false) {
+      };
+      if (rowMoveOptions?.drop?.(dropParams) === false) {
+        rowMoveOptions?.dragEnd?.(dropParams);
         return;
       }
       const moveRowIndexs = this.moveRowIndexs;
@@ -12951,7 +13372,7 @@
         true
       );
       this.context.gridMain.getBody().dataDraw("dragmove_redraw");
-      rowMoveOptions?.dragEnd?.({ moveItems, dropItemIdx: dropRowIdx, position });
+      rowMoveOptions?.dragEnd?.(dropParams);
     }
   }
   class BodyEvent {
@@ -15075,7 +15496,7 @@
       scroll.hTrackWidth = hTrackWidth;
       scroll.hThumbWidth = thumbWidth;
       const centerLeft = scroll.centerLeftPosition >= dimensions.mainCenterOverWidth - 2 ? dimensions.mainCenterOverWidth : scroll.centerLeftPosition;
-      scroll.left = getHorizontalScrollPosition(cfg, centerLeft);
+      scroll.left = getScrollLeftByCenterLeft(cfg, centerLeft);
       this.setHorizontalPosition(cfg);
     }
     /**
@@ -17889,7 +18310,7 @@
       this.editElement.value = value;
     }
   }
-  class SwitchRenderer extends ToolBarRenderer {
+  let SwitchRenderer$1 = class SwitchRenderer extends ToolBarRenderer {
     constructor(field, gridMain) {
       super(field, gridMain);
       const rendererInfo = this.field.renderer;
@@ -17939,7 +18360,7 @@
       this.changeValue(this.getValue());
       this.sliderElement.classList.toggle("dg-checked", checked);
     }
-  }
+  };
   let TextRenderer$1 = class TextRenderer extends ToolBarRenderer {
     constructor(field, gridMain) {
       super(field, gridMain);
@@ -19030,6 +19451,34 @@
       return 60;
     }
   }
+  class SwitchRenderer extends ViewCellRenderer {
+    constructor(field, gridMain) {
+      super(field, gridMain);
+      const rendererInfo = this.field.renderer;
+      this.showLabel = rendererInfo.showLabel ?? false;
+      this.trueValue = rendererInfo.trueValue ?? true;
+      this.falseValue = rendererInfo.falseValue ?? false;
+    }
+    render(cellInfo, element) {
+      const val = this.getValue(cellInfo.item);
+      const checked = val === this.trueValue;
+      const { slider, created } = ensureSwitchSlider(element, this.showLabel);
+      if (created) {
+        slider.classList.add("dg-readonly");
+      }
+      this.tooltip(slider, val);
+      updateSwitchSlider(slider, checked, this.showLabel ? `${checked ? this.trueValue : this.falseValue}` : void 0);
+    }
+    isReadOnly() {
+      return true;
+    }
+    alignStyle() {
+      return TEXT_ALIGN_STYLE.center;
+    }
+    getMinWidth(_cfg, _opts) {
+      return 50;
+    }
+  }
   class TextRenderer extends ViewCellRenderer {
     constructor(field, gridMain) {
       super(field, gridMain);
@@ -19189,6 +19638,7 @@
     password: PasswordRenderer,
     sparkline: SparklineRenderer,
     sparklineBar: SparklineRendererBar,
+    switch: SwitchRenderer,
     tree: TreeRenderer,
     // tree는 TextRenderer로 일단 처리. TreeRenderer는 별도 구현 필요
     custom: ViewCustomRenderer
@@ -19200,7 +19650,7 @@
     text: TextEditRenderer,
     number: NumberEditRenderer,
     dropdown: DropdownEditRenderer,
-    switch: SwitchRenderer$1,
+    switch: SwitchRenderer$2,
     checkbox: CheckboxRenderer,
     password: PasswordEditRenderer,
     range: RangeRenderer,
@@ -19214,7 +19664,7 @@
     dropdown: DropdownRenderer$1,
     exportFile: ExportFileRenderer,
     number: NumberRenderer$1,
-    switch: SwitchRenderer,
+    switch: SwitchRenderer$1,
     text: TextRenderer$1,
     textarea: TextRenderer$1,
     html: HtmlRenderer$1,
@@ -20791,7 +21241,7 @@
       this.gridMain.destroy();
     }
   };
-  _DaraGrid.VERSION = `${"0.0.49"}`;
+  _DaraGrid.VERSION = `${"1.0.0"}`;
   let DaraGrid = _DaraGrid;
   if (typeof window !== "undefined") {
     window.Daracl = window.Daracl || {};

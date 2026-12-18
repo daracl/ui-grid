@@ -85,3 +85,23 @@ export declare function updateSelectValues(selectedValues: any[], clickedValue: 
  */
 export declare function updateDropdownSelection(dropdownElement: HTMLElement, listItems: any[], values: any[], valueKey: string, isAll: boolean): void;
 export declare function getLabelsByValue(value: string | string[] | number | number[], valueDelimiter: string, valueLabelMap: Map<string, any>): string[];
+/**
+ * switch 슬라이더 요소를 얻는다. 없으면 만들어 붙인다.
+ * 편집용·보기용 switch renderer 가 같은 모양을 쓰도록 구조 생성을 한곳에 둔다.
+ *
+ * @param element 셀 renderer 요소
+ * @param showLabel label 표시 여부
+ * @returns 슬라이더 요소와 이번 호출에서 새로 만들었는지 여부
+ */
+export declare function ensureSwitchSlider(element: HTMLElement, showLabel: boolean): {
+    slider: HTMLElement;
+    created: boolean;
+};
+/**
+ * switch 슬라이더의 켜짐 상태와 label 을 반영한다.
+ *
+ * @param slider 슬라이더 요소
+ * @param checked 켜짐 여부
+ * @param label 표시할 label. 생략하면 label 을 바꾸지 않는다.
+ */
+export declare function updateSwitchSlider(slider: HTMLElement, checked: boolean, label?: string): void;

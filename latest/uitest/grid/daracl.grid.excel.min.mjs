@@ -287,6 +287,15 @@ class ke {
     return !1;
   }
   /**
+   * 보기 전용 renderer 인지 여부.
+   * true 이면 그리드가 편집 가능해도 이 필드는 편집하지 않는다.
+   *
+   * @returns {boolean}
+   */
+  isReadOnly() {
+    return !1;
+  }
+  /**
    * 그리드를 파괴할 때 호출된다. 그리드 바깥(document 등)에 만든 요소가 있으면 여기서 제거한다.
    */
   destroy() {

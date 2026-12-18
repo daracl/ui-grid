@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="./asset/examples.css" />
+  <meta charset="utf-8" />
+  <title>고정 컬럼</title>
+</head>
+
+<body class="example-page">
+  <header class="page-header"><div><a href="./index.html">DaraGrid / UI 테스트</a><h1>고정 컬럼</h1></div><a href="./builder/builder.html">그리드 빌더 →</a></header>
+  <section class="example-content" aria-label="예제 미리보기">
+    <div class="fixed-column-example">
+      <h2>width: 'auto' — 컨테이너 너비를 따라간다</h2>
+      <h3>왼쪽 고정 (fixedLeftIndex: 2)</h3>
+      <div id="autoLeftFixed" class="fixed-column-grid"></div>
+
+      <h3>오른쪽 고정 (fixedRightIndex: 5)</h3>
+      <div id="autoRightFixed" class="fixed-column-grid"></div>
+
+      <h3>왼쪽 + 오른쪽 고정 (fixedLeftIndex: 2, fixedRightIndex: 5)</h3>
+      <div id="autoBothFixed" class="fixed-column-grid"></div>
+
+      <h2>width: 800 — 고정 너비</h2>
+      <h3>왼쪽 고정 (fixedLeftIndex: 2)</h3>
+      <div id="fixedLeftFixed" class="fixed-column-grid"></div>
+
+      <h3>오른쪽 고정 (fixedRightIndex: 5)</h3>
+      <div id="fixedRightFixed" class="fixed-column-grid"></div>
+
+      <h3>왼쪽 + 오른쪽 고정 (fixedLeftIndex: 2, fixedRightIndex: 5)</h3>
+      <div id="fixedBothFixed" class="fixed-column-grid"></div>
+    </div>
+  </section>
+</body>
+
+</html>
+
+<script src="./data/sampleConfig.js" type="text/javascript"></script>
+<script src="./data/employee.js" type="text/javascript"></script>
+<script type="module" src="/src/index.ts"></script>
+
+<style>
+  .fixed-column-example h2 {
+    margin: 20px 0 4px;
+    font-size: 16px;
+  }
+
+  .fixed-column-example h2:first-child {
+    margin-top: 0;
+  }
+
+  .fixed-column-example h3 {
+    margin: 10px 0 6px;
+    font-size: 13px;
+    font-weight: normal;
+  }
+
+  /* 너비는 그리드의 width 옵션으로 정한다 */
+  .fixed-column-grid {
+    height: 230px;
+  }
+</style>
+<script src="./data/examples/fixedColumn.js"></script>
+<script src="./asset/pages/fixedColumn.js"></script>

@@ -155,6 +155,8 @@ export declare abstract class DataManager {
      * @returns 반영했으면 true(화면 목록도 새 순서로 갱신), 반영하지 않았으면 false
      */
     applyMovedOrder(movedItems: ViewItem[]): boolean;
+    /** 사용자 정렬이 적용된 상태인지 여부 */
+    protected isSortApplied(): boolean;
     protected getSortBaseItems(): any[];
     protected setSortBaseItems(items: any[]): void;
     dataSort(sortOrders: FieldSortInfo[], sortOpts: SortOption): void;

@@ -117,6 +117,16 @@ export declare const getCenterContentLeft: (cfg: Config, scrollLeft: number) => 
  */
 export declare const getHorizontalScrollPosition: (cfg: Config, centerGridLeft: number, direction?: string) => number;
 /**
+ * 센터 포지션 값 -> 스크롤 left postion (getCenterContentLeft 의 정확한 역변환).
+ * 스크롤을 다시 계산할 때 쓴다. getHorizontalScrollPosition 은 컬럼 이동용 보정(-2px)이 있어
+ * 재계산에 쓰면 계산할 때마다 콘텐츠가 왼쪽으로 밀린다.
+ *
+ * @param {Config} cfg 그리드 설정 정보
+ * @param {number} centerGridLeft center content left 값
+ * @returns {number}
+ */
+export declare const getScrollLeftByCenterLeft: (cfg: Config, centerGridLeft: number) => number;
+/**
  * input field check
  * @param tagName html tag name
  * @returns

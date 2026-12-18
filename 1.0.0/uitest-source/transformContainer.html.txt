@@ -1,0 +1,34 @@
+﻿<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>상위 스크롤 유지 검증</title></head>
+<body>
+<h1>transform 컨테이너 포커스 검증</h1>
+<p>아래로 스크롤하여 셀을 클릭하세요. 읽기 전용 문자 입력, 한글 편집, 방향키, 복사·붙여넣기, 메뉴 종료 후 상위 스크롤 위치를 확인하세요.</p>
+<div id="container" style="height:450px;overflow-y:auto;transform:translateY(-30px);margin-top:60px;border:1px solid">
+<div style="height:1200px">아래로 스크롤</div><div id="grid"></div><div style="height:400px"></div>
+</div>
+<script type="module">
+import { DaraGrid } from '/src/index.ts';
+const extraFields = Array.from({ length: 27 }, (_, index) => ({
+  name: `field${index + 4}`,
+  label: `필드 ${index + 4}`,
+  width: 140,
+  editRenderer: { type: 'text' },
+}));
+DaraGrid.create(document.getElementById('grid'), {
+  width: 'auto', height: 300, editable: true, rowIdField: 'id', selectionMode: 'multiCell',
+  fields: [
+    { name: 'id', width: 100, editable: false },
+    { name: 'name', width: 180, editRenderer: { type: 'text' } },
+    { name: 'choice', width: 180, editRenderer: { type: 'dropdown', listItem: { list: ['A', 'B'] } } },
+    ...extraFields,
+  ],
+  items: Array.from({ length: 100 }, (_, i) => ({
+    id: i + 1,
+    name: `항목 ${i + 1}`,
+    choice: 'A',
+    ...Object.fromEntries(extraFields.map((field) => [field.name, `${field.label} / 행 ${i + 1}`])),
+  })),
+});
+</script>
+</body></html>

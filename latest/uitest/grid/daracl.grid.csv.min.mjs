@@ -141,6 +141,15 @@ class N {
     return !1;
   }
   /**
+   * 보기 전용 renderer 인지 여부.
+   * true 이면 그리드가 편집 가능해도 이 필드는 편집하지 않는다.
+   *
+   * @returns {boolean}
+   */
+  isReadOnly() {
+    return !1;
+  }
+  /**
    * 그리드를 파괴할 때 호출된다. 그리드 바깥(document 등)에 만든 요소가 있으면 여기서 제거한다.
    */
   destroy() {
@@ -297,7 +306,7 @@ function V(e, t, i) {
   }
   return { list: s, map: l };
 }
-function P(e, t, i) {
+function O(e, t, i) {
   const l = p(e) ? B(e || "", t) : Array.isArray(e) ? e : [e], n = new Set(l.map(String));
   if (n.has(I))
     return [...i.values()];
@@ -308,7 +317,7 @@ function P(e, t, i) {
   }
   return s;
 }
-class O extends M {
+class P extends M {
   constructor(t, i) {
     super(t, i), this.listItems = [];
     const l = this.field.editRenderer, n = _(l), s = D(l);
@@ -352,7 +361,7 @@ class O extends M {
     this.tooltip(a, c), a.textContent = c;
   }
   getLabel(t) {
-    return P(t, this.valueDelimiter, this.valueLabelMap);
+    return O(t, this.valueDelimiter, this.valueLabelMap);
   }
   initEvent(t) {
     this.cfg.eventManager.on({ el: t, type: "click" }, (i) => {
@@ -394,7 +403,7 @@ function U(e, t) {
       if (typeof s == "string") return s;
       if (s?.hide) return "";
       if (s?.label !== void 0) return m(s.label);
-      if (l instanceof O) {
+      if (l instanceof P) {
         let r = l.getLabel(n);
         if (r.length === 0 && i.defaultValue && (r = l.getLabel(i.defaultValue)), r.length > 0) return r.join(i.editRenderer?.listItem?.delimiter ?? ",");
       }

@@ -46,6 +46,8 @@ export declare class CellClickHandler extends BasePointerHandler {
     onActivate(_session: PointerSession): void;
     onPointerMove(session: PointerSession): void;
     protected startAutoScroll(selection?: boolean): void;
+    /** 드래그 자동 스크롤로 화면이 움직인 직후 호출된다. 하위 클래스가 위치를 다시 계산할 때 쓴다. */
+    protected onAutoScrolled(): void;
     /** 드래그 자동 스크롤이 남아 있으면 멈춘다. */
     destroy(): void;
     protected stopAutoScroll(): void;

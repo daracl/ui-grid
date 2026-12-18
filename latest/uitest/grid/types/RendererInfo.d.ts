@@ -53,6 +53,13 @@ export interface ViewRendererInfo extends RendererInfo {
     minimum: number;
     maximum: number;
   };
+
+  /** switch: 켜짐으로 볼 값. 기본값은 true 이다. */
+  trueValue?: string | boolean;
+  /** switch: 꺼짐으로 볼 값. 기본값은 false 이다. */
+  falseValue?: string | boolean;
+  /** switch: 값을 label 로 표시할지 여부 */
+  showLabel?: boolean;
 }
 
 export interface EditRendererInfo extends RendererInfo {

@@ -712,7 +712,9 @@ export interface BodyOptions {
 
 export interface RowMoveEventParams {
   moveItems: any[];
+  /** 기준 행의 화면 row index. 계산된 위치가 없으면 -1 */
   dropItemIdx: number;
+  /** 기준 행의 앞·뒤. inside(자식으로 넣기)는 tree 에서 allowChangeParent 가 true 일 때만 전달된다. */
   position: 'before' | 'after' | 'inside';
 }
 /**
@@ -878,14 +880,17 @@ export interface RowMoveOptions {
 
   /**
    * 드래그 가능 여부를 동적으로 제어
+   * false 를 반환한 행은 드래그되지 않는다(여러 행을 함께 옮길 때 하나라도 false 이면 드래그하지 않는다).
    * @param rowData 현재 row 데이터
    * @param rowIndex row index
    */
   draggable?: (rowData: any, rowIndex: number) => boolean;
 
   /**
-   * 다른 parent(row)로 이동 허용 여부
-   * tree 구조를 고려한 옵션
+   * 다른 parent(row)로 이동 허용 여부 (tree 전용, 기본값 false)
+   * - false: 같은 부모 안에서 순서만 바꿀 수 있다.
+   * - true: 다른 부모로 옮길 수 있고, 행 가운데에 놓으면 그 행의 자식(inside)으로 들어간다.
+   * 어느 경우에도 노드는 자손과 함께 옮겨지며 자기 자손 쪽으로는 옮길 수 없다.
    */
   allowChangeParent?: boolean;
 
@@ -933,6 +938,8 @@ export interface RowMoveOptions {
    * @param params.position 드랍 위치
    * @returns void
    * - 드래그가 종료된 후에 호출되는 콜백 함수로, 드롭 성공 여부와 관계없이 항상 호출됨
+   * - dragStart 가 false 를 반환해 드래그가 시작되지 않은 경우에는 호출되지 않음
+   * - dropItemIdx·position 은 drop 콜백과 같은 값(놓은 기준 행의 번호와 위치)
    * - 예: 드래그 종료 시점에 리소스 정리, 상태 초기화 등의 작업 수행 가능
    */
   dragEnd?: (params: RowMoveEventParams) => boolean | void;
