@@ -578,6 +578,11 @@ export abstract class DataManager {
     return true;
   }
 
+  /** 사용자 정렬이 적용된 상태인지 여부 */
+  protected isSortApplied(): boolean {
+    return this.sortOrders.length > 0;
+  }
+
   protected getSortBaseItems() {
     return this.sortBaseItems;
   }

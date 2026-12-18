@@ -1,5 +1,5 @@
 import type { AddHistoryChange, HistoryEntry, RemoveHistoryChange } from './HistoryManager';
-import type { ItemStatus } from '@/constants';
+import type { ItemStatus, MovePosition } from '@/constants';
 import type {
   AddRowOptions,
   CURRENT_MATCH_INFO,
@@ -15,7 +15,7 @@ import type {
 import type { GridOptions, SortOption } from '@/types/GridOptions';
 import type { FieldSortInfo } from '@/types/Header';
 import type { GridMain } from '@/view/GridMain';
-import { ItemStatusMap, ROW_FIELD, SearchDirectionMap } from '@/constants';
+import { ItemStatusMap, MovePositionMap, ROW_FIELD, SearchDirectionMap } from '@/constants';
 import { excludeParentCycles } from '@/util/rowInputUtils';
 import { gridDataSearch } from '@/util/searchUtils';
 import { DataManager } from './DataManager';
@@ -41,6 +41,12 @@ const ROOT_PARENT_ID = 'dg$root';
  */
 const isRootParentId = (parentId: unknown): boolean =>
   parentId == null || parentId === ROOT_PARENT_ID || (typeof parentId === 'string' && parentId.trim() === '');
+
+/** 노드 이동 확인용 색인 */
+export interface TreeMoveIndex {
+  byId: Map<RowId, TreeViewItem>;
+  order: Map<RowId, number>;
+}
 
 export class TreeDataManager extends DataManager {
   private readonly idViewItemMap = new Map<RowId, TreeViewItem>();
@@ -829,5 +835,236 @@ export class TreeDataManager extends DataManager {
     this.syncHistoryViewItems({ changes: [] }, false);
     this.refreshViewAfterMutation();
     return removedIds;
+  }
+
+  /**
+   * 이동할 노드를 정리한다.
+   * 없는 행은 빼고, 조상이 함께 선택된 노드는 조상을 따라가므로 제외하며, 트리 순서로 정렬한다.
+   *
+   * @param ids 이동할 행 ID 배열
+   * @param byId 전체 노드 조회용 Map
+   * @param order 트리 순서(행 ID → 순번)
+   * @returns 실제로 옮길 최상위 노드 배열
+   */
+  private resolveMoveNodes(ids: RowId[], byId: Map<RowId, TreeViewItem>, order: Map<RowId, number>): TreeViewItem[] {
+    const idSet = new Set(ids);
+    const nodes: TreeViewItem[] = [];
+
+    for (const id of idSet) {
+      const node = byId.get(id);
+      if (!node) continue;
+
+      let ancestor = byId.get(node.pid);
+      while (ancestor && !idSet.has(ancestor.id)) ancestor = byId.get(ancestor.pid);
+      if (!ancestor) nodes.push(node);
+    }
+
+    return nodes.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  }
+
+  /**
+   * 노드 이동 계획을 세운다. 이동할 수 없으면 undefined 를 반환한다.
+   *
+   * - 자기 자신이나 자기 자손 안으로는 옮길 수 없다.
+   * - allowChangeParent 가 false 이면 같은 부모 안에서만 옮길 수 있다.
+   * - 아직 하위를 불러오지 않은 지연 로딩 노드 안으로는 옮길 수 없다.
+   *
+   * @param ids 이동할 행 ID 배열
+   * @param targetId 기준 행 ID
+   * @param position 기준 행의 앞(before)·뒤(after)·안(inside)
+   * @param allowChangeParent 부모 변경 허용 여부
+   */
+  private planMoveNodes(
+    ids: RowId[],
+    targetId: RowId,
+    position: MovePosition,
+    allowChangeParent: boolean,
+    index: TreeMoveIndex = this.createMoveIndex(),
+  ) {
+    const { byId, order } = index;
+
+    const target = byId.get(targetId);
+    const nodes = this.resolveMoveNodes(ids, byId, order);
+    if (!target || nodes.length === 0) return undefined;
+
+    // 기준 행이 이동 대상이거나 이동 대상의 자손이면 이동할 수 없다.
+    const moveSet = new Set(nodes.map((node) => node.id));
+    for (let current: TreeViewItem | undefined = target; current; current = byId.get(current.pid)) {
+      if (moveSet.has(current.id)) return undefined;
+    }
+
+    const inside = position === MovePositionMap.INSIDE;
+    if (inside && (target.loadState === 'none' || target.loadState === 'loading' || target.loadState === 'error')) {
+      return undefined;
+    }
+
+    const parent = inside ? target : byId.get(target.pid);
+    const parentId: RowId = parent ? parent.id : ROOT_PARENT_ID;
+    const sameParent = (node: TreeViewItem) => (byId.has(node.pid) ? node.pid : ROOT_PARENT_ID) === parentId;
+
+    const keepParent = nodes.every(sameParent);
+    if (!allowChangeParent && !keepParent) return undefined;
+
+    // 정렬 중에는 형제 순서를 정렬이 정하므로 같은 부모 안에서의 순서 변경은 의미가 없다.
+    if (keepParent && this.isSortApplied()) return undefined;
+
+    // 이미 그 자리에 있으면 옮길 것이 없다.
+    const siblings = parent ? parent.children ?? [] : this.originalTreeItems;
+    const rest = siblings.filter((node) => !moveSet.has(node.id));
+    let insertIndex = rest.length;
+    if (!inside) {
+      const targetIndex = rest.indexOf(target);
+      insertIndex = position === MovePositionMap.BEFORE ? targetIndex : targetIndex + 1;
+    }
+    const moved = [...rest.slice(0, insertIndex), ...nodes, ...rest.slice(insertIndex)];
+    const unchanged = moved.length === siblings.length && moved.every((node, index) => node === siblings[index]);
+    if (unchanged) return undefined;
+
+    return { nodes, parent, parentId, moved, byId };
+  }
+
+  /**
+   * 노드 이동 확인에 쓰는 색인(행 ID → 노드, 행 ID → 트리 순번)을 만든다.
+   * 전체 노드를 한 번 순회하므로 드래그를 시작할 때 한 번 만들어 canMoveNodes 에 넘긴다.
+   * 트리 구조가 바뀌면 다시 만들어야 한다.
+   */
+  public createMoveIndex(): TreeMoveIndex {
+    const byId = new Map<RowId, TreeViewItem>();
+    const order = new Map<RowId, number>();
+    this.getOriginalTreeViewItems().forEach((node, index) => {
+      byId.set(node.id, node);
+      order.set(node.id, index);
+    });
+    return { byId, order };
+  }
+
+  /**
+   * 지정한 행으로 끝나는 조상들을 가까운 순서로 반환한다.
+   * 행이 부모의 마지막 자식이면 화면에서 "그 행의 뒤"와 "부모의 뒤"가 같은 자리이므로,
+   * 드롭 위치를 해석할 때 함께 후보로 쓴다.
+   *
+   * @param rowId 행 ID
+   * @returns 조상 행 ID 배열(가까운 조상부터)
+   */
+  public getTrailingAncestorIds(rowId: RowId): RowId[] {
+    const result: RowId[] = [];
+    let node = this.idViewItemMap.get(rowId);
+
+    while (node) {
+      const parent = this.idViewItemMap.get(node.pid);
+      const siblings = parent?.children;
+      if (!parent || !siblings || siblings[siblings.length - 1] !== node) break;
+      result.push(parent.id);
+      node = parent;
+    }
+
+    return result;
+  }
+
+  /**
+   * 노드를 지정한 위치로 옮길 수 있는지 확인한다.
+   *
+   * @param ids 이동할 행 ID 배열
+   * @param targetId 기준 행 ID
+   * @param position 기준 행의 앞(before)·뒤(after)·안(inside)
+   * @param allowChangeParent 부모 변경 허용 여부
+   * @param index createMoveIndex 로 미리 만든 색인. 같은 드래그에서 여러 번 확인할 때 넘기면 전체 순회를 줄인다.
+   * @returns 옮길 수 있으면 true
+   */
+  public canMoveNodes(
+    ids: RowId[],
+    targetId: RowId,
+    position: MovePosition,
+    allowChangeParent = false,
+    index?: TreeMoveIndex,
+  ): boolean {
+    return this.planMoveNodes(ids, targetId, position, allowChangeParent, index) !== undefined;
+  }
+
+  /**
+   * 노드를 자손과 함께 지정한 위치로 옮긴다.
+   * 트리 구조(부모·깊이·형제 순서)와 원본 행의 부모 ID 필드를 함께 바꾼다. History 에는 기록하지 않는다.
+   *
+   * @param ids 이동할 행 ID 배열. 조상이 함께 들어 있는 노드는 조상을 따라간다.
+   * @param targetId 기준 행 ID
+   * @param position 기준 행의 앞(before)·뒤(after)·안(inside, 마지막 자식으로 추가)
+   * @param allowChangeParent 부모 변경 허용 여부
+   * @returns 실제로 옮긴 최상위 행 ID 배열. 옮기지 못했으면 빈 배열
+   */
+  public moveNodes(ids: RowId[], targetId: RowId, position: MovePosition, allowChangeParent = false): RowId[] {
+    const plan = this.planMoveNodes(ids, targetId, position, allowChangeParent);
+    if (!plan) return [];
+
+    const { nodes, parent, parentId, moved, byId } = plan;
+    const moveSet = new Set(nodes.map((node) => node.id));
+    const sorted = this.isSortApplied();
+
+    // 1. 이전 부모에서 떼어 낸다.
+    const oldParents = new Set<TreeViewItem>();
+    for (const node of nodes) {
+      const oldParent = byId.get(node.pid);
+      if (oldParent && oldParent !== parent) oldParents.add(oldParent);
+    }
+    this.originalTreeItems = this.originalTreeItems.filter((node) => !moveSet.has(node.id));
+    for (const oldParent of oldParents) {
+      oldParent.children = (oldParent.children ?? []).filter((node) => !moveSet.has(node.id));
+      if (!sorted) {
+        oldParent.children.forEach((node, index) => {
+          node.sortOrder = index;
+        });
+      }
+      if (oldParent.children.length === 0) {
+        oldParent.isLeaf = true;
+        oldParent.expanded = 0;
+      }
+    }
+
+    // 2. 새 위치에 넣는다.
+    if (parent) {
+      parent.children = moved;
+      parent.isLeaf = false;
+      // 안으로 넣은 행이 보이도록 부모를 펼친다.
+      if (position === MovePositionMap.INSIDE) parent.expanded = EXPAND_TYPE.USER;
+    } else {
+      this.originalTreeItems = moved;
+    }
+    if (sorted) {
+      // 정렬 중에는 배열 순서가 정렬 순서이므로 기존 형제의 원래 순번은 두고, 옮긴 노드만 맨 뒤 순번을 준다.
+      let last = moved.reduce((max, node) => (moveSet.has(node.id) ? max : Math.max(max, node.sortOrder ?? -1)), -1);
+      for (const node of nodes) node.sortOrder = ++last;
+    } else {
+      moved.forEach((node, index) => {
+        node.sortOrder = index;
+      });
+    }
+
+    // 3. 옮긴 노드와 자손의 부모·깊이를 고친다.
+    const parentItem = parent ? this.getRowItem(parent.id) : undefined;
+    const parentValue = parentItem ? parentItem[this.idKey] ?? parent!.id : null;
+    const writeParentField = this.opts.tree?.isFlatData === true;
+    const baseDepth = parent ? parent.depth + 1 : 0;
+
+    const updateDepth = (node: TreeViewItem, depth: number) => {
+      node.depth = depth;
+      const item = this.getRowItem(node.id);
+      if (item) item[ROW_FIELD.DEPTH] = depth;
+      for (const child of node.children ?? []) updateDepth(child, depth + 1);
+    };
+
+    for (const node of nodes) {
+      const item = this.getRowItem(node.id);
+      // 부모 ID 필드는 평탄 데이터이거나 이미 그 필드를 가진 행에만 기록한다.
+      if (node.pid !== parentId && item && (writeParentField || this.pidKey in item)) {
+        item[this.pidKey] = parentValue;
+      }
+      node.pid = parentId;
+      updateDepth(node, baseDepth);
+    }
+
+    // 4. 화면 갱신
+    this.setOriginalViewItems(this.getOriginalTreeViewItems());
+    this.refreshViewAfterMutation();
+
+    return nodes.map((node) => node.id);
   }
 }

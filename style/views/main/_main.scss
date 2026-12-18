@@ -169,6 +169,14 @@
     &.dg-drop-forbidden {
       background-color: #d95959 !important;
     }
+
+    // 트리: 행 안(자식)으로 넣을 때는 선 대신 행 전체를 테두리로 감싼다. 높이는 행 높이로 지정한다.
+    &.dg-drop-inside {
+      box-sizing: border-box;
+      border: 2px solid #8a8a8a;
+      background-color: rgb(138 138 138 / 15%) !important;
+      pointer-events: none;
+    }
   }
 
   /* main scroll */

@@ -274,12 +274,18 @@ export class CellClickHandler extends BasePointerHandler {
         }
 
         body.dataDraw('dragscroll');
+        this.onAutoScrolled();
       }
 
       this.dragAnimationId = requestAnimationFrame(loop);
     };
 
     this.dragAnimationId = requestAnimationFrame(loop);
+  }
+
+  /** 드래그 자동 스크롤로 화면이 움직인 직후 호출된다. 하위 클래스가 위치를 다시 계산할 때 쓴다. */
+  protected onAutoScrolled(): void {
+    // 기본 동작 없음
   }
 
   /** 드래그 자동 스크롤이 남아 있으면 멈춘다. */
