@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="./asset/examples.css" />
+  <meta charset="utf-8" />
+  <title>행 높이</title>
+  <script src="./data/businessFixtures.js"></script>
+  <style>
+    /* 버튼·입력 모양은 examples.css 공통 스타일을 따르고, 선택 상태와 배치만 지정한다. */
+    .row-height-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .example-page .example-content .row-height-controls button[aria-pressed='true'] {
+      border-color: #365fe5;
+      background: #365fe5;
+      color: #fff;
+    }
+
+    .example-page .example-content .row-height-controls input {
+      width: 72px;
+    }
+
+    .row-height-controls .hint {
+      margin-left: 8px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+
+<body class="example-page">
+  <header class="page-header"><div><a href="./index.html">DaraGrid / UI 테스트</a><h1>행 높이</h1></div><a href="./builder/builder.html">그리드 빌더 →</a></header>
+  <section class="example-content" aria-label="예제 미리보기">
+    <div class="row-height-controls">
+      <span>body.row.height</span>
+      <button type="button" data-height="22">22</button>
+      <button type="button" data-height="26">26 (기본)</button>
+      <button type="button" data-height="30">30</button>
+      <button type="button" data-height="36">36</button>
+      <label>직접 입력 <input id="customHeight" type="number" min="1" value="18" /></label>
+      <button type="button" id="applyCustom">적용</button>
+      <span id="appliedHeight" class="hint"></span>
+    </div>
+    <div class="grid-view-area">
+      <div id="sample" style="width: 100%"></div>
+    </div>
+  </section>
+</body>
+
+</html>
+<script src="./data/sampleConfig.js" type="text/javascript"></script>
+<script type="module" src="/src/index.ts"></script>
+
+<script src="./asset/pages/rowHeight.js"></script>

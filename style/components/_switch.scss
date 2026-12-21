@@ -55,7 +55,9 @@
       &::before {
         content: '';
         position: absolute;
-        top: 3px;
+        // 슬라이더 높이가 바뀌어도 thumb 이 세로 가운데에 오도록 한다(19px 일 때 기존 top: 3px 과 같다).
+        top: 50%;
+        transform: translateY(-50%);
         left: var(--dg-thumb-gap);
         width: var(--dg-thumb-size);
         height: 13px;

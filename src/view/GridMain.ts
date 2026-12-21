@@ -311,6 +311,8 @@ export class GridMain {
     this.rendererLayerElement = this.gridElement.find('.dg-layers');
 
     this.mainElement = new DaraElement(this.gridElement.find('.dg-main'));
+    // 셀 안 상자형 요소(dropdown·button 등)가 행 높이에 맞춰 크기를 줄일 수 있게 전달한다.
+    this.mainElement.getElement().style.setProperty('--dg-row-height', `${cfg.rowHeight}px`);
 
     const hoverClassName = opts.hoverMode ? HoverModeMap[opts.hoverMode] ?? HoverModeMap.cell : HoverModeMap.cell;
 

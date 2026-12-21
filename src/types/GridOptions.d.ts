@@ -693,7 +693,7 @@ export interface BodyOptions {
    */
   row: {
     /**
-     * row 높이
+     * row 높이(px). 기본 26, 최소 22 (더 작은 값은 22로 적용)
      */
     height: number;
 

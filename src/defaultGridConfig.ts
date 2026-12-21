@@ -90,7 +90,8 @@ export function initConfig(opts: GridOptions): Config {
       orginLeafHeaderKeyMap: {},
     },
     cellWidths: [],
-    rowHeight: Math.max(opts.body.row.height ?? 26, 26),
+    // 셀 내용(최소 20px)과 하단 테두리가 들어가는 22px 을 최소 행 높이로 한다.
+    rowHeight: Math.max(opts.body.row.height ?? 26, 22),
     enabledSortButton: opts.header?.sort.enabled,
     sort: { orders: [] },
     paging: pagingInfo,

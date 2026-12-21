@@ -115,8 +115,14 @@
           height: 12px;
           cursor: pointer;
           position: absolute;
-          top: 0;
-          left: 0;
+          // 모서리에 붙지 않게 살짝 띄운다.
+          top: 3px;
+          left: 3px;
+
+          // 인라인 svg 가 글자 기준선만큼 아래로 밀려 아이콘 상자 밖으로 나가지 않게 한다.
+          > svg {
+            display: block;
+          }
 
           &.dg-on {
             > svg {

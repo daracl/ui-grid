@@ -88,9 +88,28 @@
                 align-items: flex-start;
               }
 
+              // 체크박스·라디오: inline-block 기준선 정렬로 아래로 밀리지 않게 줄 위쪽에 붙이고,
+              // 글자 줄 높이(19px)와 같은 상자 안에서 세로 가운데 정렬한다.
+              .dg-choice {
+                vertical-align: top;
+              }
+
               .dg-choice-item {
                 margin: 0 !important;
-                padding-top: 3px !important;
+                min-height: 19px;
+              }
+
+              // 테두리가 있는 상자형 렌더러는 글자 보정용 위쪽 패딩 없이 세로 가운데 정렬한다.
+              &.dg-dropdown,
+              &.dg-button,
+              &.dg-switch {
+                padding-top: 0;
+                align-items: center;
+              }
+
+              // switch 는 기본 19px, 행이 낮으면 위아래 여백을 남기도록 줄인다(--dg-row-height 는 GridMain 이 지정).
+              &.dg-switch .dg-slider {
+                height: min(19px, calc(var(--dg-row-height, 26px) - 5px));
               }
             }
 
@@ -116,10 +135,16 @@
               }
             }
 
-            &.dg-start-cell {
-              -webkit-box-shadow: inset 0 0 0 1.3px themes.themed(selected-border-color);
-              -moz-box-shadow: inset 0 0 0 1.3px themes.themed(selected-border-color);
+            // 시작 셀 테두리는 셀 내용 위에 덧그린다.
+            // td 의 inset box-shadow 는 자식 아래에 칠해져, 배경이 있는 렌더러(background-color: inherit)가
+            // 셀 가장자리까지 닿는 낮은 행(22px)에서는 테두리가 가려진다.
+            &.dg-start-cell::after {
+              content: '';
+              position: absolute;
+              inset: 0;
+              z-index: 1;
               box-shadow: inset 0 0 0 1.3px themes.themed(selected-border-color);
+              pointer-events: none;
             }
 
             .dg-cell-click {

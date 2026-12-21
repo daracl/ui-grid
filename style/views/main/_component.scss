@@ -63,7 +63,12 @@
     }
 
     > .dg-cell-content {
-      padding: 1px 10px;
+      display: inline-flex;
+      align-items: center;
+      // 기본 19px(switch 와 같음), 행이 낮으면 위아래 여백을 남기도록 줄인다(--dg-row-height 는 GridMain 이 지정).
+      min-height: min(19px, calc(var(--dg-row-height, 26px) - 5px));
+      line-height: 14px;
+      padding: 0 10px;
       border: 1px solid themes.themed(border-color);
       border-radius: 3px;
       background-color: themes.themed(button-bg);
@@ -114,8 +119,12 @@
   .dg-bar {
     .dg-bar-fill {
       position: absolute;
-      top: 0;
-      bottom: 0;
+      // 기본 19px(switch 와 같음), 행이 낮으면 위아래 여백을 남기도록 줄이고 세로 가운데에 둔다(--dg-row-height 는 GridMain 이 지정).
+      // 셀 높이를 꽉 채우면 낮은 행(22px)에서 윗행 경계에 붙어 잘려 보인다.
+      // transform 으로 옮기면 픽셀에 맞춰지지 않아 위로 치우쳐 그려지므로 top 을 계산해 둔다.
+      --dg-bar-height: min(19px, calc(var(--dg-row-height, 26px) - 5px));
+      top: calc(50% - var(--dg-bar-height) / 2);
+      height: var(--dg-bar-height);
       transition: all 0.1s ease;
       border-radius: 2px;
       z-index: 1;
@@ -165,14 +174,20 @@
     margin: 0 2px !important;
 
     .dg-cell-content {
-      padding: 2px;
+      padding: 0 2px;
       width: 100%;
-      min-height: 20px;
+      // 기본 19px(switch 와 같음), 행이 낮으면 위아래 여백을 남기도록 줄인다(--dg-row-height 는 GridMain 이 지정).
+      min-height: min(19px, calc(var(--dg-row-height, 26px) - 5px));
       border: 1px solid themes.themed(border-color);
       cursor: pointer;
       display: flex;
       align-items: center;
       position: relative;
+
+      // 전역 * 규칙(line-height: 1.6em)이 상자 높이를 키우지 않게 자식에 직접 지정한다.
+      > * {
+        line-height: 14px;
+      }
 
       .dg-cell-content-label {
         flex: 1;

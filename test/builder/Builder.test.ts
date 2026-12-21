@@ -280,6 +280,18 @@ describe('view/builder', () => {
       expect(cfg.dimensions.mainSummaryHeight).toBe(40 + 2);
     });
 
+    it('행 높이는 기본 26, 최소 22로 적용하고 본문에 --dg-row-height 로 전달한다', () => {
+      const rowHeightOf = (height?: number) => {
+        const { cfg, main } = create(height === undefined ? {} : { body: { row: { height } } });
+        return { rowHeight: cfg.rowHeight, cssVar: main.getMainElement().getElement().style.getPropertyValue('--dg-row-height') };
+      };
+
+      expect(rowHeightOf()).toEqual({ rowHeight: 26, cssVar: '26px' });
+      expect(rowHeightOf(22)).toEqual({ rowHeight: 22, cssVar: '22px' });
+      expect(rowHeightOf(18)).toEqual({ rowHeight: 22, cssVar: '22px' });
+      expect(rowHeightOf(40)).toEqual({ rowHeight: 40, cssVar: '40px' });
+    });
+
     it('disableVerticalScroll이면 그리드 높이가 행 수에 맞춰지고 세로 스크롤은 꺼진다', () => {
       const { cfg } = create({ height: 600, scroll: { vertical: { enabled: false } } });
 
