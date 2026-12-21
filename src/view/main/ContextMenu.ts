@@ -29,6 +29,8 @@ export class ContextMenu {
 
   private readonly contextData: Map<string, ContextMenuItem> = new Map();
   private exportBusy = false;
+  /** disableItem 콜백으로 비활성화한 항목. 다음 오픈 때 복원한다. */
+  private dynamicDisabledItems: HTMLElement[] = [];
 
   constructor(gridMain: GridMain) {
     this.gridMain = gridMain;
@@ -103,17 +105,7 @@ export class ContextMenu {
       removeClass(this.contextElement.finds(`.dg-submenu-item.${CONTEXT_MENU_ON}`), CONTEXT_MENU_ON);
 
       if (isDisableItemKeyFn) {
-        const disableItem = contextOpts.disableItem(contextOpts.items);
-        if (disableItem) {
-          const disableItemLen = disableItem.length;
-          let item;
-          if (disableItemLen > 0) {
-            for (let i = 0; i < disableItemLen; i++) {
-              item = disableItem[i];
-              addClass(this.contextElement.find(`[context-key="${item.depth}_${item.key}"]`), 'disabled');
-            }
-          }
-        }
+        this.applyDisableItems(contextOpts.disableItem(contextOpts.items));
       }
 
       const targetElement = e.target as HTMLElement;
@@ -191,6 +183,37 @@ export class ContextMenu {
         fnContextCallback(clickItem, result);
       }
     });
+  }
+
+  /**
+   * disableItem 콜백 결과로 메뉴 항목을 비활성화한다.
+   *
+   * 결과 항목은 `{ key, depth? }` 또는 key 문자열이다. depth 를 생략하면 같은 key 를 가진 모든 단계의 항목에 적용한다.
+   * 이전 오픈 때 비활성화한 항목은 먼저 복원하고, `disabled: true` 로 설정한 항목은 그대로 둔다.
+   */
+  private applyDisableItems(disableItems: unknown) {
+    this.dynamicDisabledItems.forEach((element) => setMenuItemDisabled(element, false));
+    this.dynamicDisabledItems = [];
+
+    if (!Array.isArray(disableItems) || disableItems.length < 1) return;
+
+    const menuItems = Array.from(this.contextElement.getElement().querySelectorAll<HTMLElement>('li[data-menu-key]'));
+
+    for (const target of disableItems) {
+      const key = typeof target === 'string' ? target : target?.key;
+      if (key == null) continue;
+      const depth = typeof target === 'string' ? undefined : target?.depth;
+
+      for (const element of menuItems) {
+        if (element.dataset.menuKey !== String(key)) continue;
+        if (depth != null && element.dataset.menuDepth !== String(depth)) continue;
+        // 이미 비활성(정적 disabled 또는 앞선 결과)인 항목은 건드리지 않는다.
+        if (element.classList.contains('disabled')) continue;
+
+        setMenuItemDisabled(element, true);
+        this.dynamicDisabledItems.push(element);
+      }
+    }
   }
 
   /** 키 전용 설정에 기본 라벨·콜백을 채워 기존 메뉴 실행 경로에 전달한다. */
@@ -315,7 +338,7 @@ export class ContextMenu {
 
     const dateLen = data.length;
 
-    let itemKey, classNames;
+    let itemKey, classNames, menuKeyAttrs;
     for (let i = 0; i < dateLen; i++) {
       const item = data[i];
 
@@ -332,11 +355,16 @@ export class ContextMenu {
         continue;
       }
 
+      // disableItem 콜백이 key·depth 로 항목을 찾을 수 있게 표시한다.
+      menuKeyAttrs = `data-menu-key="${replaceXss(String(item.key ?? ''))}" data-menu-depth="${depth}"`;
+
       if (item.checkbox === true) {
-        htmlTemplate.push(html`<li class="dg-contextmenu-check ${classNames}">
+        const checkedAttr = item.checked === true ? ' checked' : '';
+        const disabledAttr = item.disabled === true ? ' disabled' : '';
+        htmlTemplate.push(html`<li class="dg-contextmenu-check ${classNames}" ${menuKeyAttrs}>
           <a tabindex="-1">
             <label
-              ><input type="checkbox" data-item-key="${replaceXss(String(item.key ?? ''))}" />
+              ><input type="checkbox" data-item-key="${replaceXss(String(item.key ?? ''))}"${checkedAttr}${disabledAttr} />
               <span>${replaceXss(String(item.label ?? ''))}</span>
             </label></a
           >
@@ -350,6 +378,7 @@ export class ContextMenu {
         htmlTemplate.push(html`<li
           class="dg-contextmenu-item dg-submenu-item ${classNames}"
           data-item-key="${replaceXss(itemKey)}"
+          ${menuKeyAttrs}
         >
           <a tabindex="-1">
             <span class="dg-contextmenu-label">${replaceXss(String(item.label ?? ''))}</span>
@@ -363,15 +392,21 @@ export class ContextMenu {
         const hotkeyHtm = !isUndefined(item.hotkey)
           ? `<span class="dg-contextmenu-hotkey">${replaceXss(String(item.hotkey))}</span>`
           : '';
-        htmlTemplate.push(html`<li class="dg-contextmenu-item ${classNames}" data-item-key="${replaceXss(itemKey)}">
+        htmlTemplate.push(html`<li class="dg-contextmenu-item ${classNames}" data-item-key="${replaceXss(itemKey)}" ${menuKeyAttrs}>
           <a tabindex="-1">
             <span class="dg-contextmenu-label">${replaceXss(String(item.label ?? ''))}</span>${hotkeyHtm}
           </a>
         </li>`);
       }
-      htmlTemplate.push('</li>');
     }
 
     return htmlTemplate.join('');
   }
+}
+
+/** 메뉴 항목의 비활성 상태를 바꾸고, 체크박스 항목이면 input 도 함께 막는다. */
+function setMenuItemDisabled(element: HTMLElement, disabled: boolean) {
+  element.classList.toggle('disabled', disabled);
+  const checkbox = element.querySelector<HTMLInputElement>(':scope > a input[type="checkbox"]');
+  if (checkbox) checkbox.disabled = disabled;
 }

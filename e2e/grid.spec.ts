@@ -52,6 +52,42 @@ test.describe('그리드 기본 동작', () => {
     const names = await page.evaluate(() => (window as any).grid.getSelectedRows().map((row: any) => row.name));
     expect(names).toEqual(['가', '나', '라']);
   });
+
+  test('Ctrl+클릭으로 떨어진 셀을 선택하면 그 사이 행은 선택 행에 포함하지 않는다', async ({ page }) => {
+    await createGrid(page, () => ({ selectionMode: 'multiCell' }));
+
+    await cell(page, 3, COL.name).click();
+    await cell(page, 1, COL.name).click({ modifiers: ['Control'] });
+    await expect(cell(page, 2, COL.name)).not.toHaveClass(/dg-selection/);
+
+    const selected = await page.evaluate(() => {
+      const grid = (window as any).grid;
+      return {
+        names: grid.getSelectedRows().map((row: any) => row.name),
+        idNames: grid.getSelectedRowIds().map((id: any) => grid.getItemById(id)?.name),
+      };
+    });
+    // 선택 순서와 관계없이 화면 순서로 반환한다
+    expect(selected.names).toEqual(['가', '라']);
+    expect(selected.idNames).toEqual(['가', '라']);
+  });
+
+  test('Ctrl+A 로 전체 선택하면 모든 행을 선택 행으로 반환한다', async ({ page }) => {
+    await createGrid(page, () => ({ selectionMode: 'multiCell' }));
+
+    await cell(page, 1, COL.name).click();
+    await page.keyboard.press('Control+a');
+
+    const result = await page.evaluate(() => {
+      const grid = (window as any).grid;
+      return {
+        names: grid.getSelectedRows().map((row: any) => row.name),
+        idCount: grid.getSelectedRowIds().length,
+      };
+    });
+    expect(result.names).toEqual(['다', '가', '나', '라', '마']);
+    expect(result.idCount).toBe(5);
+  });
 });
 
 test.describe('편집', () => {

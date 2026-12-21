@@ -15,7 +15,10 @@ export interface ContextMenuOptions {
    */
   beforeActivate: OptionCallback;
   /**
-   * 컨텍스트 메뉴 오픈시 disable item
+   * 컨텍스트 메뉴를 열 때마다 호출해 비활성화할 항목을 반환한다.
+   *
+   * 반환값은 `{ key, depth? }` 또는 key 문자열의 배열이다. depth(최상위 0)를 생략하면 같은 key 의 모든 단계 항목에 적용한다.
+   * 이전에 비활성화한 항목은 다음 오픈 때 복원된다.
    */
   disableItem: OptionCallback;
   /**
@@ -72,6 +75,10 @@ export interface ContextMenuItem {
    * checkbox
    */
   checkbox?: boolean;
+  /**
+   * checkbox 항목의 초기 체크 여부
+   */
+  checked?: boolean;
 
   /**
    * click callback

@@ -1,6 +1,6 @@
 import type { Config, Selection, SelectionRange } from '@t/GridConfig';
 import type { GridOptions } from '@t/GridOptions';
-import type { RowId } from '@/types/Common';
+import type { RowId, ViewItem } from '@/types/Common';
 import type { GridMain } from '@/view/GridMain';
 import { BodyCellStyleMap, SelectionModeMap } from '@/constants';
 import { hasClass } from '@/util/domUtils';
@@ -441,58 +441,40 @@ export class SelectionInfo {
     };
   }
 
-  public selectionRows(): any[] {
-    const { dataManager, selection, dataInfo } = this.config;
-    const viewItems = dataManager.getViewItems();
+  /**
+   * 실제로 선택된 행의 viewItem 을 화면 순서로 반환한다.
+   *
+   * 여러 범위를 떨어뜨려 선택한 경우 범위 사이의 행은 포함하지 않으며(rowLine 기준),
+   * 전체 선택(Ctrl+A) 상태이면 모든 행을 반환한다. 그룹 가상 행은 제외한다.
+   */
+  private selectedViewItems(): ViewItem[] {
+    const { dataManager, dataInfo } = this.config;
 
     if (dataInfo.rowLength < 1) {
       return [];
     }
 
-    const startIdx = selection.minIdx;
-    const endIdx = selection.maxIdx;
+    const viewItems = dataManager.getViewItems();
+    const isRealRow = (viewItem: ViewItem | undefined): viewItem is ViewItem => !!viewItem && !viewItem.groupRowType;
 
-    if (startIdx < 0 || endIdx < 0) {
-      return [];
+    if (this.isAllSelect()) {
+      return viewItems.filter(isRealRow);
     }
 
-    const result: any[] = [];
+    // rowLine 은 최신 범위부터 채워지므로 화면 순서로 정렬한다.
+    return Array.from(this.rowLine)
+      .sort((a, b) => a - b)
+      .map((rowIdx) => viewItems[rowIdx])
+      .filter(isRealRow);
+  }
 
-    for (let i = startIdx; i <= endIdx; i++) {
-      const viewItem = viewItems[i];
-      if (viewItem.groupRowType) continue;
-      const item = dataManager.getRowItem(viewItem.id);
-
-      result.push(item);
-    }
-
-    return result;
+  public selectionRows(): any[] {
+    const { dataManager } = this.config;
+    return this.selectedViewItems().map((viewItem) => dataManager.getRowItem(viewItem.id));
   }
 
   public selectionRowIds(): any[] {
-    const { dataManager, selection, dataInfo } = this.config;
-    const viewItems = dataManager.getViewItems();
-
-    if (dataInfo.rowLength < 1) {
-      return [];
-    }
-
-    const itemLength = viewItems.length;
-
-    const startIdx = selection.minIdx;
-    const endIdx = selection.maxIdx;
-
-    if (startIdx < 0 || endIdx < 0 || startIdx >= itemLength) {
-      return [];
-    }
-
-    const result: RowId[] = [];
-
-    for (let i = startIdx; i <= endIdx; i++) {
-      if (viewItems[i] && !viewItems[i].groupRowType) result.push(viewItems[i].id);
-    }
-
-    return result;
+    return this.selectedViewItems().map((viewItem) => viewItem.id);
   }
 
   /**

@@ -67,6 +67,11 @@
           }
         }
       }
+
+      &.disabled > a {
+        opacity: 0.5;
+        pointer-events: none;
+      }
     }
 
     > .dg-contextmenu-item {
