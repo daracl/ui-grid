@@ -225,10 +225,18 @@
   /* aside row drag handle */
   .dg-row-drag-handle {
     cursor: move;
+    // 글꼴 글리프(≡)는 글꼴마다 세로 위치가 달라 아래로 치우치므로 1px 선 3개로 그린다.
+    // 높이는 홀수(7px)여야 짝수 행 높이(안쪽 홀수 px)에서도 가운데에 놓인다.
     &::before {
-      content: '\2261';
-      font-size: 18px;
-      color: themes.themed(font-color);
+      content: '';
+      display: block;
+      width: 12px;
+      height: 7px;
+      background-color: themes.themed(font-color);
+      -webkit-mask-image: linear-gradient(#000 0 1px, transparent 1px 3px);
+      mask-image: linear-gradient(#000 0 1px, transparent 1px 3px);
+      -webkit-mask-size: 100% 3px;
+      mask-size: 100% 3px;
     }
   }
 

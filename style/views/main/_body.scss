@@ -89,22 +89,36 @@
               }
 
               // 체크박스·라디오: inline-block 기준선 정렬로 아래로 밀리지 않게 줄 위쪽에 붙이고,
-              // 글자 줄 높이(19px)와 같은 상자 안에서 세로 가운데 정렬한다.
+              // 렌더러 높이(20px)와 같은 상자 안에서 세로 가운데 정렬한다(체크박스 칸은 아래에서 위쪽 패딩을 없앤다).
               .dg-choice {
                 vertical-align: top;
               }
 
               .dg-choice-item {
                 margin: 0 !important;
-                min-height: 19px;
+                min-height: 20px;
+
+                // 라벨(13px)의 전역 줄 높이(1.6em)가 상자를 키우지 않게 한다.
+                > .dg-label {
+                  line-height: 15px;
+                }
               }
 
-              // 테두리가 있는 상자형 렌더러는 글자 보정용 위쪽 패딩 없이 세로 가운데 정렬한다.
+              // 테두리가 있는 상자형 렌더러와 체크박스는 글자 보정용 위쪽 패딩 없이 세로 가운데 정렬한다.
               &.dg-dropdown,
               &.dg-button,
-              &.dg-switch {
+              &.dg-switch,
+              &.dg-checkbox {
                 padding-top: 0;
                 align-items: center;
+              }
+
+              // 행 이동 손잡이: 글자 기준선 대신 flex 로 셀 가운데에 놓는다.
+              &.dg-row-drag-handle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding-top: 0;
               }
 
               // switch 는 기본 19px, 행이 낮으면 위아래 여백을 남기도록 줄인다(--dg-row-height 는 GridMain 이 지정).
@@ -115,6 +129,11 @@
 
             &.dg-line-number {
               background-color: var(--dg-cell-bg-linenumber);
+            }
+
+            // 행 체크 칸도 체크박스 칸과 같이 위쪽 패딩 없이 둔다.
+            &.dg-row-check > .dg-cell-renderer {
+              padding-top: 0;
             }
             /*
             &.modifi-info {

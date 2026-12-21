@@ -32,8 +32,9 @@
 
       &:not(.dg-label-only) {
         .dg-indicator {
-          width: 16px;
-          height: 16px;
+          // 홀수 크기여야 짝수 행 높이(안쪽 홀수 px)에서 0.5px 치우침 없이 세로 가운데에 놓인다.
+          width: 15px;
+          height: 15px;
           flex-shrink: 0;
 
           border: 1.5px solid themes.themed(input-border-color);
