@@ -14,8 +14,10 @@ export function gridDataSearch(
   const results: ViewItem[] = [];
   const postProcess = options.postProcess;
   const searchListLength = searchList.length;
+  const rowFilter = options.rowFilter;
+  const hasSearchText = searchText.trim() !== '';
   // 빈 검색어 처리
-  if (!searchText.trim()) {
+  if (!hasSearchText && !rowFilter) {
     for (let i = 0; i < searchListLength; i++) {
       const item = searchList[i];
       item.matchCount = undefined;
@@ -70,17 +72,35 @@ export function gridDataSearch(
   for (let i = 0; i < searchListLength; i++) {
     const viewItem = searchList[i];
     const item = dataManager.getRowItem(viewItem.id);
-    const matchedFields = findFirstMatchInItemOptimized(
-      item,
-      searchText,
-      normalizedSearchText,
-      matchCase,
-      matchWholeWord,
-      compiledRegex,
-      wordBoundaryRegex,
-      fieldsToSearch,
-      matchWholeRegex,
-    );
+    // 행 필터를 통과하지 못한 행은 일치하지 않은 행으로 처리한다.
+    const filterFields = rowFilter ? rowFilter(item) : undefined;
+    let matchedFields: MatchedField[];
+    if (filterFields === null) {
+      matchedFields = [];
+    } else if (hasSearchText) {
+      matchedFields = findFirstMatchInItemOptimized(
+        item,
+        searchText,
+        normalizedSearchText,
+        matchCase,
+        matchWholeWord,
+        compiledRegex,
+        wordBoundaryRegex,
+        fieldsToSearch,
+        matchWholeRegex,
+      );
+    } else {
+      // 검색어 없이 필터만 있으면 필터 대상 필드를 일치 항목으로 본다.
+      matchedFields = (filterFields ?? []).map((fieldName) => {
+        const originalValue = String(item?.[fieldName] ?? '');
+        return {
+          fieldName,
+          originalValue,
+          matchCount: 1,
+          matchPositions: [{ start: 0, end: originalValue.length }],
+        };
+      });
+    }
     const matchLength = matchedFields.length;
     const matched = matchLength > 0;
     viewItem.isCurrentMatch = false;

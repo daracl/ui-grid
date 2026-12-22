@@ -439,9 +439,10 @@ export interface SearchOptions {
   hideNonMatched?: boolean;
 
   /**
-   * find mode
-   * @example
-   * "search" | "full"
+   * 검색 UI 모드
+   * - simple : 필드 선택 + 검색어
+   * - full : 전체 검색어 + 여러 컬럼의 필터 조건(연산자, AND/OR) + 컬럼 설정(표시·순서·너비·고정)
+   * @default 'simple'
    */
   mode?: 'simple' | 'full';
 

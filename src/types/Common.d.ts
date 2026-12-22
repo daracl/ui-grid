@@ -61,6 +61,9 @@ export type SearchMode = {
   hideNonMatched?: boolean;
   // 검색 방향
   direction: SearchDirection;
+  // 행 필터(full 검색 모드의 컬럼 조건). 조건을 만족하면 강조할 필드명 목록, 만족하지 않으면 null 을 반환한다.
+  // 검색어가 없으면 반환한 필드가 일치 항목이 되고, 검색어가 있으면 필터를 통과한 행에서만 검색어를 찾는다.
+  rowFilter?: (item: any) => string[] | null;
   // 검색 완료 후 실행
   postProcess?: (isMatched: boolean, item: any, viewItem?: ViewItem) => void;
 };

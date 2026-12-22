@@ -896,7 +896,7 @@ export abstract class DataManager {
   /** 데이터 변경 후 현재 검색·정렬·페이징을 다시 적용한다. */
   protected refreshViewAfterMutation(): void {
     this.searchDirty = true;
-    if (this.cfg.searchEnabled && this.beforeSearchMode && this.beforeKeyword) {
+    if (this.cfg.searchEnabled && this.beforeSearchMode && (this.beforeKeyword || this.beforeSearchMode.rowFilter)) {
       this.search(this.beforeKeyword, { ...this.beforeSearchMode });
     } else {
       this.applyViewItems(this.getUnfilteredViewItems());
@@ -1474,6 +1474,7 @@ export abstract class DataManager {
       'searchFields',
       'hideNonMatched',
       'matchWholeRegex',
+      'rowFilter',
     ];
 
     let isSameSearchOpts = this.beforeKeyword === keyword;

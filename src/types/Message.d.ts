@@ -121,6 +121,31 @@ export interface Message {
   /** 검색 버튼 또는 텍스트 */
   search: string;
 
+  /** full 검색 모드 패널 문구 */
+  'search.full.title'?: string;
+  'search.full.tab.filter'?: string;
+  'search.full.tab.column'?: string;
+  'search.full.add'?: string;
+  'search.full.remove'?: string;
+  'search.full.visible'?: string;
+  'search.full.width'?: string;
+  'search.full.fixedLeft'?: string;
+  'search.full.fixedRight'?: string;
+  'search.full.column'?: string;
+  'search.full.selectColumn'?: string;
+  'search.full.reset'?: string;
+  'search.full.apply'?: string;
+  'search.full.applyClose'?: string;
+  'search.full.cancel'?: string;
+  'search.full.close'?: string;
+  /** full 검색 모드 필터 연산자 이름 */
+  'search.op.contains'?: string;
+  'search.op.notContains'?: string;
+  'search.op.equals'?: string;
+  'search.op.notEquals'?: string;
+  'search.op.startsWith'?: string;
+  'search.op.endsWith'?: string;
+
   /** 이전 페이지 버튼 텍스트 */
   prev: string;
 

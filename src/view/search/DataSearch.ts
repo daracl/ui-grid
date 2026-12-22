@@ -60,4 +60,21 @@ export abstract class DataSearch {
   public abstract search(searchText: string, opts: SearchMode): any;
 
   public abstract setMatchCountText(): void;
+
+  /**
+   * 화면 구조를 다시 만들 때(GridMain.rebuildFields) 새 검색 객체로 넘길 상태. 넘길 상태가 없으면 undefined.
+   */
+  public getState(): unknown {
+    return undefined;
+  }
+
+  /**
+   * getState 로 얻은 이전 검색 객체의 상태를 복원한다.
+   */
+  public restoreState(_state: unknown): void {}
+
+  /**
+   * 검색 객체가 만든 자원(하위 그리드, 전역 리스너 등)을 정리한다.
+   */
+  public destroy(): void {}
 }

@@ -4,6 +4,7 @@ import type { DataSearch } from './search/DataSearch';
 import type { BodyStyle, ThemeType } from '@/constantStyles';
 import type { DaraGrid } from '@/DaraGrid';
 import type { AddRowOptions, RowId } from '@/types/Common';
+import type { FieldItem } from '@/types/GridField';
 import type { GridOptions } from '@/types/GridOptions';
 import type { Message } from '@/types/Message';
 import type { PagingInfo } from '@/types/PagingInfo';
@@ -18,7 +19,7 @@ import {
   LAYER_ATTR_NAME,
   ROW_FIELD,
 } from '@/constants';
-import { initConfig } from '@/defaultGridConfig';
+import { initConfig, initEditInfo, initScrollInfo } from '@/defaultGridConfig';
 import { initGridOptions } from '@/defaultGridOption';
 import { DaraElement } from '@/element/DaraElement';
 import { SelectionInfo } from '@/selection/selection';
@@ -42,6 +43,7 @@ import { Header } from './main/header/Header';
 import { Scroll } from './main/scroll/Scroll';
 import { Summary } from './main/Summary';
 import { ApiDataSearch } from './search/ApiDataSearch';
+import { FullDataSearch } from './search/FullDataSearch';
 import { SimpleDataSearch } from './search/SimpleDataSearch';
 
 const SCROLL_MODE = ['none', 'horizontal', 'vertical', 'both'];
@@ -57,6 +59,16 @@ let INIT_GRID_GLOBAL_EVNET = false;
 
 // all instance
 const ALL_INSTANCE = new Map<string, GridMain>();
+
+// 하위 그리드를 만드는 동안의 상위 그리드. 하위 그리드는 생성 중에도 상위 그리드의 레이어를 닫지 않아야 한다.
+let CREATING_PARENT_GRID: GridMain | undefined;
+
+/** 하위 그리드를 만드는 동안의 상위 그리드를 바꾸고 이전 값을 반환한다. */
+function setCreatingParentGrid(parentGrid: GridMain | undefined): GridMain | undefined {
+  const beforeParent = CREATING_PARENT_GRID;
+  CREATING_PARENT_GRID = parentGrid;
+  return beforeParent;
+}
 
 const GRID_TEMPLATE = getGridTemplate();
 /**
@@ -116,6 +128,9 @@ export class GridMain {
   private readonly orginStyle: string;
 
   private readonly openLayers: HTMLElement[] = [];
+
+  /** 이 그리드를 레이어 안에 만든 상위 그리드(createChildGrid) */
+  private parentGrid?: GridMain;
   private readonly layerPositions = new Map<HTMLElement, () => void>();
 
   private resizeObserver: ResizeObserver;
@@ -142,6 +157,7 @@ export class GridMain {
     });
 
     this.grid = grid;
+    this.parentGrid = CREATING_PARENT_GRID;
     this.language = new Language();
 
     if (message) this.language.setMessage(message);
@@ -351,7 +367,7 @@ export class GridMain {
     this.summary = new Summary(this);
 
     if (opts.search.enabled) {
-      this.dataSearch = new SimpleDataSearch(this);
+      this.dataSearch = opts.search.mode === 'full' ? new FullDataSearch(this) : new SimpleDataSearch(this);
     } else {
       this.dataSearch = new ApiDataSearch(this);
     }
@@ -507,6 +523,9 @@ export class GridMain {
         const outerLayerElement = targetElement.closest('.dg-outer-layer') as HTMLElement;
 
         if (outerLayerElement?.dataset.gridLayerId === this.$instanceId) {
+          // 입력란이 있는 다이얼로그 레이어는 포커스를 그대로 둔다.
+          if (outerLayerElement.classList.contains('dg-dialog-layer')) return;
+
           requestAnimationFrame(() => {
             if (!this.destroyed) this.setGridFocusIn();
           });
@@ -534,7 +553,8 @@ export class GridMain {
     if (hideElement !== 'all') {
       if (ALL_INSTANCE.size > 1) {
         ALL_INSTANCE.forEach((grid, id) => {
-          if (id !== this.$instanceId) {
+          // 이 그리드를 레이어 안에 품고 있는 상위 그리드는 포커스를 유지한다(레이어가 닫히지 않게 한다).
+          if (id !== this.$instanceId && !this.isChildGridOf(grid)) {
             grid.setGridFocusOut();
           }
         });
@@ -673,6 +693,27 @@ export class GridMain {
    */
   public getMainElement() {
     return this.mainElement;
+  }
+
+  /**
+   * 이 그리드 안(검색 패널 등)에 넣을 하위 그리드를 만든다. 만든 쪽에서 destroy 해야 한다.
+   */
+  public createChildGrid(element: HTMLElement, options: Partial<GridOptions>): DaraGrid {
+    const GridClass = this.grid.constructor as new (el: HTMLElement, opts: GridOptions) => DaraGrid;
+    const beforeParent = setCreatingParentGrid(this);
+    try {
+      return new GridClass(element, options as GridOptions);
+    } finally {
+      setCreatingParentGrid(beforeParent);
+    }
+  }
+
+  /** 이 그리드가 grid 의 레이어 안에 만들어진 하위 그리드인지 여부 */
+  private isChildGridOf(grid: GridMain): boolean {
+    for (let parent = this.parentGrid; parent; parent = parent.parentGrid) {
+      if (parent === grid) return true;
+    }
+    return false;
   }
 
   public getDataSearch() {
@@ -1220,22 +1261,21 @@ export class GridMain {
     return this.toolbar.setValues(val);
   }
 
-  public destroy() {
-    if (this.destroyed) return;
-    this.destroyed = true;
-    this.cancelTreeLoad();
+  /**
+   * 화면 구성 요소(뷰·이벤트·observer·DOM)를 정리한다. 데이터와 인스턴스 등록 정보는 유지한다.
+   */
+  private disposeView() {
     if (this.resizeFrame !== null) {
       cancelAnimationFrame(this.resizeFrame);
       this.resizeFrame = null;
     }
     this.cancelWindowResize?.();
     this.layerPositions.clear();
-    this.remote?.destroy();
-    const gridElement = this.gridElement;
-    const uid = this.$instanceId;
+    this.openLayers.length = 0;
 
     const cfg = this.cfg;
 
+    this.dataSearch?.destroy();
     this.scroll?.destroy();
     this.toolbar?.destroy();
     this.body.destroy();
@@ -1247,8 +1287,7 @@ export class GridMain {
     });
     cfg.eventManager.destroy();
 
-    gridElement.removeAttr(INSTANCE_ATTR_KEY);
-    const el = gridElement.getElement();
+    const el = this.gridElement.getElement();
 
     if (this.resizeObserver) {
       this.resizeObserver.unobserve(el);
@@ -1258,7 +1297,6 @@ export class GridMain {
       window.removeEventListener('resize', this.windowResizeHandler);
     }
 
-    el.style.cssText = this.orginStyle;
     while (el.firstChild) {
       if (typeof el.firstChild.remove === 'function') {
         el.firstChild.remove(); // DOM에서 제거
@@ -1266,6 +1304,96 @@ export class GridMain {
         el.removeChild(el.firstChild);
       }
     }
+  }
+
+  /**
+   * 필드 구성(표시 여부·순서·너비)과 왼쪽 고정 컬럼 수를 바꾸고 화면 구조를 다시 만든다.
+   * 행 데이터, 행 상태(추가·수정·삭제), 정렬·검색 결과, 변경 이력은 유지하고 선택 영역과 스크롤 위치는 초기화한다.
+   *
+   * @param fields 새 필드 구성. 숨길 필드는 hidden: true 로 둔다.
+   * @param fixedLeftIndex 왼쪽에 고정할 컬럼 수
+   * @param widthOpts.widths 필드명별로 지정할 컬럼 너비(px). 헤더를 끌어 조절한 것과 같이 그대로 적용한다.
+   * @param widthOpts.keepWidths 화면에 남는 컬럼의 현재 너비를 유지할지 여부. 기본값은 너비를 조절한 적이 있거나 widths 를 준 경우 true
+   */
+  public rebuildFields(
+    fields: FieldItem[],
+    fixedLeftIndex: number,
+    widthOpts: { widths?: Record<string, number>; keepWidths?: boolean; fixedRightIndex?: number } = {},
+  ) {
+    if (this.destroyed) return;
+
+    const cfg = this.cfg;
+    const opts = this.opts;
+
+    const widths = widthOpts.widths ?? {};
+    const keepWidths = widthOpts.keepWidths ?? (cfg.isHeaderResize || Object.keys(widths).length > 0);
+    const beforeWidths = new Map<string, number>();
+    if (keepWidths) {
+      for (const field of cfg.currentFields) {
+        if (!field.$isAside) beforeWidths.set(field.name, field.$width);
+      }
+    }
+
+    // 툴바를 쓰지 않으면 툴바 렌더러가 없으므로 값을 옮기지 않는다.
+    const toolbarValues = opts.toolbar.enabled ? this.getToolbarValues() : undefined;
+    const searchState = this.dataSearch.getState();
+
+    this.hideLayer('all');
+    this.disposeView();
+
+    opts.fields = fields;
+    opts.fixedLeftIndex = fixedLeftIndex;
+    if (widthOpts.fixedRightIndex !== undefined) opts.fixedRightIndex = widthOpts.fixedRightIndex;
+
+    // 필드 구성에 따라 달라지는 내부 상태를 초기화한다.
+    cfg.allFieldMap.clear();
+    cfg.fixedLeftIndex = Math.max(opts.fixedLeftIndex, 0);
+    cfg.fixedRightIndex = Math.max(opts.fixedRightIndex, 0);
+    cfg.scroll = initScrollInfo();
+    cfg.edit = initEditInfo();
+    cfg.template = {};
+    cfg.cellWidths = [];
+    cfg.summary.heights = [];
+    cfg.isHeaderResize = false;
+    cfg.isOpenLayer = false;
+
+    this.initElement();
+
+    this.structureBuilder.buildFields();
+
+    if (keepWidths) {
+      // 헤더를 끌어 조절한 것과 같은 상태로 두어 너비를 다시 나누지 않게 한다.
+      for (const field of cfg.currentFields) {
+        if (field.$isAside) continue;
+        const width = widths[field.name] ?? beforeWidths.get(field.name);
+        if (width !== undefined) field.$width = width;
+      }
+      cfg.isHeaderResize = true;
+    }
+
+    this.setSize(this.initGridSize.width, this.initGridSize.height, false);
+    this.structureBuilder.calcGridDimension();
+    this.calcBody();
+
+    this.initMainView();
+    this.initEvent();
+
+    if (toolbarValues) this.setToolbarValues(toolbarValues);
+    this.dataSearch.restoreState(searchState);
+  }
+
+  public destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.cancelTreeLoad();
+    this.remote?.destroy();
+    const gridElement = this.gridElement;
+    const uid = this.$instanceId;
+
+    this.disposeView();
+
+    gridElement.removeAttr(INSTANCE_ATTR_KEY);
+    gridElement.getElement().style.cssText = this.orginStyle;
 
     ALL_INSTANCE.delete(uid);
 

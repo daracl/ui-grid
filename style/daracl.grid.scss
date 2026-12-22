@@ -183,4 +183,5 @@ $default-theme: theme.$default-theme;
 
   @include _context.contextMenu;
   @include _hiddenHelper.hiddenHelper;
+  @include _hiddenComponent.fullSearch;
 }

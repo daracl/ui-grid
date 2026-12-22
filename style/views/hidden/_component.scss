@@ -3,6 +3,370 @@
 * hidden component css
 */
 
+/* 검색어 입력 영역 (simple, full 공용) */
+@mixin searchBox {
+  .dg-search-container {
+    position: relative;
+    display: inline-block;
+    width: 180px;
+    height: 25px;
+    margin-right: 5px;
+    outline: none;
+    border: 1px solid themes.themed(border-color);
+    vertical-align: middle;
+
+    .dg-search-text {
+      width: calc(100% - 60px);
+      height: 22px;
+      background-color: themes.themed(body-bg);
+      border-width: 0;
+      font-size: 13px;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .dg-search-icons {
+      position: absolute;
+      top: 0;
+      right: 2px;
+      color: themes.themed(input-color);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      .dg-icon-button {
+        width: 15px;
+        min-width: 15px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        background-color: transparent;
+        color: themes.themed(input-color);
+        border: none;
+        cursor: pointer;
+        border-radius: 3px;
+        padding: 0;
+        position: relative;
+        transition: background-color 0.2s, color 0.2s;
+
+        &:hover {
+          background-color: themes.themed(button-hover-bg);
+        }
+
+        &.on {
+          background-color: themes.themed(button-bg-active);
+          color: themes.themed(input-color);
+        }
+
+        // Whole Word 스타일 적용
+        .dg-whole-word-icon {
+          position: relative;
+          font-weight: bold;
+          font-size: 11px;
+          line-height: 1;
+
+          &::before,
+          &::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: currentColor;
+            opacity: 0.8;
+          }
+
+          &::before {
+            top: -2px;
+          }
+
+          &::after {
+            bottom: -2px;
+          }
+        }
+      }
+    }
+  }
+
+  .dg-search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    vertical-align: middle;
+
+    > span {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 3px;
+
+      &::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-top: 2px solid themes.themed(font-color);
+        border-right: 2px solid themes.themed(font-color);
+        box-sizing: border-box;
+      }
+
+      &:hover {
+        background-color: themes.themed(button-hover-bg);
+        &::before {
+          border-color: themes.themed(font-hover-color);
+        }
+      }
+
+      /* prev */
+      &.dg-search-prev::before {
+        transform: rotate(225deg);
+      }
+
+      /* next */
+      &.dg-search-next::before {
+        transform: rotate(45deg);
+      }
+    }
+  }
+}
+
+/* 전체 검색 패널. .dg-hidden-layers 에 포함한다. */
+@mixin fullSearch {
+  /* search-full */
+  .dg-search-full {
+    /* 그리드 바깥(.dg-hidden-layers)에 두고 화면 기준으로 배치한다. 행 이동 도우미(1000)보다 아래에 둔다. */
+    position: fixed;
+    z-index: 999;
+    display: none;
+
+    @include searchBox;
+
+    border: 1px solid themes.themed(border-color);
+    background-color: themes.themed(body-bg);
+    color: themes.themed(font-color);
+    width: 560px;
+    max-width: 95vw;
+    border-radius: 5px;
+    height: auto;
+    font-size: 13px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+    /* 컬럼 설정 그리드 안쪽에는 적용하지 않는다 */
+    .dg-search-full-header,
+    .dg-search-full-tabs,
+    .dg-search-full-pane[data-pane='filter'],
+    .dg-search-full-footer {
+      select,
+      input[type='text'] {
+        height: 24px;
+        box-sizing: border-box;
+        font-size: 13px;
+        color: themes.themed(input-color);
+        background-color: themes.themed(body-bg);
+        border: 1px solid themes.themed(border-color);
+        outline: none;
+      }
+
+      button {
+        cursor: pointer;
+        color: themes.themed(font-color);
+        background-color: themes.themed(body-bg);
+        border: 1px solid themes.themed(border-color);
+        border-radius: 3px;
+
+        &:hover {
+          background-color: themes.themed(button-hover-bg);
+        }
+      }
+    }
+
+    /* 헤더를 끌어 패널을 옮긴다 */
+    &.dg-moving {
+      user-select: none;
+    }
+
+    .dg-search-full-header {
+      cursor: move;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      white-space: nowrap;
+      border-bottom: 1px solid themes.themed(border-color);
+
+      .dg-search-container {
+        flex: 1;
+        margin-right: 0;
+
+        .dg-search-text {
+          border-width: 0;
+        }
+
+        .dg-icon-button {
+          border: none;
+        }
+      }
+
+      .dg-search-full-count {
+        min-width: 40px;
+        text-align: center;
+      }
+
+      .dg-search-full-close {
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: none;
+        font-size: 16px;
+        line-height: 1;
+      }
+    }
+
+    .dg-search-full-tabs {
+      display: flex;
+      gap: 2px;
+      padding: 6px 10px 0;
+      border-bottom: 1px solid themes.themed(border-color);
+
+      .dg-search-full-tab {
+        height: 26px;
+        padding: 0 12px;
+        border-bottom: none;
+        border-radius: 3px 3px 0 0;
+        opacity: 0.7;
+
+        &.dg-on {
+          font-weight: bold;
+          opacity: 1;
+          background-color: themes.themed(selected-bg);
+        }
+      }
+    }
+
+    .dg-search-full-body {
+      height: 220px;
+
+      .dg-search-full-pane {
+        display: none;
+        flex-direction: column;
+        height: 100%;
+
+        &.dg-on {
+          display: flex;
+        }
+      }
+
+      .dg-search-full-filter-list {
+        flex: 0 1 auto;
+        margin: 0;
+        padding: 4px 0;
+        list-style: none;
+        overflow: hidden auto;
+      }
+
+      .dg-search-full-filter-row {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        padding: 2px 10px;
+
+        .dg-search-full-logic {
+          width: 66px;
+        }
+
+        .dg-search-full-field {
+          width: 120px;
+        }
+
+        .dg-search-full-op {
+          width: 110px;
+        }
+
+        .dg-search-full-value {
+          flex: 1;
+          min-width: 0;
+          padding: 0 4px;
+        }
+
+        .dg-search-full-remove {
+          width: 24px;
+          height: 24px;
+          padding: 0;
+        }
+      }
+
+      .dg-search-full-add {
+        flex: none;
+        align-self: flex-start;
+        width: 24px;
+        height: 24px;
+        margin: 2px 10px 6px;
+        padding: 0;
+      }
+
+      /* 컬럼 설정 그리드 */
+      .dg-search-full-column-grid {
+        flex: 1;
+        min-height: 0;
+        margin: 2px;
+        overflow: hidden;
+
+        /* 왼쪽·오른쪽 고정은 라디오 모양으로 보여준다 */
+        .dg-search-full-radio .dg-choice > .dg-choice-item.dg-checkbox:not(.dg-label-only) {
+          .dg-indicator {
+            border-radius: 50%;
+          }
+
+          &.dg-selected .dg-indicator {
+            background: themes.themed(body-bg);
+
+            &::after {
+              top: 50%;
+              left: 50%;
+              width: 8px;
+              height: 8px;
+              border: 0;
+              border-radius: 50%;
+              background: themes.themed(item-check-color);
+              transform: translate(-50%, -50%);
+            }
+          }
+        }
+      }
+    }
+
+    .dg-search-full-footer {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      padding: 6px 10px;
+      border-top: 1px solid themes.themed(border-color);
+
+      .dg-search-full-message {
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: themes.themed(invalid-font-color);
+      }
+
+      .dg-search-full-button {
+        height: 26px;
+        padding: 0 10px;
+        white-space: nowrap;
+      }
+    }
+  }
+}
+
 @mixin hiddenComponent {
   /* search-simple */
   .dg-search-simple {
@@ -22,137 +386,10 @@
       height: 25px;
       vertical-align: middle;
     }
+  }
 
-    .dg-search-container {
-      position: relative;
-      display: inline-block;
-      width: 180px;
-      height: 25px;
-      margin-right: 5px;
-      outline: none;
-      border: 1px solid themes.themed(border-color);
-      vertical-align: middle;
-
-      .dg-search-text {
-        width: calc(100% - 60px);
-        height: 22px;
-        background-color: themes.themed(body-bg);
-        border-width: 0;
-        font-size: 13px;
-        outline: none;
-        box-sizing: border-box;
-      }
-
-      .dg-search-icons {
-        position: absolute;
-        top: 0;
-        right: 2px;
-        color: themes.themed(input-color);
-        height: 100%;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-
-        .dg-icon-button {
-          width: 15px;
-          min-width: 15px;
-          height: 20px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 12px;
-          background-color: transparent;
-          color: themes.themed(input-color);
-          border: none;
-          cursor: pointer;
-          border-radius: 3px;
-          padding: 0;
-          position: relative;
-          transition: background-color 0.2s, color 0.2s;
-
-          &:hover {
-            background-color: themes.themed(button-hover-bg);
-          }
-
-          &.on {
-            background-color: themes.themed(button-bg-active);
-            color: themes.themed(input-color);
-          }
-
-          // Whole Word 스타일 적용
-          .dg-whole-word-icon {
-            position: relative;
-            font-weight: bold;
-            font-size: 11px;
-            line-height: 1;
-
-            &::before,
-            &::after {
-              content: '';
-              position: absolute;
-              left: 0;
-              right: 0;
-              height: 1px;
-              background-color: currentColor;
-              opacity: 0.8;
-            }
-
-            &::before {
-              top: -2px;
-            }
-
-            &::after {
-              bottom: -2px;
-            }
-          }
-        }
-      }
-    }
-
-    .dg-search-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      vertical-align: middle;
-
-      > span {
-        width: 20px;
-        height: 20px;
-        cursor: pointer;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        border-radius: 3px;
-
-        &::before {
-          content: '';
-          width: 7px;
-          height: 7px;
-          border-top: 2px solid themes.themed(font-color);
-          border-right: 2px solid themes.themed(font-color);
-          box-sizing: border-box;
-        }
-
-        &:hover {
-          background-color: themes.themed(button-hover-bg);
-          &::before {
-            border-color: themes.themed(font-hover-color);
-          }
-        }
-
-        /* prev */
-        &.dg-search-prev::before {
-          transform: rotate(225deg);
-        }
-
-        /* next */
-        &.dg-search-next::before {
-          transform: rotate(45deg);
-        }
-      }
-    }
+  .dg-search-simple {
+    @include searchBox;
   }
 
   /* validator message */

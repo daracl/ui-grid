@@ -185,19 +185,19 @@ importers:
 
   .:
     dependencies:
-      '@daracl/core':
-        specifier: ^0.0.15
-        version: 0.0.15
       '@daracl/ui-style':
-        specifier: ^0.0.8
+        specifier: '>=0.0.8 <0.1.0'
         version: 0.0.8(sass@1.109.0)
       pdfkit:
         specifier: ^0.20.2
         version: 0.20.2
     devDependencies:
+      '@daracl/core':
+        specifier: ^0.0.15
+        version: 0.0.15
       '@daracl/datetimepicker':
-        specifier: ^0.0.20
-        version: 0.0.20(@daracl/core@0.0.15)(sass@1.109.0)
+        specifier: ^0.0.21
+        version: 0.0.21(@daracl/core@0.0.15)(sass@1.109.0)
       '@daracl/lint-config':
         specifier: 0.0.7
         version: 0.0.7(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.6.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.6.3))(eslint@10.6.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.6.3))(@typescript-eslint/parser@8.76.0(eslint@10.6.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.6.3))(eslint@10.6.0(supports-color@8.1.1))(postcss@8.5.35)(stylelint-config-html@2.0.0(postcss-html@2.0.1(postcss@8.5.35))(stylelint@18.2.0))(stylelint-config-recommended-scss@18.0.0(postcss@8.5.35)(stylelint@18.2.0))(stylelint-config-recommended@19.1.0(stylelint@18.2.0))(stylelint@18.2.0)(supports-color@8.1.1)(typescript@5.6.3)
@@ -471,11 +471,11 @@ packages:
     resolution: {integrity: sha512-vbf8Fo9TBdnAP+yoPVh98gRIxTlevradG6e8g2oTR6Q6F8HMktUbjETYhoEFte90YDs0NHnUELGCC9GLa+ZaPQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  '@daracl/datetimepicker@0.0.20':
-    resolution: {integrity: sha512-OjGt2wT4MrUNevadmYsnEFrJhYCIkc8BodivC3dBj6vuHEM3S3MizZw7tzlJrc9f9IGyuoF1KytX+hkIkNJoPg==}
+  '@daracl/datetimepicker@0.0.21':
+    resolution: {integrity: sha512-vcF28WaeOJERcv7piiQbXbp5nwmv26pRieHzehW6H2db1JfUQLl0lxblnynFCXbpSNlhSySeAS+BaMpGOV9NtA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
-      '@daracl/core': ^0.0.15
+      '@daracl/core': '>=0.0.15 <0.1.0'
 
   '@daracl/lint-config@0.0.7':
     resolution: {integrity: sha512-I4DSs5sJmHetJTBQfykKXz7UPuytDtkHxQOnO/ZokduSkChcXEjx47vsOMgxWCkFVIwE94+FE1rZvQnSleX6kg==}
@@ -3316,7 +3316,7 @@ snapshots:
 
   '@daracl/core@0.0.15': {}
 
-  '@daracl/datetimepicker@0.0.20(@daracl/core@0.0.15)(sass@1.109.0)':
+  '@daracl/datetimepicker@0.0.21(@daracl/core@0.0.15)(sass@1.109.0)':
     dependencies:
       '@daracl/core': 0.0.15
       '@daracl/ui-style': 0.0.8(sass@1.109.0)
