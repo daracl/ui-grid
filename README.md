@@ -133,6 +133,7 @@ UMD 형태로 스크립트 태그에서 바로 사용할 수도 있습니다.
 | selectionMode | 선택 모드 (`row`, `cell`, `multiRow`, `multiCell`, `none`) | `row` |
 | hoverMode | 호버 모드 (`row`, `cell`, `none`) | selectionMode에 따라 자동 결정 |
 | deleteMode | 삭제 모드 (`hard`, `soft`) | `soft` |
+| softDeleteNewRows | soft 삭제에서 저장한 적 없는 추가 행도 삭제 표시로 남길지 여부. `false`이면 표에서 바로 제거 | `true` |
 | editable | 셀 편집 기능 활성화 여부 | `false` |
 | enableWidthFixed | 컬럼 너비 고정 여부 | `false` |
 | enableTooltip | 셀 툴팁 사용 여부 | `false` |
@@ -170,6 +171,7 @@ UMD 형태로 스크립트 태그에서 바로 사용할 수도 있습니다.
 | hidden | 컬럼 숨김 여부 | `false` |
 | sort | 정렬 가능 여부 | `false` |
 | editable | 편집 가능 여부(그리드 `editable: true`일 때 적용) | `true` |
+| enabledOnDeleted | soft 삭제 표시 행에서도 이 칸을 누를 수 있게 할지 여부(버튼 렌더러 등) | `false` |
 | renderer | 뷰 렌더러 타입/옵션 (`type`, 렌더러별 추가 옵션) | `{ type: 'text' }` |
 | editRenderer | 편집 렌더러 타입/옵션 | `{ type: 'text' }` |
 | defaultValue | 행 추가 시 기본값 | `''` |
@@ -201,7 +203,10 @@ UMD 형태로 스크립트 태그에서 바로 사용할 수도 있습니다.
 | `getAllItems()` | 검색·페이징·트리 접힘과 무관하게 로드된 전체 원본 행 조회 |
 | `setItems(items)` / `clearItems()` | 행 데이터 설정/초기화 |
 | `addItems(items, opts?)` / `createItem(item, opts?)` / `removeItems(ids)` | 행 추가/삭제 |
+| `restoreItems(ids)` | soft 삭제 표시를 풀어 직전 상태로 되돌림. 실제로 풀린 행 ID 배열 반환 |
 | `getChangedItems()` | 추가·수정·삭제된 행만 조회 |
+| `getChanges()` | 변경된 행을 `{ created, updated, deleted }`로 나누어 조회 |
+| `getItemStatus(rowId)` | 행 상태 조회 (`C` 추가, `U` 수정, `D` 삭제 표시, `R` 변경 없음) |
 | `getSelection()` / `getSelectedRows()` / `getSelectedRowIds()` | 선택 정보 조회 |
 | `getCheckedItems(names?)` / `setAllCheckedItems(checked)` | 체크박스 상태 조회/설정 |
 | `search(keyword, opts)` | 데이터 검색 |
@@ -221,6 +226,63 @@ UMD 형태로 스크립트 태그에서 바로 사용할 수도 있습니다.
 행 입력은 문제 행만 제외하고 나머지를 반영합니다. `setItems`와 최초 생성에서는 동일 ID의 첫 행을 유지하고, `addItems`·`createItem`·`appendItems`에서는 기존 행을 우선합니다. 숫자 ID와 문자열 ID는 구분하며 ID가 없는 정상 객체에는 자동 ID를 부여합니다. null·배열·원시값 행과 잘못된 ID 타입은 제외합니다. 트리는 순환에 참여한 행을 제외하고 정상 자손을 가장 가까운 유효 부모에 연결하며, 부모가 없으면 루트로 남깁니다. 반복된 객체는 한 번만 반영합니다. 배열이 아닌 children은 빈 자손으로 처리합니다. `setItems`에서 모든 행이 제외되면 빈 데이터로 교체되고, 추가 입력에서 모두 제외되면 기존 상태와 이력을 유지합니다. 배열 자체가 아닌 `setItems` 인자는 변경 전에 오류로 거부합니다.
 
 `deleteMode: 'soft'`는 행을 유지하고 삭제 상태만 표시하며, 트리에서는 선택한 부모의 자손도 함께 처리합니다. 잘못된 ID가 있으면 전체 soft 삭제 요청을 변경 전에 거부합니다. hard 삭제는 실제 행을 제거하고, 한 번의 `removeItems()` 호출을 하나의 Undo/Redo 단위로 기록합니다.
+
+### soft 삭제 표시 풀기와 상태 조회
+
+```js
+const grid = DaraGrid.create('#grid', {
+  rowIdField: 'id',
+  editable: true,
+  softDeleteNewRows: false, // 저장하지 않은 추가 행은 삭제 표시 없이 바로 뺀다
+  fields: [
+    { name: 'name', label: '이름' },
+    {
+      name: 'trash',
+      label: '삭제',
+      editable: false,
+      enabledOnDeleted: true, // 삭제 표시 행에서도 이 칸은 눌린다
+      getValue: () => '삭제',
+      renderer: {
+        type: 'button',
+        click: ({ item }) => {
+          // 누를 때마다 그 행만 삭제 표시를 켜고 끈다
+          if (grid.getItemStatus(item.id) === 'D') grid.restoreItems([item.id]);
+          else grid.removeItems([item.id]);
+        },
+      },
+    },
+  ],
+  items,
+});
+
+const { created, updated, deleted } = grid.getChanges(); // 저장할 때 보낼 행
+```
+
+- `restoreItems(ids)`는 삭제 표시(`D`)인 행만 **삭제 표시 직전 상태**로 되돌립니다(조회 행 `R`, 수정한 행 `U`, 추가한 행 `C`). 수정한 값은 유지됩니다. 삭제 표시가 아닌 행은 건너뛰고, 없는 ID가 있으면 변경 전에 오류로 거부합니다.
+- 직전 상태는 행에 따로 보관하므로 Undo 이력이 비워진 뒤에도 풀 수 있습니다. 한 번의 호출은 하나의 Undo/Redo 단위입니다(Ctrl+Z로 다시 삭제 표시).
+- 트리는 지정한 행의 **자손도 함께** 풀고, 삭제 표시된 **조상이 있으면 조상도** 풉니다(삭제 표시된 부모 아래에 살아 있는 행이 남지 않도록 `removeItems`와 같은 범위를 유지합니다).
+- `getChanges()`는 `dataSource.save`가 서버로 보내는 분류와 같습니다. 행에는 내부 관리 필드와 상태값이 없고, 저장한 적 없는 추가 행을 삭제 표시한 경우는 담지 않으며, `deleted`는 자식이 부모보다 먼저 옵니다. `getChangedItems()`의 반환 형식은 그대로입니다.
+- 삭제 표시 행은 값을 편집할 수 없습니다(더블 클릭, 키 입력, 붙여 넣기, 체크박스·스위치). 붙여 넣기는 삭제 표시 행을 건너뛰고 나머지 행에 반영합니다. `updateItems()`는 값만 바꾸고 삭제 표시는 유지합니다.
+- `softDeleteNewRows: false`이면 `removeItems()`가 저장한 적 없는 추가 행(`C`)을 표에서 바로 제거합니다(Undo 가능). 트리에서 자손에 저장된 행이 있는 추가 행은 삭제 표시로 남깁니다.
+- `setItems()`로 다시 채우면 삭제 표시와 보관한 직전 상태가 모두 비워집니다.
+
+삭제 표시 행의 모양은 CSS 변수로 바꿉니다. 지정하지 않으면 기존과 같이 반투명만 적용됩니다. 배경은 선택·줄무늬·hover 배경 위에 그려지고, 고정 열을 포함한 모든 영역에 적용됩니다.
+
+| 변수 | 설명 | 기본값 |
+|-----|------|-----|
+| `--dg-row-delete-bg` | 삭제 표시 행 배경 | 없음(투명) |
+| `--dg-row-delete-color` | 삭제 표시 행 글자색 | 기존 글자색 |
+| `--dg-row-delete-decoration` | 글자 장식(`line-through` 등) | `none` |
+| `--dg-row-delete-opacity` | 행 투명도 | `0.5` |
+
+```css
+.daracl-grid {
+  --dg-row-delete-bg: rgba(220, 53, 69, 0.18);
+  --dg-row-delete-color: #b02a37;
+  --dg-row-delete-decoration: line-through;
+  --dg-row-delete-opacity: 1;
+}
+```
 
 페이징 콜백이 없으면 로드된 목록을 검색 → 정렬 → 페이징 순서로 처리하고 전체 개수도 현재 검색 결과에 맞춥니다. `footer.paging.callback`이 있으면 외부 페이징으로 처리하여 제공된 `totalCount`와 로드한 현재 페이지를 유지합니다.
 

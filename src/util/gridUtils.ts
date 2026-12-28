@@ -603,6 +603,14 @@ export const escapeCellValue = (value: any) => {
  * @param field 편집 가능 여부를 확인할 필드 정보
  * @returns 편집 가능 여부
  */
+/**
+ * 삭제 표시(soft 삭제)된 행인지 여부. 삭제 표시 행은 값을 편집할 수 없다.
+ *
+ * @param item row item
+ * @returns 삭제 표시 행이면 true
+ */
+export const isDeletedItem = (item: any): boolean => item?.[ROW_FIELD.CUD] === ItemStatusMap.DELETE;
+
 export const isFieldEditable = (cfg: Config, field: FieldItem): boolean => {
   if (!field) return false;
 

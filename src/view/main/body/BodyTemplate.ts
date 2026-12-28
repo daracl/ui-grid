@@ -163,7 +163,7 @@ export class BodyTemplate {
 
       templates[i] = {
         col,
-        cellClassName: 'dg-cell',
+        cellClassName: field.enabledOnDeleted ? 'dg-cell dg-delete-enabled' : 'dg-cell',
         rendererClassName: [
           'dg-cell-renderer',
           'dg-ellipsis',

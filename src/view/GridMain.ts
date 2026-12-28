@@ -1006,6 +1006,20 @@ export class GridMain {
   }
 
   /**
+   * 삭제 표시(soft 삭제)를 풀고 화면을 갱신
+   *
+   * @param {RowId[]} ids rowId
+   * @returns 실제로 풀린 행 ID 배열
+   */
+  public restoreItems(ids: RowId[]): RowId[] {
+    const restoredIds = this.cfg.dataManager.restoreItems(ids);
+
+    if (restoredIds.length > 0) this.refreshBody(true, 'restoreItems');
+
+    return restoredIds;
+  }
+
+  /**
    * all items clear
    *
    * @public

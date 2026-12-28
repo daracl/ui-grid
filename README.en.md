@@ -131,6 +131,7 @@ You can also use it directly via a `<script>` tag with the UMD build.
 | selectionMode | Selection mode (`row`, `cell`, `multiRow`, `multiCell`, `none`) | `row` |
 | hoverMode | Hover mode (`row`, `cell`, `none`) | Derived from `selectionMode` |
 | deleteMode | Delete mode (`hard`, `soft`) | `soft` |
+| softDeleteNewRows | Whether unsaved new rows are also kept as delete-marked rows in soft mode. `false` removes them immediately | `true` |
 | editable | Enable cell editing | `false` |
 | enableWidthFixed | Fix column widths | `false` |
 | enableTooltip | Enable cell tooltips | `false` |
@@ -199,7 +200,10 @@ Renderers are registered in [`src/constantRenders.ts`](./src/constantRenders.ts)
 | `getAllItems()` | Get all loaded source rows regardless of paging, search, or collapsed tree nodes |
 | `setItems(items)` / `clearItems()` | Set/clear row data |
 | `addItems(items, opts?)` / `createItem(item, opts?)` / `removeItems(ids)` | Add/remove rows |
+| `restoreItems(ids)` | Clear the soft-delete mark and return rows to their previous status. Returns the restored row IDs |
 | `getChangedItems()` | Get only added, modified, or deleted rows |
+| `getChanges()` | Get changed rows split into `{ created, updated, deleted }` |
+| `getItemStatus(rowId)` | Get a row status (`C` created, `U` updated, `D` delete-marked, `R` unchanged) |
 | `getSelection()` / `getSelectedRows()` / `getSelectedRowIds()` | Get selection info |
 | `getCheckedItems(names?)` / `setAllCheckedItems(checked)` | Get/set checkbox state |
 | `search(keyword, opts)` | Search the data |
@@ -214,6 +218,8 @@ See [`src/DaraGrid.ts`](./src/DaraGrid.ts) and the [typedoc API docs](https://ui
 `getItems()` retains its existing scope. `getAllItems()` returns a flat array including collapsed descendants and soft-deleted rows. Both exclude virtual group rows and internal fields and return shallow row copies. External paging includes only rows already loaded into the grid.
 
 Soft deletion preserves rows and marks them as deleted, including descendants of a selected tree parent. All IDs are validated before any soft deletion takes place. Hard deletion removes rows and records each `removeItems()` call as one Undo/Redo entry.
+
+`restoreItems(ids)` returns delete-marked rows to the status they had before deletion (`R`, `U`, or `C`), even after the Undo history has been cleared, and is recorded as one Undo/Redo entry. In a tree it also restores descendants and any delete-marked ancestors. Delete-marked rows cannot be edited; set the field option `enabledOnDeleted: true` to keep a cell (such as a button renderer) clickable on those rows. With `softDeleteNewRows: false`, `removeItems()` removes unsaved new rows immediately instead of marking them. The look of delete-marked rows can be changed with `--dg-row-delete-bg`, `--dg-row-delete-color`, `--dg-row-delete-decoration`, and `--dg-row-delete-opacity`; without them the rows stay half-transparent as before.
 
 Without `footer.paging.callback`, filtering and sorting run before local pagination, and the total count follows the filtered rows. With a callback, external pagination preserves the supplied total count and loaded current-page rows.
 

@@ -150,6 +150,8 @@ export const ROW_FIELD = {
   DEPTH: `${ROW_KEY_PREFIX}$depth`,
   HEIGHT: `${ROW_KEY_PREFIX}$rowHeight`,
   CUD: '_$CUD',
+  // 삭제 표시 직전 상태. 삭제 표시(D)인 동안만 있다.
+  PREV_STATUS: `${ROW_KEY_PREFIX}$prevStatus`,
   ORIGINAL_ORDER: `${ROW_KEY_PREFIX}$originOrder`,
   ORIGINAL_VALUE: `${ROW_KEY_PREFIX}$ov`,
 } as const;

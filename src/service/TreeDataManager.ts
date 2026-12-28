@@ -824,7 +824,12 @@ export class TreeDataManager extends DataManager {
     };
     if (this.opts.deleteMode === 'soft') {
       collect(this.originalTreeItems);
-      return this.removeSoftItem(removedIds);
+
+      // 저장한 적 없는 추가 행은 옵션(softDeleteNewRows: false)에 따라 실제로 제거한다.
+      const newSet = new Set(this.getUnsavedNewRowIds(removedIds));
+      if (newSet.size === 0) return this.removeSoftItem(removedIds);
+
+      return this.removeSoftWithNewRows(removeSet, newSet);
     }
     const ownsHistory = !this.getHistoryManager().isRecording();
     if (ownsHistory) this.beginHistory();
@@ -835,6 +840,87 @@ export class TreeDataManager extends DataManager {
     this.syncHistoryViewItems({ changes: [] }, false);
     this.refreshViewAfterMutation();
     return removedIds;
+  }
+
+  /**
+   * soft 삭제에서 저장한 적 없는 추가 행은 실제로 제거하고 나머지는 삭제 표시한다.
+   * 자손에 저장된 행이 있는 추가 행은 자손이 부모를 잃지 않도록 삭제 표시로 남긴다.
+   *
+   * @param removeSet 삭제 요청한 행 ID
+   * @param newSet 삭제 대상 가운데 저장한 적 없는 추가 행 ID
+   * @returns 삭제 표시하거나 제거한 행 ID 배열
+   */
+  private removeSoftWithNewRows(removeSet: Set<RowId>, newSet: Set<RowId>): RowId[] {
+    const isAllNew = (node: TreeViewItem): boolean => newSet.has(node.id) && (node.children ?? []).every(isAllNew);
+    const softIds: RowId[] = [];
+    const hardIds: RowId[] = [];
+    const ownsHistory = !this.getHistoryManager().isRecording();
+    if (ownsHistory) this.beginHistory();
+
+    const split = (nodes: TreeViewItem[], removeParent = false, hardParent = false) => {
+      let removedBefore = 0;
+      nodes.forEach((node, index) => {
+        const remove = removeParent || removeSet.has(node.id);
+        const hard = remove && (hardParent || isAllNew(node));
+        if (hard) {
+          hardIds.push(node.id);
+          this.removeHistory(node.id, node, index - removedBefore);
+          removedBefore++;
+        } else if (remove) {
+          softIds.push(node.id);
+        }
+        split(node.children ?? [], remove, hard);
+      });
+    };
+
+    try {
+      split(this.originalTreeItems);
+      const changedIds = this.removeSoftItem(softIds);
+      for (const id of hardIds) this.deleteRowItem(id);
+      if (ownsHistory) this.commitHistory();
+
+      if (hardIds.length > 0) {
+        this.syncHistoryViewItems({ changes: [] }, false);
+        this.refreshViewAfterMutation();
+      }
+
+      return [...changedIds, ...hardIds];
+    } catch (error) {
+      if (ownsHistory) this.rollbackHistory();
+
+      throw error;
+    }
+  }
+
+  /**
+   * 삭제 표시를 푼다. 지정한 행의 자손도 함께 풀고, 삭제 표시된 조상이 있으면 조상도 푼다.
+   * (삭제 표시된 부모 아래에 살아 있는 행이 남지 않도록 removeItems 와 같은 범위를 유지한다.)
+   *
+   * @param ids 삭제 표시를 풀 행 ID 배열
+   * @returns 실제로 풀린 행 ID 배열
+   */
+  public restoreItems(ids: RowId[]): RowId[] {
+    if (!ids || ids.length === 0) return [];
+
+    const byId = new Map(this.getOriginalTreeViewItems().map((node) => [node.id, node]));
+    const targetIds = new Set<RowId>();
+    const addDescendants = (node: TreeViewItem) => {
+      targetIds.add(node.id);
+      (node.children ?? []).forEach(addDescendants);
+    };
+
+    for (const id of ids) {
+      const node = byId.get(id);
+      if (!node) throw new Error(`Row not found: ${id}`);
+      addDescendants(node);
+
+      for (let parent = byId.get(node.pid); parent; parent = byId.get(parent.pid)) {
+        targetIds.add(parent.id);
+      }
+    }
+
+    // 트리 순서(부모 → 자식)로 넘긴다.
+    return super.restoreItems([...byId.keys()].filter((id) => targetIds.has(id)));
   }
 
   /**

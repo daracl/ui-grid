@@ -44,6 +44,24 @@ export interface ChangeSnapshotEntry {
   localOnly: boolean;
 }
 
+/** 스냅샷을 서버 저장 포맷으로 변환한다. 삭제는 부모보다 자식을 먼저 보내도록 역순으로 담는다. */
+export const toChangeSet = (entries: ChangeSnapshotEntry[]) => {
+  const changes: { created: Record<string, any>[]; updated: Record<string, any>[]; deleted: Record<string, any>[] } = {
+    created: [],
+    updated: [],
+    deleted: [],
+  };
+
+  for (const entry of entries) {
+    if (entry.status === ItemStatusMap.CREATE) changes.created.push(entry.data);
+    else if (entry.status === ItemStatusMap.MODIFY) changes.updated.push(entry.data);
+    else if (entry.status === ItemStatusMap.DELETE) changes.deleted.push(entry.data);
+  }
+
+  changes.deleted.reverse();
+  return changes;
+};
+
 /** 증분 정렬로 처리하는 최대 추가 행 수. 이보다 많으면 전체를 다시 정렬한다. */
 const INCREMENTAL_ADD_LIMIT = 64;
 
@@ -265,6 +283,7 @@ export abstract class DataManager {
     const beforeValue = item[ROW_FIELD.CUD];
     if (beforeValue === status) return;
     item[ROW_FIELD.CUD] = status;
+    this.syncPrevStatus(item, beforeValue);
 
     if (status === ItemStatusMap.DELETE) {
       const deleteHistory: UpdateHistoryChange = {
@@ -279,6 +298,91 @@ export abstract class DataManager {
 
       this.history.add(deleteHistory);
     }
+  }
+
+  /**
+   * 삭제 표시 직전 상태를 행에 맞춘다. 삭제 표시가 되면 직전 상태를 보관하고, 풀리면 지운다.
+   * Undo 이력과 따로 보관하므로 이력이 비워진 뒤에도 restoreItems 로 되돌릴 수 있다.
+   *
+   * @param item row item
+   * @param prevStatus 삭제 표시 직전 상태
+   */
+  private syncPrevStatus(item: any, prevStatus: ItemStatus): void {
+    if (item[ROW_FIELD.CUD] === ItemStatusMap.DELETE) {
+      item[ROW_FIELD.PREV_STATUS] = prevStatus;
+    } else if (item[ROW_FIELD.PREV_STATUS] !== undefined) {
+      delete item[ROW_FIELD.PREV_STATUS];
+    }
+  }
+
+  /**
+   * soft 모드에서도 실제로 제거할 행 ID를 고른다.
+   * softDeleteNewRows 옵션이 false 일 때 저장한 적 없는 추가 행(상태 C)이 대상이다.
+   *
+   * @param ids 삭제할 행 ID 배열
+   * @returns 실제로 제거할 행 ID 배열
+   */
+  protected getUnsavedNewRowIds(ids: RowId[]): RowId[] {
+    if (this.opts.softDeleteNewRows !== false) return [];
+
+    return [...new Set(ids)].filter(
+      (id) => this.createdRowIds.has(id) && this.getRowItem(id)?.[ROW_FIELD.CUD] === ItemStatusMap.CREATE,
+    );
+  }
+
+  /**
+   * 행 상태를 반환한다.
+   *
+   * @param rowId 행 ID
+   * @returns 행 상태(C 추가, U 수정, D 삭제 표시, R 변경 없음). 없는 행이면 undefined
+   */
+  public getItemStatus(rowId: RowId): ItemStatus | undefined {
+    return this.getRowItem(rowId)?.[ROW_FIELD.CUD];
+  }
+
+  /**
+   * 삭제 표시(D)를 풀어 삭제 표시 직전 상태로 되돌린다.
+   *
+   * 삭제 표시가 아닌 행은 건너뛴다. 없는 ID가 있으면 변경 전에 오류로 거부한다.
+   * 한 번의 호출을 하나의 Undo/Redo 단위로 기록한다.
+   *
+   * @param ids 삭제 표시를 풀 행 ID 배열
+   * @returns 실제로 풀린 행 ID 배열
+   */
+  public restoreItems(ids: RowId[]): RowId[] {
+    if (!ids || ids.length === 0) return [];
+
+    // 변경 전에 전체 ID를 검증하여 잘못된 ID로 인한 부분 변경을 막는다.
+    const items = [...new Set(ids)].map((id) => {
+      const item = this.getRowItem(id);
+      if (!item) throw new Error(`Row not found: ${id}`);
+      return item;
+    });
+    const changed = items.filter((item) => item[ROW_FIELD.CUD] === ItemStatusMap.DELETE);
+    if (changed.length === 0) return [];
+
+    const ownsHistory = !this.history.isRecording();
+    if (ownsHistory) this.beginHistory();
+
+    for (const item of changed) {
+      const rowId = item[ROW_FIELD.ID];
+      const status: ItemStatus =
+        item[ROW_FIELD.PREV_STATUS] ?? (this.createdRowIds.has(rowId) ? ItemStatusMap.CREATE : ItemStatusMap.READ);
+
+      this.setItemStatus(item, status);
+      this.history.add({
+        type: 'update',
+        rowId,
+        fieldName: ROW_FIELD.CUD,
+        beforeValue: ItemStatusMap.DELETE,
+        afterValue: status,
+        beforeStatus: ItemStatusMap.DELETE,
+        afterStatus: status,
+      });
+    }
+    if (ownsHistory) this.commitHistory();
+
+    return changed.map((item) => item[ROW_FIELD.ID]);
   }
 
   public removeSoftItem(ids: RowId[]): RowId[] {
@@ -357,6 +461,17 @@ export abstract class DataManager {
   }
 
   /**
+   * 변경된 행을 추가·수정·삭제로 나누어 반환한다.
+   *
+   * dataSource.save 가 서버로 보내는 분류와 같은 기준이다. 행 데이터에는 내부 관리 필드와 상태값이 없고,
+   * 저장한 적 없는 추가 행을 삭제 표시한 경우는 보낼 것이 없으므로 제외한다.
+   * 삭제는 부모보다 자식이 먼저 오도록 역순으로 담는다.
+   */
+  public getChanges(): { created: Record<string, any>[]; updated: Record<string, any>[]; deleted: Record<string, any>[] } {
+    return toChangeSet(this.getChangeSnapshot().filter((entry) => !entry.localOnly));
+  }
+
+  /**
    * 지정한 행의 스냅샷을 만든다. 상태와 무관하게 포함하며 그룹 가상 행과 없는 ID는 제외한다.
    */
   public getRowSnapshots(ids: RowId[]): ChangeSnapshotEntry[] {
@@ -421,6 +536,11 @@ export abstract class DataManager {
         || Object.keys({ ...entry.data, ...current }).some((name) => !isSameValue(entry.data[name], current[name]));
 
       this.createdRowIds.delete(entry.rowId);
+
+      // 저장 중 삭제 표시된 신규 행은 서버에 이미 존재하므로, 삭제 표시를 풀면 수정으로 취급한다.
+      if (entry.status === ItemStatusMap.CREATE && item[ROW_FIELD.PREV_STATUS] === ItemStatusMap.CREATE) {
+        item[ROW_FIELD.PREV_STATUS] = ItemStatusMap.MODIFY;
+      }
 
       if (entry.status === ItemStatusMap.DELETE) {
         if (!edited) purgeIds.push(entry.rowId);
@@ -853,6 +973,7 @@ export abstract class DataManager {
 
     item[ROW_FIELD.DEPTH] = depth;
     item[ROW_FIELD.CUD] = status;
+    if (item[ROW_FIELD.PREV_STATUS] !== undefined) delete item[ROW_FIELD.PREV_STATUS];
     item[ROW_FIELD.HEIGHT] = this.rowHeight;
 
     if (status === ItemStatusMap.CREATE) {
@@ -1333,6 +1454,11 @@ export abstract class DataManager {
 
     item[change.fieldName] = undo ? change.beforeValue : change.afterValue;
     item[ROW_FIELD.CUD] = undo ? change.beforeStatus : change.afterStatus;
+
+    // 삭제 표시·해제 이력이면 보관한 직전 상태도 함께 맞춘다.
+    if (change.fieldName === ROW_FIELD.CUD) {
+      this.syncPrevStatus(item, undo ? change.afterValue : change.beforeValue);
+    }
   }
 
   /**

@@ -90,6 +90,15 @@ export interface GridOptions {
   deleteMode?: DeleteMode;
 
   /**
+   * soft 삭제에서 저장한 적 없는 추가 행(상태 C)도 삭제 표시로 남길지 여부.
+   *
+   * false 이면 removeItems 가 추가 행을 표에서 바로 제거한다(한 번의 Undo 로 되돌릴 수 있다).
+   * 트리에서 자손에 저장된 행이 있는 추가 행은 삭제 표시로 남긴다. deleteMode 가 hard 이면 쓰이지 않는다.
+   * @default true
+   */
+  softDeleteNewRows?: boolean;
+
+  /**
    * 서버 연동(AJAX) 설정. 지정하지 않으면 기존과 동일하게 로컬 데이터만 사용한다.
    */
   dataSource?: DataSourceOptions;

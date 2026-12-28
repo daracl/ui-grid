@@ -307,30 +307,57 @@ export class ListDataManager extends DataManager {
   public removeItems(ids: RowId[]): RowId[] {
     if (!ids || ids.length === 0) return [];
 
+    if (this.opts.deleteMode !== 'soft') return this.removeHardItems(ids);
+
+    // 저장한 적 없는 추가 행은 옵션(softDeleteNewRows: false)에 따라 실제로 제거한다.
+    const newIds = this.getUnsavedNewRowIds(ids);
+    if (newIds.length === 0) return this.removeSoftItem(ids);
+
+    const newSet = new Set(newIds);
+    const ownsHistory = !this.getHistoryManager().isRecording();
+    if (ownsHistory) this.beginHistory();
+
+    try {
+      // 없는 ID 검증은 removeSoftItem 이 변경 전에 수행한다.
+      const softIds = this.removeSoftItem(ids.filter((id) => !newSet.has(id)));
+      const hardIds = this.removeHardItems(newIds);
+      if (ownsHistory) this.commitHistory();
+
+      return [...softIds, ...hardIds];
+    } catch (error) {
+      if (ownsHistory) this.rollbackHistory();
+
+      throw error;
+    }
+  }
+
+  /**
+   * ID 목록에 해당하는 행들을 실제로 제거
+   *
+   * @param ids 삭제할 행 ID 배열
+   * @returns 실제 삭제된 행 ID 배열
+   */
+  private removeHardItems(ids: RowId[]): RowId[] {
     const removeSet = new Set(ids);
     const originalViewItems = this.getOriginalViewItems();
     const removedIds: RowId[] = [];
     const remainingViewItems: ViewItem[] = [];
 
-    if (this.opts.deleteMode === 'soft') {
-      return this.removeSoftItem(ids);
-    } else {
-      const ownsHistory = !this.getHistoryManager().isRecording();
-      if (ownsHistory) this.beginHistory();
-      // 제거
-      originalViewItems.forEach((viewItem, index) => {
-        const rowId = viewItem.id;
-        if (removeSet.has(rowId)) {
-          // DataManager 내 데이터 삭제 처리
-          this.removeHistory(rowId, viewItem, index - removedIds.length);
-          removedIds.push(rowId);
-          this.deleteRowItem(rowId);
-        } else {
-          remainingViewItems.push(viewItem);
-        }
-      });
-      if (ownsHistory) this.commitHistory();
-    }
+    const ownsHistory = !this.getHistoryManager().isRecording();
+    if (ownsHistory) this.beginHistory();
+    // 제거
+    originalViewItems.forEach((viewItem, index) => {
+      const rowId = viewItem.id;
+      if (removeSet.has(rowId)) {
+        // DataManager 내 데이터 삭제 처리
+        this.removeHistory(rowId, viewItem, index - removedIds.length);
+        removedIds.push(rowId);
+        this.deleteRowItem(rowId);
+      } else {
+        remainingViewItems.push(viewItem);
+      }
+    });
+    if (ownsHistory) this.commitHistory();
 
     if (removedIds.length === 0) return [];
 

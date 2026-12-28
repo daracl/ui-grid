@@ -14,10 +14,33 @@
         .dg-row {
           background-color: themes.themed(body-bg);
 
+          // 삭제 표시(soft 삭제) 행. 모양은 --dg-row-delete-* 변수로 바꿀 수 있고, 지정하지 않으면 반투명만 적용한다.
           &.dg-status-delete {
             pointer-events: none;
             cursor: not-allowed;
-            opacity: 0.5;
+            opacity: var(--dg-row-delete-opacity, 0.5);
+
+            > .dg-cell {
+              // 글자색 : 지정하지 않으면 currentcolor 라서 렌더러마다 정해 둔 색이 그대로 보인다.
+              -webkit-text-fill-color: var(--dg-row-delete-color, currentcolor);
+
+              // 선택·줄무늬·hover 는 background-color 로 칠하므로, 삭제 배경은 그 위에 그려지는 background-image 로 덧칠한다.
+              // 렌더러는 칸 배경색을 물려받아 다시 칠하므로(background-color: inherit) 렌더러에도 같이 덧칠한다.
+              &,
+              > .dg-cell-renderer {
+                background-image: linear-gradient(var(--dg-row-delete-bg, transparent), var(--dg-row-delete-bg, transparent));
+              }
+
+              > .dg-cell-renderer {
+                text-decoration: var(--dg-row-delete-decoration, none);
+              }
+
+              // enabledOnDeleted 필드 : 삭제 표시 행에서도 누를 수 있다.
+              &.dg-delete-enabled {
+                pointer-events: auto;
+                cursor: default;
+              }
+            }
           }
 
           &.dg-group-row {

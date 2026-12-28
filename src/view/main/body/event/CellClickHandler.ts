@@ -19,6 +19,7 @@ import { getElementRect } from '@/util/domUtils';
 import {
   dragHorizontalMovePosition,
   dragVerticalMovePosition,
+  isDeletedItem,
   isFieldEditable,
   isMultipleSelectionMode,
 } from '@/util/gridUtils';
@@ -334,7 +335,8 @@ export class CellClickHandler extends BasePointerHandler {
       this.cellDblClick(this.startCellInfo);
     }
 
-    if (!field.$isAside && isFieldEditable(this.cfg, field)) {
+    // 삭제 표시 행은 편집에 들어가지 않는다.
+    if (!field.$isAside && isFieldEditable(this.cfg, field) && !isDeletedItem(cellInfo.item)) {
       setTimeout(() => {
         field.$editRenderer.render(cellInfo, session.cellEl!);
       }, 10);

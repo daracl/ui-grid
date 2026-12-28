@@ -6,7 +6,7 @@ import type { SelectionInfo } from '@/selection/selection';
 import type { ViewItem } from '@/types/Common';
 import type { GridMain } from '@/view/GridMain';
 import { DaraElement } from '@/element/DaraElement';
-import { parseClipboard } from '@/util/gridUtils';
+import { isDeletedItem, parseClipboard } from '@/util/gridUtils';
 import { isFunction } from '@/util/utils';
 
 /**
@@ -126,7 +126,8 @@ export class PasteEvent implements EventHandler {
 
             const rowItem = dataManager.getRowItem(viewItem.id);
 
-            if (!rowItem) {
+            // 삭제 표시 행은 건너뛰고 나머지 행에 붙여 넣는다.
+            if (!rowItem || isDeletedItem(rowItem)) {
               continue;
             }
 

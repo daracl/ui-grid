@@ -148,6 +148,11 @@ let DEFAULT_OPTIONS: GridOptions = {
   deleteMode: 'soft',
 
   /**
+   * soft 삭제에서 저장한 적 없는 추가 행도 삭제 표시로 남길지 여부
+   */
+  softDeleteNewRows: true,
+
+  /**
    * 서버 연동(AJAX) 설정
    *
    * 지정하지 않으면 로컬 데이터만 사용한다. deleteMode 기본값은 soft이며, `save`를 지정하면 hard는 허용되지 않는다.

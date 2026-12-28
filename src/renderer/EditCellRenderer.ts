@@ -4,7 +4,7 @@ import type { ValidResult } from '@t/ValidResult';
 import type { GridMain } from '@/view/GridMain';
 import { FIELD_LAYER_CLASS, ROW_FIELD } from '@/constants';
 import { getElementRect, getLayerElement } from '@/util/domUtils';
-import { isFieldEditable } from '@/util/gridUtils';
+import { isDeletedItem, isFieldEditable } from '@/util/gridUtils';
 import { merge } from '@/util/utils';
 import { CellRenderer } from './CellRenderer';
 
@@ -67,6 +67,8 @@ export abstract class EditCellRenderer extends CellRenderer {
    */
   public setValue(e: Event, item: any, value: any, refresh = true) {
     if (!this.isCurrentItem(item)) return false;
+    // 삭제 표시 행은 값을 바꾸지 않는다.
+    if (isDeletedItem(item)) return false;
     if (!this.valid(value)) {
       return false;
     }

@@ -19,6 +19,7 @@ import type { GridOptions, ToolbarRemoteOptions } from '@/types/GridOptions';
 import type { GridMain } from '@/view/GridMain';
 import { ItemStatusMap } from '@/constants';
 import { getPagingInfo } from '@/util/pagingUtil';
+import { toChangeSet as createChangeSet } from '../DataManager';
 import { createDataSource, normalizeLoadResult } from './DataSource';
 import { DataSourceError, toDataSourceError, toInternalError } from './DataSourceError';
 
@@ -516,16 +517,7 @@ export class RemoteDataController {
 
   /** 스냅샷을 서버 저장 포맷으로 변환한다. 삭제는 부모보다 자식을 먼저 보내도록 역순으로 담는다. */
   private toChangeSet(entries: ChangeSnapshotEntry[]): ChangeSet {
-    const changes: ChangeSet = { created: [], updated: [], deleted: [] };
-
-    for (const entry of entries) {
-      if (entry.status === ItemStatusMap.CREATE) changes.created.push(entry.data);
-      else if (entry.status === ItemStatusMap.MODIFY) changes.updated.push(entry.data);
-      else if (entry.status === ItemStatusMap.DELETE) changes.deleted.push(entry.data);
-    }
-
-    changes.deleted.reverse();
-    return changes;
+    return createChangeSet(entries);
   }
 
   private refreshAfterSave(): void {

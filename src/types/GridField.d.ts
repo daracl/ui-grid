@@ -44,6 +44,14 @@ export interface FieldItem {
    */
   editable: boolean;
   /**
+   * 삭제 표시(soft 삭제)된 행에서도 이 칸을 누를 수 있게 할지 여부.
+   *
+   * 삭제 표시 행은 클릭이 막혀 있다. true 이면 이 칸의 클릭만 살려, 버튼 렌더러로 삭제 표시를 다시 푸는
+   * (restoreItems) 화면을 만들 수 있다. 값 편집은 이 옵션과 관계없이 막힌다.
+   * @default false
+   */
+  enabledOnDeleted?: boolean;
+  /**
    * 정렬 여부
    */
   sort: boolean;

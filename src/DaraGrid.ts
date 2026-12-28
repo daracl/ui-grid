@@ -792,6 +792,36 @@ export class DaraGrid {
     this.gridMain.removeItems(ids);
   }
 
+  /**
+   * soft 삭제(`deleteMode: 'soft'`)로 삭제 표시된 행을 삭제 표시 직전 상태로 되돌립니다.
+   *
+   * - 조회 행은 `R`, 수정한 행은 `U`, 추가한 행은 `C` 로 돌아가며 수정한 값은 유지됩니다.
+   * - 삭제 표시가 아닌 행은 건너뛰고, 없는 ID 가 있으면 변경 전에 오류로 거부합니다.
+   * - 한 번의 호출이 하나의 Undo/Redo 단위입니다. Undo 이력이 비워진 뒤에도 풀 수 있습니다.
+   * - 트리는 지정한 행의 자손도 함께 풀고, 삭제 표시된 조상이 있으면 조상도 풉니다.
+   *
+   * @param ids 삭제 표시를 풀 행 ID 배열
+   * @returns 실제로 풀린 행 ID 배열
+   *
+   * @example
+   * // 휴지통 버튼을 누를 때마다 삭제 표시를 켜고 끈다.
+   * if (grid.getItemStatus(rowId) === 'D') grid.restoreItems([rowId]);
+   * else grid.removeItems([rowId]);
+   */
+  public restoreItems(ids: RowId[]): RowId[] {
+    return this.gridMain.restoreItems(ids);
+  }
+
+  /**
+   * 행의 변경 상태를 반환합니다.
+   *
+   * @param rowId 행 ID
+   * @returns `C` 추가, `U` 수정, `D` 삭제 표시, `R` 변경 없음. 없는 행이면 undefined
+   */
+  public getItemStatus(rowId: RowId): 'C' | 'U' | 'D' | 'R' | undefined {
+    return this.gridMain.config().dataManager.getItemStatus(rowId) as 'C' | 'U' | 'D' | 'R' | undefined;
+  }
+
   public setSize(width: number, height: number) {
     this.gridMain.setSize(width, height, true);
   }
@@ -907,6 +937,20 @@ export class DaraGrid {
    */
   public getChangedItems() {
     return this.gridMain.getChangedItems();
+  }
+
+  /**
+   * 변경된 행을 추가·수정·삭제로 나누어 반환합니다.
+   *
+   * `dataSource.save` 가 서버로 보내는 분류와 같은 기준입니다.
+   * - 행은 내부 관리 필드와 상태값이 없는 얕은 복사본입니다.
+   * - 저장한 적 없는 추가 행을 삭제 표시한 경우는 서버에 보낼 것이 없으므로 어디에도 담지 않습니다.
+   * - `deleted` 는 트리에서 자식이 부모보다 먼저 오도록 원본의 역순입니다.
+   *
+   * @returns `{ created, updated, deleted }`
+   */
+  public getChanges(): { created: Record<string, any>[]; updated: Record<string, any>[]; deleted: Record<string, any>[] } {
+    return this.gridMain.config().dataManager.getChanges();
   }
 
   /**

@@ -16,6 +16,7 @@ import { eventCodeValue, isCtrlKey, isEsc, isSpacebar, stopPreventCancel } from 
 import {
   getCellInfo,
   getScrollDirectionCode,
+  isDeletedItem,
   isFieldEditable,
   isFixedLeftPostion,
   isFixedRightPostion,
@@ -211,6 +212,13 @@ export class KeydownEvent implements EventHandler {
           const startElement = this.gridMain.getBody().getStartCellElement();
 
           const cellInfo = getCellInfo(cfg, startElement);
+
+          // 삭제 표시 행은 편집에 들어가지 않는다.
+          if (isDeletedItem(cellInfo.item)) {
+            e.preventDefault();
+
+            return;
+          }
 
           if (!isSpace) {
             cellInfo.inputValue = '';
