@@ -3,11 +3,14 @@ import type { ValidResult } from '@/types/ValidResult';
 import type { GridMain } from '@/view/GridMain';
 import { ALL_SELECT_VALUE, FIELD_LAYER_CLASS } from '@/constants';
 import { createHTMLElement, getElementRect, getLayerElement, innerLayerPosition } from '@/util/domUtils';
+import { eventCodeValue, isEnter, isEsc, isSpacebar, stopPreventCancel } from '@/util/eventUtils';
 import { getListItemValue, valuesLabelKey, valuesValueKey } from '@/util/gridUtils';
 import {
   bindHideOnBlur,
+  getDropdownMoveIndex,
   getLabelsByValue,
   normalizeChoiceOptions,
+  setDropdownActiveItem,
   uniqueListItem,
   updateDropdownSelection,
   updateSelectValues,
@@ -38,6 +41,9 @@ export class DropdownRenderer extends ToolBarRenderer {
   private readonly required: boolean;
 
   private readonly useIncludeAllOption: boolean;
+
+  /** 키보드로 가리키는 목록 index(-1: 없음) */
+  private activeIndex = -1;
 
   constructor(field: ResolvedToolbarFieldItem, gridMain: GridMain) {
     super(field, gridMain);
@@ -111,8 +117,6 @@ export class DropdownRenderer extends ToolBarRenderer {
       this.editRender(buttonElement);
     });
 
-    const { valueKey, isMultiple, required } = this;
-
     eventManager.on({ el: this.dropdownElement, type: 'click', selector: '.dg-dropdown-item' }, (e: UIEvent) => {
       const target = e.target as HTMLElement;
       const addItemIndex = Number(target.dataset.index || '0');
@@ -121,23 +125,89 @@ export class DropdownRenderer extends ToolBarRenderer {
         return;
       }
 
-      const enabledItems = this.listItems.filter((item) => !item.disabled);
-      const enabledValues = enabledItems.map((item) => {
-        return item[valueKey];
-      });
+      this.setActiveIndex(addItemIndex, false);
+      this.selectItem(addItemIndex);
+    });
 
-      const addItemValue = this.listItems[addItemIndex][valueKey];
-
-      const selectValues = updateSelectValues(this.selectValues, addItemValue, isMultiple, enabledValues, required);
-
-      if (!arrayEquals(this.selectValues, selectValues)) {
-        this.setValue(selectValues);
-      }
-
-      if (!isMultiple) {
-        this.dropdownElement.style.display = 'none';
+    // 목록이 열리면 포커스가 목록 요소에 있으므로 목록에서 직접 키를 받는다.
+    eventManager.on({ el: this.dropdownElement, type: 'keydown' }, (e: KeyboardEvent) => {
+      if (this.handleKeydown(e, buttonElement)) {
+        stopPreventCancel(e);
       }
     });
+  }
+
+  /**
+   * 목록 항목 선택
+   *
+   * @param {number} itemIndex 선택할 목록 index
+   */
+  private selectItem(itemIndex: number) {
+    const { valueKey, isMultiple, required } = this;
+    const selectItem = this.listItems[itemIndex];
+
+    if (!selectItem || selectItem.disabled) return;
+
+    const enabledValues = this.listItems.filter((item) => !item.disabled).map((item) => item[valueKey]);
+
+    const selectValues = updateSelectValues(this.selectValues, selectItem[valueKey], isMultiple, enabledValues, required);
+
+    if (!arrayEquals(this.selectValues, selectValues)) {
+      this.setValue(selectValues);
+    }
+
+    if (!isMultiple) {
+      this.dropdownElement.style.display = 'none';
+    }
+  }
+
+  /**
+   * 방향키로 항목을 이동하고 Enter·Space 로 선택, Esc 로 닫는다.
+   *
+   * @param {KeyboardEvent} e keydown event
+   * @param {HTMLElement} buttonElement 목록을 연 버튼. 키보드로 닫으면 포커스를 돌려준다.
+   * @returns {boolean} 키를 처리했으면 true
+   */
+  private handleKeydown(e: KeyboardEvent, buttonElement: HTMLElement): boolean {
+    if (e.ctrlKey || e.altKey || e.metaKey) return false;
+
+    if (isEsc(e)) {
+      this.dropdownElement.style.display = 'none';
+      buttonElement.focus();
+      return true;
+    }
+
+    const moveIndex = getDropdownMoveIndex(this.listItems, this.activeIndex, eventCodeValue(e));
+
+    if (moveIndex !== null) {
+      this.setActiveIndex(moveIndex);
+      return true;
+    }
+
+    if (isEnter(e) || isSpacebar(e)) {
+      if (this.activeIndex > -1) {
+        this.selectItem(this.activeIndex);
+
+        // 단일 선택은 목록이 닫히므로 포커스를 버튼으로 돌려준다.
+        if (!this.isMultiple) buttonElement.focus();
+      }
+
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * 키보드 활성 항목 표시
+   *
+   * @param {number} index 목록 index(-1: 활성 항목 없음)
+   * @param {boolean} [scroll=true] 활성 항목이 보이도록 목록을 스크롤할지 여부
+   */
+  private setActiveIndex(index: number, scroll = true) {
+    this.activeIndex = index;
+
+    setDropdownActiveItem(this.dropdownElement, index, scroll);
   }
 
   public valid(_value: any): ValidResult | boolean {
@@ -168,6 +238,13 @@ export class DropdownRenderer extends ToolBarRenderer {
 
     this.setValue(this.selectValues);
     this.openMenu(buttonElement, dropdownElement);
+
+    // 키보드 이동 시작 위치는 현재 선택된 첫 항목이다.
+    const selectValues = this.selectValues.map(String);
+
+    this.setActiveIndex(
+      list.findIndex((item) => !item.disabled && selectValues.includes(String(item[this.valueKey]))),
+    );
   }
 
   /**

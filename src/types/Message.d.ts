@@ -13,6 +13,10 @@ export interface Message {
   'export.completed'?: string;
   'export.failed'?: string;
   'export.unsupportedFormat'?: string;
+  /** autocomplete(strict): 목록에 없는 값을 입력했을 때 메시지 */
+  'autocomplete.notInList'?: string;
+  /** autocomplete: 목록 콜백(서버 조회 등)의 결과를 기다리는 동안 보여 주는 글자 */
+  'autocomplete.loading'?: string;
   /** 필수 입력 필드에 대한 메시지 */
   required: string;
 

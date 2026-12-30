@@ -144,9 +144,24 @@
                 padding-top: 0;
               }
 
-              // switch 는 기본 19px, 행이 낮으면 위아래 여백을 남기도록 줄인다(--dg-row-height 는 GridMain 이 지정).
+              // bar 는 renderer 요소 안에 absolute 로 그리므로, 커진 bar 가 잘리지 않게 요소 높이도 함께 키운다.
+              &.dg-bar {
+                min-height: max(20px, var(--dg-cell-box-height));
+              }
+
+              // switch 는 기본 19px, 행 높이를 따라 17px~30px 로 바뀐다(--dg-cell-box-height 는 bodyComponent 가 지정).
+              &.dg-switch {
+                height: max(19px, var(--dg-cell-box-height));
+              }
+
               &.dg-switch .dg-slider {
-                height: min(19px, calc(var(--dg-row-height, 26px) - 5px));
+                // thumb 도 슬라이더 높이에 맞춰 커진다(19px 일 때 기존 14x13px 과 같다).
+                --dg-thumb-size: max(14px, calc(var(--dg-cell-box-height) - 5px));
+                height: var(--dg-cell-box-height);
+
+                &::before {
+                  height: max(13px, calc(var(--dg-cell-box-height) - 6px));
+                }
               }
             }
 

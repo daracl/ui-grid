@@ -109,6 +109,18 @@ export class KeydownEvent implements EventHandler {
       },
       (e: KeyboardEvent) => {
         if (!(e.target as HTMLElement).matches('.dg-text-editor, .dg-focus-target')) return;
+
+        // 열려 있는 편집 레이어(dropdown 목록 등)가 키를 먼저 처리한다.
+        if (cfg.isOpenLayer) {
+          const activeField = cfg.currentFields[cfg.selection.startCell.startCol];
+
+          if (activeField?.$editRenderer?.handleKeydown?.(e)) {
+            stopPreventCancel(e);
+
+            return;
+          }
+        }
+
         this.gridMain.hideLayer();
 
         if (isEsc(e)) {

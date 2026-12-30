@@ -35,7 +35,6 @@
 
 - `tsconfig.json`: `strict: true`, `strictPropertyInitialization: false`, `skipLibCheck: true`, target `es2017`, module `esnext`, DOM lib, declaration 생성.
 - `jsx: react-jsx` 설정과 React 관련 lint 의존성이 있어도 실제 `src/` 구현은 `.ts`이며 React 컴포넌트 구조가 아니다.
-- `src/indexVender.ts`는 DateTimePicker와 해당 SCSS를 연결한다. 파일명 철자도 실제 경로를 따른다.
 
 ## 3. Project Structure
 
@@ -43,7 +42,7 @@
 src/
   DaraGrid.ts                         공개 API
   index.ts / index.umd.ts / global.ts 배포 진입점·전역 등록
-  indexVender.ts / docIndex.ts        외부 UI 연결·문서 진입점
+  docIndex.ts                         문서 진입점
   defaultGridOption.ts                옵션 기본값·병합
   defaultGridConfig.ts                인스턴스 내부 상태 초기화
   constants.ts / constant*.ts         상태·스타일·아이콘·렌더러 등록
@@ -79,8 +78,7 @@ test/
   format/ / util/ / service/         단위 테스트
   integration/ / pdf/ / __mocks__/  통합·PDF 테스트·폰트 URL mock
 uitest/                              기능별 수동 HTML 테스트, data/, asset/
-example/                             DOM·헤더·그리드 구조 실험 HTML
-asset/                               이미지·국기
+asset/                               예제용 국기 이미지
 public/assets/                       NotoSansKR 폰트와 OFL.txt
 docCss/                              TypeDoc customStyle.css
 docs/ / dist/                        생성 문서·배포 산출물
@@ -122,7 +120,7 @@ GridOptions → initGridOptions / initConfig → GridMain
 - `constantRenders.ts`의 `VIEW_RENDERER`, `EDIT_RENDERER`, `ASIDE_RENDERER`, `TOOLBAR_RENDERER`가 type 문자열과 구현을 연결한다. 구현 파일 존재만으로 지원 타입이 되지 않는다.
 - `GridOptions`, `FieldItem`, `Config`, `CellInfo`, `ViewItem`, `ValidResult`, 이벤트·렌더러 타입은 주로 `src/types/*.d.ts`에 있다. History/PDF/포인터 타입은 해당 구현 모듈에도 정의한다.
 - `DaraElement`와 `EventManager`가 DOM·이벤트 처리를 지원한다. `PointerHandler`/`BasePointerHandler`, `PointerContext`, `PointerSession`은 드래그 상태·동작을 분리한다.
-- 공통 처리 우선 탐색 위치: `util/utils.ts`(타입 판별·merge·배열·debounce·클립보드), `domUtils.ts`, `eventUtils.ts`, `gridUtils.ts`, `rendererUtils.ts`, `styleUtils.ts`, `searchUtils.ts`, `formatUtils.ts`, `pagingUtil.ts`, `mathUtils.ts`, `Language.ts`.
+- 공통 처리 우선 탐색 위치: `util/utils.ts`(타입 판별·merge·배열·debounce·클립보드), `domUtils.ts`, `eventUtils.ts`, `gridUtils.ts`, `rendererUtils.ts`, `styleUtils.ts`, `searchUtils.ts`, `formatUtils.ts`, `pagingUtil.ts`, `Language.ts`.
 - `htmlTemplate.ts`의 `html`은 문자열 조립 helper이며 escaping을 보장하지 않는다. production 빌드는 `html` tagged template을 별도 축약한다.
 - PDF 흐름: `DaraGrid.exportPdf()` → `SimplePdfRenderer`/`GroupPdfRenderer` → `PdfTableData` → `PdfConverter` → `Blob`·다운로드. PDFKit 표준 폰트 등록 및 한글 폰트 fetch를 사용한다. 임시 DOM 스타일 측정은 `finally`에서 정리한다.
 
@@ -156,7 +154,7 @@ GridOptions → initGridOptions / initConfig → GridMain
 | 함수 모듈·디렉터리 | `domUtils.ts`, `formatNumber.ts`, `service/`, `renderer/edit/` |
 | 테스트·수동 페이지 | `*.test.ts`, `uitest/`의 기능별 camelCase·kebab-case HTML 혼용 |
 
-기존 철자 `ContenxtMenu.d.ts`, `indexVender.ts`를 임의로 정정하거나 경로를 추정하지 않는다. 공백이 있던 `HelpButtonEvent.ts`, `KeydownEvent.ts`는 공백을 제거했다.
+기존 철자 `ContenxtMenu.d.ts`를 임의로 정정하거나 경로를 추정하지 않는다. 공백이 있던 `HelpButtonEvent.ts`, `KeydownEvent.ts`는 공백을 제거했다.
 
 ## 7. Development Guidelines
 

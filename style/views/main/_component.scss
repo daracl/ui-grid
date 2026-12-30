@@ -4,6 +4,21 @@
   .dg-sparklineBar {
     display: flex;
   }
+
+  // 상자형 렌더러(button·dropdown·switch·bar)의 공통 크기(--dg-row-height 는 GridMain 이 지정).
+  // 위아래 여백은 행 높이를 따라 커지고 7px 에서 멈춘다. 기본 행(26px)은 1.5px 로 상자 높이 19px 이다.
+  // 23px = 행 아래 여유 5px + 테두리 2px + 글자 줄 높이 14px + 기본 여백 2px.
+  // 상자 높이는 행이 낮으면(22px) 위아래 여백을 남기도록 17px 까지 줄고, 행이 높으면 30px 까지 커진다.
+  .dg-button,
+  .dg-dropdown,
+  .dg-switch,
+  .dg-bar {
+    --dg-cell-box-pad: clamp(0px, calc((var(--dg-row-height, 26px) - 23px) / 2), 7px);
+    --dg-cell-box-height: max(
+      min(19px, calc(var(--dg-row-height, 26px) - 5px)),
+      calc(16px + var(--dg-cell-box-pad) * 2)
+    );
+  }
   /* image */
   .dg-image {
     display: flex;
@@ -11,8 +26,11 @@
     height: 100%;
 
     > .dg-cell-content {
+      flex: none;
       width: auto;
       height: 100%;
+      // 셀 높이가 정해지지 않아 height: 100% 가 원본 크기로 풀려도 행 높이를 넘지 않게 한다(max-height 는 BodyCell 이 renderer 요소에 지정).
+      max-height: inherit;
       object-fit: contain;
       display: block;
 
@@ -68,7 +86,7 @@
       // 기본 19px(switch 와 같음), 행이 낮으면 위아래 여백을 남기도록 줄인다(--dg-row-height 는 GridMain 이 지정).
       min-height: min(19px, calc(var(--dg-row-height, 26px) - 5px));
       line-height: 14px;
-      padding: 0 10px;
+      padding: var(--dg-cell-box-pad) 10px;
       border: 1px solid themes.themed(border-color);
       border-radius: 3px;
       background-color: themes.themed(button-bg);
@@ -119,10 +137,10 @@
   .dg-bar {
     .dg-bar-fill {
       position: absolute;
-      // 기본 19px(switch 와 같음), 행이 낮으면 위아래 여백을 남기도록 줄이고 세로 가운데에 둔다(--dg-row-height 는 GridMain 이 지정).
+      // 기본 19px(switch 와 같음), 행 높이를 따라 17px~30px 로 바뀌며 세로 가운데에 둔다(--dg-cell-box-height 참고).
       // 셀 높이를 꽉 채우면 낮은 행(22px)에서 윗행 경계에 붙어 잘려 보인다.
       // transform 으로 옮기면 픽셀에 맞춰지지 않아 위로 치우쳐 그려지므로 top 을 계산해 둔다.
-      --dg-bar-height: min(19px, calc(var(--dg-row-height, 26px) - 5px));
+      --dg-bar-height: var(--dg-cell-box-height);
       top: calc(50% - var(--dg-bar-height) / 2);
       height: var(--dg-bar-height);
       transition: all 0.1s ease;
@@ -174,7 +192,7 @@
     margin: 0 2px !important;
 
     .dg-cell-content {
-      padding: 0 2px;
+      padding: var(--dg-cell-box-pad) 2px;
       width: 100%;
       // 기본 19px(switch 와 같음), 행이 낮으면 위아래 여백을 남기도록 줄인다(--dg-row-height 는 GridMain 이 지정).
       min-height: min(19px, calc(var(--dg-row-height, 26px) - 5px));

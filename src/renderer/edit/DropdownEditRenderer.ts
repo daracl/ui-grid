@@ -5,9 +5,12 @@ import type { GridMain } from '@/view/GridMain';
 import { ALL_SELECT_VALUE, FIELD_LAYER_CLASS } from '@/constants';
 import { EditCellRenderer } from '@/renderer/EditCellRenderer';
 import { getElementRect, getLayerElement, innerLayerPosition } from '@/util/domUtils';
+import { eventCodeValue, isEnter, isSpacebar } from '@/util/eventUtils';
 import { getListItemValue, valuesLabelKey, valuesValueKey } from '@/util/gridUtils';
 import {
+  getDropdownMoveIndex,
   normalizeChoiceOptions,
+  setDropdownActiveItem,
   uniqueListItem,
   updateDropdownSelection,
   updateSelectValues,
@@ -36,6 +39,9 @@ export class DropdownEditRenderer extends EditCellRenderer {
   private readonly required: boolean;
 
   private currentCellInfo: CellInfo;
+
+  /** 키보드로 가리키는 목록 index(-1: 없음) */
+  private activeIndex = -1;
 
   constructor(field: FieldItem, gridMain: GridMain) {
     super(field, gridMain);
@@ -108,7 +114,16 @@ export class DropdownEditRenderer extends EditCellRenderer {
       dropdownElement.innerHTML = this.dropdownMenuTemplate(listItems);
       this.openMenu(dropdownElement, eventElement);
 
-      this.setDropItemCheck(this.getValue(cellInfo.item, cellInfo.inputValue));
+      const currentValue = this.getValue(cellInfo.item, cellInfo.inputValue);
+
+      this.setDropItemCheck(currentValue);
+
+      // 키보드 이동 시작 위치는 현재 선택된 첫 항목이다.
+      const currentValues = getListItemValue(currentValue, this.valueDelimiter).map(String);
+
+      this.setActiveIndex(
+        listItems.findIndex((item) => !item.disabled && currentValues.includes(String(item[valueKey]))),
+      );
     };
 
     if (Array.isArray(list)) {
@@ -122,8 +137,6 @@ export class DropdownEditRenderer extends EditCellRenderer {
     const cfg = this.gridMain.config();
     const dropdownElement = this.dropdownElement;
 
-    const { valueKey, valueDelimiter, isMultiple, required } = this;
-
     cfg.eventManager.on({ el: dropdownElement, type: 'click', selector: '.dg-dropdown-item' }, (e: UIEvent) => {
       const target = e.target as HTMLElement;
 
@@ -132,31 +145,92 @@ export class DropdownEditRenderer extends EditCellRenderer {
       if (target.classList.contains('disabled')) {
         return;
       }
-      const listItems = this.listItems;
-      const cellInfo = this.currentCellInfo;
 
-      const enabledItems = listItems.filter((item) => !item.disabled);
-      const enabledValues = enabledItems.map((item) => {
-        return item[valueKey];
-      });
-
-      const itemValue = this.getValue(cellInfo.item, cellInfo.inputValue);
-      const currentValues: string[] = getListItemValue(itemValue, valueDelimiter);
-
-      const addItemValue = listItems[addItemIndex][valueKey];
-
-      const selectValues = updateSelectValues(currentValues, addItemValue, isMultiple, enabledValues, required);
-
-      this.setValue(e, cellInfo.item, selectValues.join(valueDelimiter));
-
-      this.setDropItemCheck(selectValues);
-
-      if (!isMultiple) {
-        dropdownElement.style.display = 'none';
-      }
-
-      this.completeEdit();
+      this.setActiveIndex(addItemIndex, false);
+      this.selectItem(e, addItemIndex);
     });
+  }
+
+  /**
+   * 목록 항목 선택
+   *
+   * @param {Event} e event
+   * @param {number} itemIndex 선택할 목록 index
+   */
+  private selectItem(e: Event, itemIndex: number) {
+    const { valueKey, valueDelimiter, isMultiple, required } = this;
+    const listItems = this.listItems;
+    const cellInfo = this.currentCellInfo;
+    const selectItem = listItems[itemIndex];
+
+    if (!selectItem || selectItem.disabled) return;
+
+    const enabledValues = listItems.filter((item) => !item.disabled).map((item) => item[valueKey]);
+
+    const itemValue = this.getValue(cellInfo.item, cellInfo.inputValue);
+    const currentValues: string[] = getListItemValue(itemValue, valueDelimiter);
+
+    const selectValues = updateSelectValues(currentValues, selectItem[valueKey], isMultiple, enabledValues, required);
+
+    this.setValue(e, cellInfo.item, selectValues.join(valueDelimiter));
+
+    this.setDropItemCheck(selectValues);
+
+    if (!isMultiple) {
+      this.dropdownElement.style.display = 'none';
+    }
+
+    this.completeEdit();
+  }
+
+  /** 현재 선택 셀의 목록이 열려 있는지 여부 */
+  private isOpen(): boolean {
+    const dropdownElement = this.dropdownElement;
+
+    if (!dropdownElement || dropdownElement.style.display === 'none' || !this.currentCellInfo) return false;
+
+    const startCell = this.gridMain.config().selection.startCell;
+
+    return startCell.startIdx === this.currentCellInfo.rowIndex && startCell.startCol === this.currentCellInfo.c;
+  }
+
+  /**
+   * 목록이 열려 있을 때 방향키로 항목을 이동하고 Enter·Space 로 선택한다.
+   *
+   * @param {KeyboardEvent} e keydown event
+   * @returns {boolean} 키를 처리했으면 true
+   */
+  public handleKeydown(e: KeyboardEvent): boolean {
+    if (e.ctrlKey || e.altKey || e.metaKey || !this.isOpen()) return false;
+
+    // 비동기 목록이 아직 오지 않았으면 처리하지 않는다.
+    if (this.listItems.length < 1) return false;
+
+    const moveIndex = getDropdownMoveIndex(this.listItems, this.activeIndex, eventCodeValue(e));
+
+    if (moveIndex !== null) {
+      this.setActiveIndex(moveIndex);
+      return true;
+    }
+
+    if ((isEnter(e) || isSpacebar(e)) && this.activeIndex > -1) {
+      this.selectItem(e, this.activeIndex);
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * 키보드 활성 항목 표시
+   *
+   * @param {number} index 목록 index(-1: 활성 항목 없음)
+   * @param {boolean} [scroll=true] 활성 항목이 보이도록 목록을 스크롤할지 여부
+   */
+  private setActiveIndex(index: number, scroll = true) {
+    this.activeIndex = index;
+
+    setDropdownActiveItem(this.dropdownElement, index, scroll);
   }
 
   /**

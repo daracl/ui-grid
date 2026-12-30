@@ -248,6 +248,57 @@ test.describe('switch renderer', () => {
   });
 });
 
+test.describe('image renderer', () => {
+  test('행보다 큰 이미지는 비율을 유지한 채 행 높이 안으로 줄이고 라벨을 함께 보여 준다', async ({ page }) => {
+    const errors = collectErrors(page);
+    await createGrid(page, () => ({
+      fields: [
+        { name: 'name', label: '이름', width: 150 },
+        {
+          name: 'pic',
+          label: '이미지',
+          width: 200,
+          renderer: {
+            type: 'image',
+            // 원본이 행 높이보다 큰 이미지
+            refValue: (_field: unknown, value: string) => ({ src: '/asset/flags/south_korea.png', label: value }),
+          },
+        },
+      ],
+      items: [
+        { id: 1, name: '가', pic: '라벨1' },
+        { id: 2, name: '나', pic: '라벨2' },
+      ],
+    }));
+
+    const imageCell = cell(page, 0, 2);
+    const img = imageCell.locator('img.dg-cell-content');
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalHeight > 0)).toBe(true);
+
+    const size = await imageCell.evaluate((td) => {
+      const imageElement = td.querySelector('img')!;
+      const image = imageElement.getBoundingClientRect();
+      const label = td.querySelector('.dg-cell-content-label')!.getBoundingClientRect();
+      const box = td.getBoundingClientRect();
+      return {
+        inside: image.top >= box.top && image.bottom <= box.bottom,
+        ratio: image.width / image.height,
+        naturalRatio: imageElement.naturalWidth / imageElement.naturalHeight,
+        naturalHeight: imageElement.naturalHeight,
+        imageHeight: image.height,
+        labelInside: label.left >= image.right && label.right <= box.right,
+      };
+    });
+    expect(size.inside).toBe(true);
+    expect(size.imageHeight).toBeGreaterThan(10);
+    expect(size.imageHeight).toBeLessThan(size.naturalHeight);
+    expect(size.ratio).toBeCloseTo(size.naturalRatio, 1);
+    expect(size.labelInside).toBe(true);
+    await expect(imageCell.locator('.dg-cell-content-label')).toHaveText('라벨1');
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('트리', () => {
   test('collapseAll / expandAll 로 하위 행을 접고 편다', async ({ page }) => {
     await createGrid(page, () => ({

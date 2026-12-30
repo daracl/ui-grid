@@ -1,3 +1,4 @@
+export { AutocompleteRenderer } from './AutocompleteRenderer';
 export { CheckboxRenderer } from './CheckboxRenderer';
 export { CustomEditRenderer } from './CustomEditRenderer';
 export { DateRenderer } from './DateRenderer';

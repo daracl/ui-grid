@@ -185,10 +185,34 @@ See [`src/types/GridField.d.ts`](./src/types/GridField.d.ts) for the full type d
 | Category | Available `type` values |
 |-----|-----|
 | view (`renderer.type`) | `text`, `number`, `password`, `dropdown`, `checkbox`, `bar`, `button`, `html`, `image`, `link`, `sparkline`, `sparklineBar`, `tree`, `custom` |
-| edit (`editRenderer.type`) | `text`, `number`, `password`, `textarea`, `dropdown`, `checkbox`, `switch`, `range`, `date`, `custom` |
+| edit (`editRenderer.type`) | `text`, `number`, `password`, `textarea`, `dropdown`, `autocomplete`, `checkbox`, `switch`, `range`, `date`, `custom` |
 | aside | `lineNumber`, `rowCheckbox`, `modifyInfo`, `rowDragHandle` |
 
 Renderers are registered in [`src/constantRenders.ts`](./src/constantRenders.ts), with per-type implementations under `src/renderer/view`, `src/renderer/edit`, and `src/renderer/toolbar`.
+
+### autocomplete edit renderer
+
+Shows the items that contain the typed text as a suggestion list. Move with `↑`/`↓` and pick with `Enter` or a click; the label of the picked item is stored as the cell value. Values that are not in the list can still be typed.
+
+```js
+{
+  name: 'city',
+  editRenderer: {
+    type: 'autocomplete',
+    // An array or a callback. The callback receives the typed text (info.keyword), e.g. for a server lookup.
+    listItem: { list: ['Seoul', 'Busan', 'Daegu'] },
+    // listItem: { list: (info, callback) => fetchCities(info.keyword).then(callback) },
+    autocomplete: { minLength: 1, maxItems: 20, delay: 200, strict: false },
+  },
+}
+```
+
+| Option | Description | Default |
+|-----|-----|-----|
+| `autocomplete.minLength` | Number of characters before suggestions appear (0 shows them for an empty value) | `1` |
+| `autocomplete.maxItems` | Maximum number of suggestions shown | `20` |
+| `autocomplete.delay` | Wait time (ms) before the list callback is called | `200` |
+| `autocomplete.strict` | Accept only values in the list. Checked only when `listItem.list` is an array | `false` |
 
 ## Main API (`DaraGrid` instance)
 

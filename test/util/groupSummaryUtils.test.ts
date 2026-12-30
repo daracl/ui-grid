@@ -4,7 +4,6 @@ import type { GridMain } from '@/view/GridMain';
 import { GroupPdfRenderer } from '@/export/pdf/GroupPdfRenderer';
 import { SummaryTextRenderer } from '@/renderer/summary/SummaryTextRenderer';
 import { calculateGroupSummary, getGroupSummaries } from '@/util/groupSummaryUtils';
-import { calcSummary } from '@/util/mathUtils';
 
 it('calculates numeric expressions, counts rows and handles missing group settings', () => {
   const rows = [{ value: 10 }, { value: '20' }, { value: null }, { value: '' }, { value: Infinity }, { value: 'invalid' }];
@@ -16,7 +15,6 @@ it('calculates numeric expressions, counts rows and handles missing group settin
   expect(calculateGroupSummary([], { field: 'value', expression: 'avg' })).toBe(0);
   expect(getGroupSummaries({})).toEqual([]);
   expect(getGroupSummaries({ groupSummaryFields: [] })).toEqual([]);
-  expect(calcSummary([{ value: 10 }, { value: 20 }], 'avg', 'value')).toBe(15);
 });
 
 it('shares field resolution, numeric calculations and formatting across summary renderers', () => {

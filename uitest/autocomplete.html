@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>자동완성 편집 렌더러</title>
+    <link rel="stylesheet" href="./asset/examples.css" />
+  </head>
+  <body class="example-page">
+    <header class="page-header"><h1>자동완성 편집 렌더러</h1></header>
+    <p>셀을 더블클릭하거나 글자를 입력하면 추천 목록이 열립니다. ↑/↓로 옮기고 Enter 또는 클릭으로 고릅니다.</p>
+    <p>도시는 목록에 없는 값도 입력할 수 있고, 부서는 목록에 있는 값만 받습니다(strict). 담당자는 입력어를 콜백으로 넘겨 조회합니다.</p>
+    <p>이메일은 입력할 때마다 서버에 HTTP 요청을 보내 받은 결과를 보여 줍니다(예: <code>user1</code>, <code>example</code>).</p>
+    <div id="sample"></div>
+    <p id="requestLog">서버 요청: 없음</p>
+    <script type="module">
+      import { DaraGrid } from '/src/index.ts';
+
+      const requestLog = document.getElementById('requestLog');
+      let requestCount = 0;
+      let lastRequest = null;
+
+      // 서버에서 추천 목록을 받아 온다.
+      // 예제 서버는 정적 파일(users.json)만 주므로 받은 뒤에 걸러 내지만,
+      // 실제 서버에서는 keyword 로 검색한 결과만 내려 주면 된다.
+      const searchUsers = async (info, callback) => {
+        // 아직 끝나지 않은 이전 요청은 취소한다.
+        lastRequest?.abort();
+        lastRequest = new AbortController();
+
+        const url = `./data/users.json?keyword=${encodeURIComponent(info.keyword)}`;
+        requestLog.textContent = `서버 요청 ${++requestCount}회: ${url}`;
+
+        try {
+          const response = await fetch(url, { signal: lastRequest.signal });
+
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+          const users = await response.json();
+          const keyword = info.keyword.toLowerCase();
+
+          callback(users.filter((user) => user.email.toLowerCase().includes(keyword)));
+        } catch (error) {
+          // 취소한 요청은 무시하고, 실패하면 목록을 닫는다.
+          if (error.name !== 'AbortError') {
+            requestLog.textContent = `서버 요청 실패: ${error.message}`;
+            callback([]);
+          }
+        }
+      };
+
+      const cities = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '수원', '성남', '고양', '용인', '창원', '청주', '전주'];
+      const people = ['김민준', '김서연', '김도윤', '이서준', '이하은', '박지호', '박서윤', '최예준', '최지우', '정시우', '정하린'];
+
+      // 서버 조회를 흉내 낸다. 입력어가 들어 있는 이름만 0.3초 뒤에 돌려준다.
+      const searchPeople = (info, callback) => {
+        setTimeout(() => callback(people.filter((name) => name.includes(info.keyword))), 300);
+      };
+
+      DaraGrid.create(document.getElementById('sample'), {
+        width: 'auto',
+        height: 400,
+        editable: true,
+        rowIdField: 'id',
+        fields: [
+          { name: 'city', label: '도시(자유 입력)', width: 200, editRenderer: { type: 'autocomplete', listItem: { list: cities } } },
+          {
+            name: 'dept',
+            label: '부서(목록만)',
+            width: 200,
+            editRenderer: {
+              type: 'autocomplete',
+              listItem: { list: [{ value: 'D', label: '개발팀' }, { value: 'S', label: '영업팀' }, { value: 'H', label: '인사팀' }, { value: 'F', label: '재무팀' }] },
+              autocomplete: { minLength: 0, strict: true },
+            },
+          },
+          { name: 'owner', label: '담당자(조회)', width: 200, editRenderer: { type: 'autocomplete', listItem: { list: searchPeople } } },
+          {
+            name: 'email',
+            label: '이메일(서버 조회)',
+            width: 240,
+            // 서버가 준 객체에서 email 을 목록 글자로 쓴다.
+            editRenderer: { type: 'autocomplete', listItem: { list: searchUsers, labelField: 'email', valueField: 'id' }, autocomplete: { delay: 300 } },
+          },
+        ],
+        items: [
+          { id: 1, city: '서울', dept: '개발팀', owner: '김민준', email: 'user1@example.com' },
+          { id: 2, city: '부산', dept: '영업팀', owner: '이서준', email: 'user2@example.com' },
+          { id: 3, city: '', dept: '', owner: '', email: '' },
+          { id: 4, city: '대전', dept: '인사팀', owner: '박지호', email: '' },
+        ],
+      });
+    </script>
+  </body>
+</html>

@@ -207,6 +207,73 @@ export function updateDropdownSelection(
   }
 }
 
+/** 드롭다운에서 키보드로 가리키는 목록 항목 class */
+const DROPDOWN_ACTIVE_CLASS = 'dg-active';
+
+/**
+ * 드롭다운 이동 키(ArrowUp·ArrowDown·Home·End)로 옮겨 갈 목록 index 를 구한다. disabled 항목은 건너뛴다.
+ *
+ * @param listItems 드롭다운 데이터 목록
+ * @param activeIndex 현재 활성 index(-1: 없음)
+ * @param code keydown event code
+ * @returns 이동할 index(옮길 곳이 없으면 현재 index). 이동 키가 아니면 null
+ */
+export function getDropdownMoveIndex(listItems: any[], activeIndex: number, code: string): number | null {
+  const lastIndex = listItems.length - 1;
+  let startIndex: number;
+  let step: number;
+
+  switch (code) {
+    case 'ArrowDown':
+      startIndex = activeIndex + 1;
+      step = 1;
+      break;
+    case 'ArrowUp':
+      startIndex = activeIndex < 0 ? lastIndex : activeIndex - 1;
+      step = -1;
+      break;
+    case 'Home':
+      startIndex = 0;
+      step = 1;
+      break;
+    case 'End':
+      startIndex = lastIndex;
+      step = -1;
+      break;
+    default:
+      return null;
+  }
+
+  for (let idx = startIndex; idx >= 0 && idx <= lastIndex; idx += step) {
+    if (!listItems[idx].disabled) return idx;
+  }
+
+  return activeIndex;
+}
+
+/**
+ * 드롭다운에서 키보드로 가리키는 항목을 표시한다.
+ *
+ * @param dropdownElement 드롭다운 컨테이너
+ * @param index 목록 index(-1: 활성 항목 없음)
+ * @param scroll 활성 항목이 보이도록 목록을 스크롤할지 여부
+ */
+export function setDropdownActiveItem(dropdownElement: HTMLElement, index: number, scroll = true): void {
+  removeClass(dropdownElement.querySelectorAll(`.dg-dropdown-item.${DROPDOWN_ACTIVE_CLASS}`), DROPDOWN_ACTIVE_CLASS);
+
+  if (index < 0) return;
+
+  const itemElement = dropdownElement.querySelector<HTMLElement>(`.dg-dropdown-item[data-index="${index}"]`);
+
+  if (!itemElement) return;
+
+  itemElement.classList.add(DROPDOWN_ACTIVE_CLASS);
+
+  if (scroll) {
+    itemElement.scrollIntoView?.({ block: 'nearest' });
+  }
+}
+
 export function getLabelsByValue(
   value: string | string[] | number | number[],
   valueDelimiter: string,

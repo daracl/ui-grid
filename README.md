@@ -188,10 +188,34 @@ UMD 형태로 스크립트 태그에서 바로 사용할 수도 있습니다.
 | 구분 | 사용 가능한 `type` |
 |-----|-----|
 | view (`renderer.type`) | `text`, `number`, `password`, `dropdown`, `checkbox`, `bar`, `button`, `html`, `image`, `link`, `sparkline`, `sparklineBar`, `tree`, `custom` |
-| edit (`editRenderer.type`) | `text`, `number`, `password`, `textarea`, `dropdown`, `checkbox`, `switch`, `range`, `date`, `custom` |
+| edit (`editRenderer.type`) | `text`, `number`, `password`, `textarea`, `dropdown`, `autocomplete`, `checkbox`, `switch`, `range`, `date`, `custom` |
 | aside | `lineNumber`, `rowCheckbox`, `modifyInfo`, `rowDragHandle` |
 
 렌더러 등록 위치는 [`src/constantRenders.ts`](./src/constantRenders.ts)이며, `src/renderer/view`, `src/renderer/edit`, `src/renderer/toolbar` 하위에 타입별 구현체가 있습니다.
+
+### autocomplete 편집 렌더러
+
+입력한 글자가 들어 있는 항목을 추천 목록으로 보여 줍니다. `↑`/`↓`로 항목을 옮기고 `Enter` 또는 클릭으로 고르며, 고른 항목의 label 이 셀 값으로 저장됩니다. 목록에 없는 값도 그대로 입력할 수 있습니다.
+
+```js
+{
+  name: 'city',
+  editRenderer: {
+    type: 'autocomplete',
+    // 배열 또는 콜백. 콜백은 입력어(info.keyword)를 받아 결과를 넘깁니다(서버 조회 등).
+    listItem: { list: ['서울', '부산', '대구'] },
+    // listItem: { list: (info, callback) => fetchCities(info.keyword).then(callback) },
+    autocomplete: { minLength: 1, maxItems: 20, delay: 200, strict: false },
+  },
+}
+```
+
+| 옵션 | 설명 | 기본값 |
+|-----|-----|-----|
+| `autocomplete.minLength` | 추천 목록을 보여 주기 시작하는 글자 수(0 이면 빈 값에서도 표시) | `1` |
+| `autocomplete.maxItems` | 추천 목록에 보여 줄 최대 개수 | `20` |
+| `autocomplete.delay` | 목록 콜백을 부르기 전에 기다리는 시간(ms) | `200` |
+| `autocomplete.strict` | 목록에 있는 값만 허용. `listItem.list`가 배열일 때만 검사 | `false` |
 
 ## 주요 API (`DaraGrid` 인스턴스)
 

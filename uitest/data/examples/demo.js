@@ -341,7 +341,7 @@ function getItem(type, itemCount, cellCount) {
           type: 'image',
           refValue: (field, value, rowItem) => {
             //console.log(field, value, rowItem);
-            return { src: '/flags/south_korea.png', label: value };
+            return { src: '/asset/flags/south_korea.png', label: value };
           },
         },
       },

@@ -54,6 +54,16 @@ export abstract class EditCellRenderer extends CellRenderer {
     return inputValue ?? item[this.field.name] ?? '';
   }
 
+  /**
+   * 그리드 keydown 을 편집 렌더러가 먼저 처리한다.
+   *
+   * @param {KeyboardEvent} _e keydown event
+   * @returns {boolean} true 면 그리드 기본 키 동작(레이어 닫기·셀 이동)을 하지 않는다.
+   */
+  public handleKeydown(_e: KeyboardEvent): boolean {
+    return false;
+  }
+
   public completeEdit() {
     this.gridMain.setGridFocusIn();
   }

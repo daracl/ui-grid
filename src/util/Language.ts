@@ -36,6 +36,8 @@ let localeMessage: Message = {
     'upper-char-special': '대문자,소문자,특수문자 각각 하나 이상 포함 되어야 합니다.',
     'upper-char-special-number': '대문자,소문자,특수문자,숫자 각각 하나 이상 포함 되어야합니다.',
   },
+  'autocomplete.notInList': '목록에 있는 값만 입력할 수 있습니다.',
+  'autocomplete.loading': '로드중...',
   'search.label': 'Find',
 
   'no.data': 'No Data',
