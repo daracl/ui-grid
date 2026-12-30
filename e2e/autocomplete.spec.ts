@@ -145,6 +145,71 @@ test.describe('autocomplete 편집 렌더러', () => {
     expect(await deptOf(page, 1)).toBe('영업');
   });
 
+  test('그리드가 작고 바깥에 스크롤이 있어도 목록이 잘리지 않고 스크롤을 따라 움직인다', async ({ page }) => {
+    await createGrid(page, () => ({
+      editable: true,
+      height: 90,
+      fields: [
+        { name: 'name', label: '이름', width: 150 },
+        { name: 'age', label: '나이', width: 100 },
+        {
+          name: 'dept',
+          label: '부서',
+          width: 150,
+          editRenderer: {
+            type: 'autocomplete',
+            listItem: { list: Array.from({ length: 8 }, (_, index) => `개발${index + 1}팀`) },
+          },
+        },
+      ],
+    }));
+    // 그리드를 스크롤이 있는 좁은 영역 안에 넣는다.
+    await page.evaluate(() => {
+      const grid = document.getElementById('grid')!;
+      const scroller = document.createElement('div');
+      scroller.id = 'scroller';
+      scroller.style.cssText = 'height:130px;overflow:auto;border:1px solid #999;';
+      grid.parentElement!.insertBefore(scroller, grid);
+      scroller.appendChild(grid);
+      const spacer = document.createElement('div');
+      spacer.style.height = '600px';
+      scroller.appendChild(spacer);
+    });
+
+    await cell(page, 0, COL.dept).dblclick();
+    await editor(page).fill('개발');
+    await expect(items(page)).toHaveCount(8);
+
+    // 목록 전체가 화면에 보인다(그리드·스크롤 영역 밖으로 나와도 잘리지 않는다).
+    const visible = () =>
+      page.evaluate(() => {
+        const menu = document.querySelector('.dg-autocomplete-menu')!;
+        const rect = menu.getBoundingClientRect();
+        const scroller = document.getElementById('scroller')!.getBoundingClientRect();
+        const last = menu.querySelector('.dg-dropdown-item:last-child')!.getBoundingClientRect();
+        const top = document.elementFromPoint(last.left + last.width / 2, last.top + last.height / 2);
+
+        return { bottom: rect.bottom, scrollerBottom: scroller.bottom, lastOnTop: menu.contains(top) };
+      });
+    const before = await visible();
+    expect(before.bottom).toBeGreaterThan(before.scrollerBottom);
+    expect(before.lastOnTop).toBe(true);
+
+    // 바깥 영역을 스크롤하면 입력 상자를 따라 움직인다.
+    await page.evaluate(() => (document.getElementById('scroller')!.scrollTop = 20));
+    await expect
+      .poll(async () => {
+        const [inputBox, menuBox] = [await editor(page).boundingBox(), await menu(page).boundingBox()];
+
+        return Math.abs(menuBox!.y - (inputBox!.y + inputBox!.height));
+      })
+      .toBeLessThanOrEqual(1);
+
+    // 잘려 보이던 영역 밖의 항목도 클릭으로 고를 수 있다.
+    await items(page).last().click();
+    expect(await deptOf(page, 1)).toBe('개발8팀');
+  });
+
   test('목록 콜백에 입력어를 넘기고, 늦게 온 이전 결과는 버린다', async ({ page }) => {
     await createGrid(page, () => ({
       editable: true,

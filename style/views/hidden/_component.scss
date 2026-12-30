@@ -422,7 +422,11 @@
     outline: none;
   }
 
-  /* dropdown menu */
+  @include dropdownMenu;
+}
+
+/* dropdown menu. .dg-layers(셀 dropdown)와 .dg-hidden-layers(autocomplete 목록)에 포함한다. */
+@mixin dropdownMenu {
   .dg-dropdown-menu {
     user-select: none;
     margin-top: 1px;
@@ -498,14 +502,23 @@
         animation: dg-dropdown-loading-spin 0.8s linear infinite;
       }
     }
-  }
 
-  @keyframes dg-dropdown-loading-spin {
-    from {
-      transform: rotate(0deg);
+    /* autocomplete 목록: 그리드 바깥(.dg-hidden-layers)에 두고 화면 기준으로 배치한다. 전체 검색 패널과 같은 높이에 둔다. */
+    &.dg-autocomplete-menu {
+      position: fixed;
+      z-index: 999;
+      display: none;
+      margin-top: 0;
+      color: themes.themed(font-color);
     }
-    to {
-      transform: rotate(360deg);
-    }
+  }
+}
+
+@keyframes dg-dropdown-loading-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }

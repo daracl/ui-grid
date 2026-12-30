@@ -523,7 +523,7 @@ export class GridMain {
         const outerLayerElement = targetElement.closest('.dg-outer-layer') as HTMLElement;
 
         if (outerLayerElement?.dataset.gridLayerId === this.$instanceId) {
-          // 입력란이 있는 다이얼로그 레이어는 포커스를 그대로 둔다.
+          // 입력란이 있는 다이얼로그 레이어와 편집 입력의 포커스를 지켜야 하는 레이어(autocomplete 목록)는 포커스를 그대로 둔다.
           if (outerLayerElement.classList.contains('dg-dialog-layer')) return;
 
           requestAnimationFrame(() => {

@@ -66,15 +66,34 @@ describe('autocomplete 편집 렌더러', () => {
     };
     const press = (code: string) =>
       input().dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, code, key: code }));
-    const menu = () => main.getRendererLayerElement().querySelector('.dg-autocomplete-menu') as HTMLElement | null;
+    // 목록은 그리드 영역에 잘리지 않게 그리드 바깥의 숨김 컨테이너에 만든다.
+    const menu = () => document.querySelector('.dg-hidden-layers > .dg-autocomplete-menu') as HTMLElement | null;
     const isOpen = () => !!menu() && menu()!.style.display !== 'none';
     const labels = () =>
       isOpen() ? Array.from(menu()!.querySelectorAll('.dg-dropdown-item')).map((item) => item.textContent) : [];
     const activeLabel = () => menu()?.querySelector('.dg-dropdown-item.dg-active')?.textContent ?? null;
     const dept = () => cfg.dataManager.getRowItem(1).dept;
 
-    return { edit, input, type, press, menu, isOpen, labels, activeLabel, dept };
+    return { grid, element, edit, input, type, press, menu, isOpen, labels, activeLabel, dept };
   };
+
+  it('목록은 그리드 바깥에 만들고, 바깥을 누르면 닫히며 그리드를 없애면 함께 지운다', () => {
+    const t = create();
+    t.edit();
+
+    expect(t.isOpen()).toBe(true);
+    expect(t.element.contains(t.menu())).toBe(false);
+
+    // 목록을 눌러도 그리드 포커스와 목록이 유지된다.
+    t.menu()!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    expect(t.isOpen()).toBe(true);
+
+    document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    expect(t.isOpen()).toBe(false);
+
+    t.grid.destroy();
+    expect(t.menu()).toBeNull();
+  });
 
   it('입력한 글자가 들어 있는 항목만 보여 주고 방향키와 Enter 로 고른다', () => {
     const t = create();

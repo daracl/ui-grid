@@ -475,7 +475,7 @@ packages:
     resolution: {integrity: sha512-J0L001/WP904+s3SwTtdJd3x0E4OgWKWdkBRtFtgdGXNw5P6tKvmz6gNk89yLPKubjKEL09y278EMIyNGO/9VA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
-      '@daracl/core': '>=0.0.15 <0.1.0'
+      '@daracl/core': ^0.0.15
 
   '@daracl/lint-config@0.0.7':
     resolution: {integrity: sha512-I4DSs5sJmHetJTBQfykKXz7UPuytDtkHxQOnO/ZokduSkChcXEjx47vsOMgxWCkFVIwE94+FE1rZvQnSleX6kg==}
